@@ -49,6 +49,8 @@ describe('SAMPLE_LAB TSB eng seal catalogue (SF-60)', () => {
       },
     });
     expect(att.lab_eng_sealed).toBe(true);
+    expect(att.lab_publish_path_sealed).toBe(true);
+    expect(att.digilocker_binding).toBe('DEFERRED');
     expect(att.hash_verified).toBe(true);
     expect(att.mutation_refused).toBe(true);
     expect(att.tsb_immutability_sealed).toBe(false);

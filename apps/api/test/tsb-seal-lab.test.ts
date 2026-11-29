@@ -66,6 +66,8 @@ describe('SAMPLE_LAB TSB eng seal (SF-60)', () => {
       },
     });
     expect(att.lab_eng_sealed).toBe(true);
+    expect(att.lab_publish_path_sealed).toBe(true);
+    expect(att.digilocker_binding).toBe('DEFERRED');
     expect(att.hash_verified).toBe(true);
     expect(att.mutation_refused).toBe(true);
     expect(att.tsb_immutability_sealed).toBe(false);
@@ -149,12 +151,16 @@ describe('SAMPLE_LAB TSB eng seal HTTP routes', () => {
     expect(prove.statusCode).toBe(200);
     const att = prove.json() as {
       lab_eng_sealed: boolean;
+      lab_publish_path_sealed: boolean;
+      digilocker_binding: string;
       tsb_immutability_sealed: boolean;
       g6: boolean;
       certified: boolean;
       hash_verified: boolean;
     };
     expect(att.lab_eng_sealed).toBe(true);
+    expect(att.lab_publish_path_sealed).toBe(true);
+    expect(att.digilocker_binding).toBe('DEFERRED');
     expect(att.hash_verified).toBe(true);
     expect(att.tsb_immutability_sealed).toBe(false);
     expect(att.g6).toBe(false);

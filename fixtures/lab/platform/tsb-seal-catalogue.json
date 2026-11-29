@@ -1,5 +1,5 @@
 {
-  "_note": "SAMPLE_LAB TSB eng seal catalogue (SF-60). Lab prove only. CERTIFIED=false. G6=false. tsb_immutability_sealed (G6 gate) remains false.",
+  "_note": "SAMPLE_LAB TSB eng + publish-path seal catalogue (SF-60/SF-114). DigiLocker binding DEFERRED. Lab prove only. CERTIFIED=false. G6=false. tsb_immutability_sealed (G6 gate) remains false.",
   "source": "SAMPLE_LAB",
   "policy_kind": "SAMPLE_LAB_ENG_SEAL",
   "test_run_id": "sample-lab-tsb-seal",
@@ -7,6 +7,8 @@
   "certified": false,
   "g6": false,
   "tsb_immutability_sealed": false,
+  "lab_publish_path_sealed": true,
+  "digilocker_binding": "DEFERRED",
   "production_digilocker_ready": false,
   "production_dlt_ready": false,
   "targets": [

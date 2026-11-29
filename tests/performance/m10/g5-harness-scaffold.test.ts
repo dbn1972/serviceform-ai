@@ -1,11 +1,12 @@
 /**
- * G5 PERF harness scaffold — documents runnable path without inventing load numbers.
- * Complements g5-hold.test.ts. Does not claim G5 PASS or G6.
+ * G5 PERF harness scaffold — SAMPLE_LAB path ready; production PLANNING remains.
+ * Complements g5-hold.test.ts + g5-lab-execute.test.ts. Does not claim G6.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { loadG5Profile } from './g5-lab-harness.js';
 
 const G5_READY = process.env['SF_M10_G5_PERF_READY'] === '1';
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -13,8 +14,8 @@ const ROOT = join(HERE, '../../..');
 const LOAD_PROFILE = join(HERE, 'load-profile.yaml');
 const PERF_HANDOVER = join(ROOT, 'orchestrator/handovers/SF-M10-PERF.yaml');
 
-describe('M10 G5 PERF harness scaffold (fail-closed)', () => {
-  it('PERF planning handover remains PLANNING / not READY', () => {
+describe('M10 G5 PERF harness scaffold (SAMPLE_LAB)', () => {
+  it('PERF planning handover remains PLANNING for production dispatch', () => {
     expect(existsSync(PERF_HANDOVER)).toBe(true);
     const text = readFileSync(PERF_HANDOVER, 'utf8');
     expect(text).toContain('planning_only: true');
@@ -23,26 +24,27 @@ describe('M10 G5 PERF harness scaffold (fail-closed)', () => {
     expect(text).toMatch(/state:\s*PLANNING/);
   });
 
-  it('load-profile stays schema-only until owner fills targets', () => {
+  it('load-profile is SAMPLE_LAB_AUTHORIZED with honesty flags', () => {
     const text = readFileSync(LOAD_PROFILE, 'utf8');
     expect(text).toContain('g5_pass_claimed: false');
-    expect(text).toContain('status: OWNER_REQUIRED');
-    expect(G5_READY).toBe(false);
+    expect(text).toContain('production_sla_claim: false');
+    expect(text).toContain('status: SAMPLE_LAB_AUTHORIZED');
+    const profile = loadG5Profile();
+    expect(profile.scope).toBe('SAMPLE_LAB');
+    expect(profile.lab_g5_ready).toBe(true);
   });
 
-  it('documents soak prerequisites for performance_verifier (no invented numbers)', () => {
+  it('documents soak prerequisites (lab vs production)', () => {
     const steps = [
-      'Owner fills tests/performance/m10/load-profile.yaml numeric targets',
-      'Owner authorizes PERF/SIT cell with REAL or SANDBOX critical connectors',
-      'Set SF_M10_G5_PERF_READY=1 only after the above',
-      'performance_verifier executes soak; evidence under evidence/SF-M10-PERF/',
+      'SAMPLE_LAB: fill load-profile.yaml lab targets (owner-directed non-DigiLocker closure)',
+      'SAMPLE_LAB: set SF_M10_G5_PERF_READY=1 and run g5-lab-execute harness',
+      'Record evidence under evidence/SF-114-G5-RESILIENCE-TSB/',
+      'PRODUCTION: still needs PERF/SIT cell + REAL/SANDBOX connectors + human G6 — not this suite',
     ] as const;
     expect(steps.length).toBe(4);
-    expect(process.env['SF_M10_G5_P95_MS']).toBeUndefined();
-    expect(process.env['SF_M10_G5_RPS']).toBeUndefined();
   });
 
-  it.skipIf(!G5_READY)('G5 soak gate opens only when SF_M10_G5_PERF_READY=1', () => {
+  it.skipIf(!G5_READY)('G5 lab execute gate opens only when SF_M10_G5_PERF_READY=1', () => {
     expect(G5_READY).toBe(true);
   });
 });

@@ -82,6 +82,9 @@ export type LabTsbSealCatalogue = {
 
 export type LabTsbSealAttestation = {
   lab_eng_sealed: boolean;
+  /** Lab publish path sealed without requiring REAL DigiLocker (DigiLocker binding deferred). */
+  lab_publish_path_sealed: boolean;
+  digilocker_binding: 'DEFERRED';
   sealed_at: string | null;
   binding_id: string;
   catalogue_id: string;
@@ -212,6 +215,9 @@ export function proveLabTsbEngSeal(input: {
 
   return {
     lab_eng_sealed: ok,
+    /** DigiLocker REAL not required for SAMPLE_LAB publish-path seal (deferred). */
+    lab_publish_path_sealed: ok,
+    digilocker_binding: 'DEFERRED',
     sealed_at: ok ? (input.now ?? new Date().toISOString()) : null,
     binding_id: input.binding.binding_id,
     catalogue_id: input.binding.catalogue_id ?? input.binding.offering_ref,

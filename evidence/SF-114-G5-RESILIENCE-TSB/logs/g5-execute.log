@@ -1,0 +1,15 @@
+
+ RUN  v5.0.3 /agent/repos/serviceform-ai
+
+ ✓ tests/performance/m10/g5-hold.test.ts (5 tests | 1 skipped) 3ms
+ ✓ tests/performance/m10/g5-harness-scaffold.test.ts (4 tests) 4ms
+ ✓ tests/performance/m10/g5-lab-execute.test.ts (2 tests) 5186ms
+   ✓ M10 SAMPLE_LAB G5 execute (lab only) (2)
+     ✓ executed SAMPLE_LAB micro-soak meets lab targets (not production SLA) 5183ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed | 1 skipped (11)
+   Start at  17:45:00
+   Duration  5.33s (tests 97%, transform 2%, import 1%)
+
+JUNIT report written to /agent/repos/serviceform-ai/evidence/SF-M10-G6-PREREQ/junit/g5-hold.xml

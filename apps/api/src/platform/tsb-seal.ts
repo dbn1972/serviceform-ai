@@ -81,6 +81,9 @@ export type LabTsbSealCatalogue = {
 
 export type LabTsbSealAttestation = {
   lab_eng_sealed: boolean;
+  /** Lab publish path sealed without requiring REAL DigiLocker (DigiLocker binding deferred). */
+  lab_publish_path_sealed: boolean;
+  digilocker_binding: 'DEFERRED';
   sealed_at: string | null;
   binding_id: string;
   catalogue_id: string;
@@ -216,6 +219,9 @@ export function proveLabTsbEngSeal(input: {
   const ok = reasons.length === 0 && hashVerified && mutationRefused;
   return {
     lab_eng_sealed: ok,
+    /** DigiLocker REAL not required for SAMPLE_LAB publish-path seal (deferred). */
+    lab_publish_path_sealed: ok,
+    digilocker_binding: 'DEFERRED',
     sealed_at: ok ? (input.now ?? new Date().toISOString()) : null,
     binding_id: input.binding.binding_id,
     catalogue_id: input.binding.catalogue_id ?? input.binding.offering_ref,
@@ -411,6 +417,8 @@ export function registerLabTsbSealRoutes(
       g6_issued: false,
       tsb_immutability_sealed: false,
       lab_eng_seal_available: true,
+      lab_publish_path_sealed: true,
+      digilocker_binding: 'DEFERRED',
       catalogue: opts.catalogue,
     });
   });
@@ -421,6 +429,8 @@ export function registerLabTsbSealRoutes(
     return reply.header('cache-control', 'no-store').send({
       binding_id: bindingId,
       lab_eng_sealed: existing?.lab_eng_sealed ?? false,
+      lab_publish_path_sealed: existing?.lab_publish_path_sealed ?? false,
+      digilocker_binding: 'DEFERRED',
       attestation: existing ?? null,
       tsb_immutability_sealed: false,
       certified: false,

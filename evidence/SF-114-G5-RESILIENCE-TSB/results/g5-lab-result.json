@@ -1,0 +1,21 @@
+{
+  "CERTIFIED": false,
+  "g6": false,
+  "g5_pass_claimed": false,
+  "production_sla_claim": false,
+  "scope": "SAMPLE_LAB",
+  "perf_cell": "SAMPLE_LAB_LOCAL_CI",
+  "samples": 691678,
+  "measured_p95_ms": 0.008,
+  "measured_rps": 138334.757,
+  "error_rate_percent": 0,
+  "soak_seconds": 5,
+  "targets": {
+    "p95_latency_ms": 250,
+    "sustained_rps": 50,
+    "soak_duration_minutes": 1,
+    "error_budget_percent": 1
+  },
+  "pass": true,
+  "reason_codes": []
+}

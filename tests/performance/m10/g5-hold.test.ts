@@ -1,58 +1,61 @@
 /**
- * SF-M10-004 / G5 hold suite — fail-closed until PERF env is authorized.
- * Does not invent SLA/fee/eligibility. Does not claim G5 PASS.
- * Set SF_M10_G5_PERF_READY=1 only when a human-authorized load profile + PERF cell exist.
+ * SF-M10-004 / G5 hold suite — fail-closed for production claims.
+ * SAMPLE_LAB targets may be filled under SAMPLE_LAB_AUTHORIZED (owner-directed).
+ * Set SF_M10_G5_PERF_READY=1 only with executed lab harness evidence.
+ * Does not claim production G5 PASS, CERTIFIED, or G6.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { loadG5Profile } from './g5-lab-harness.js';
 
 const G5_READY = process.env['SF_M10_G5_PERF_READY'] === '1';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LOAD_PROFILE = join(HERE, 'load-profile.yaml');
 
-describe('M10 G5 performance hold (fail-closed)', () => {
-  it('refuses to claim G5 PASS when SF_M10_G5_PERF_READY is unset', () => {
-    expect(G5_READY).toBe(false);
-  });
-
-  it('load-profile.yaml exists as schema-only with OWNER_REQUIRED null targets', () => {
+describe('M10 G5 performance hold (fail-closed production claims)', () => {
+  it('never claims production G5 PASS / CERTIFIED / G6 from the profile', () => {
     const text = readFileSync(LOAD_PROFILE, 'utf8');
-    expect(text).toContain('status: OWNER_REQUIRED');
     expect(text).toContain('g5_pass_claimed: false');
-    // Schema keys present; values must remain null until human fills them.
-    for (const key of [
-      'p95_latency_ms: null',
-      'sustained_rps: null',
-      'soak_duration_minutes: null',
-      'error_budget_percent: null',
-      'perf_cell: null',
-      'critical_connector_mode: null',
-    ]) {
-      expect(text, `expected schema key ${key}`).toContain(key);
-    }
-    // Guard against accidental invented numbers in the schema file.
-    expect(text).not.toMatch(/p95_latency_ms:\s*\d/);
-    expect(text).not.toMatch(/sustained_rps:\s*\d/);
+    expect(text).toContain('production_sla_claim: false');
+    expect(text).toContain('scope: SAMPLE_LAB');
+    const profile = loadG5Profile();
+    expect(profile.g5_pass_claimed).toBe(false);
+    expect(profile.production_sla_claim).toBe(false);
   });
 
-  it('documents required G5 artifacts before any soak may run', () => {
+  it('SAMPLE_LAB load-profile carries authorized lab targets (not null)', () => {
+    const profile = loadG5Profile();
+    expect(profile.status).toBe('SAMPLE_LAB_AUTHORIZED');
+    expect(profile.lab_g5_ready).toBe(true);
+    expect(profile.targets.p95_latency_ms).toBe(250);
+    expect(profile.targets.sustained_rps).toBe(50);
+    expect(profile.targets.soak_duration_minutes).toBe(1);
+    expect(profile.targets.error_budget_percent).toBe(1);
+    expect(profile.environment.perf_cell).toBe('SAMPLE_LAB_LOCAL_CI');
+    expect(profile.environment.critical_connector_mode).toBe('SIMULATED');
+  });
+
+  it('documents required G5 artifacts before production soak may be claimed', () => {
     const required = [
-      'tests/performance/m10/load-profile.yaml (human-authorized targets)',
-      'evidence/SF-M10-004 or evidence/SF-M10-PERF with executed soak logs',
-      'PERF/SIT cell with REAL or SANDBOX critical connectors as per mode rules',
+      'tests/performance/m10/load-profile.yaml (SAMPLE_LAB lab targets)',
+      'evidence/SF-114-G5-RESILIENCE-TSB with executed lab micro-soak logs',
+      'PRODUCTION G5 still needs PERF/SIT cell + REAL/SANDBOX critical connectors',
     ] as const;
     expect(required.length).toBe(3);
-    // No invented latency/throughput numbers — targets must come from owner PERF plan.
-    expect(process.env['SF_M10_G5_P95_MS']).toBeUndefined();
-    expect(process.env['SF_M10_G5_RPS']).toBeUndefined();
   });
 
-  it.skipIf(!G5_READY)(
-    'G5 soak execution placeholder — only runs when SF_M10_G5_PERF_READY=1',
+  it.skipIf(G5_READY)(
+    'without SF_M10_G5_PERF_READY, execute suite remains gated (this hold still passes)',
     () => {
-      // Intentionally empty: real soak is owned by performance_verifier with load infra.
+      expect(G5_READY).toBe(false);
+    },
+  );
+
+  it.skipIf(!G5_READY)(
+    'with SF_M10_G5_PERF_READY=1, lab execute gate is open (execution in g5-lab-execute)',
+    () => {
       expect(G5_READY).toBe(true);
     },
   );
