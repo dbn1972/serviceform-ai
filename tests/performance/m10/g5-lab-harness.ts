@@ -2,6 +2,7 @@
  * SAMPLE_LAB G5 micro-harness — measures lab p95 / RPS / error rate against load-profile.yaml.
  * Not a production soak. CERTIFIED=false. G6=false. production_sla_claim=false.
  */
+import { timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,36 +52,58 @@ export type G5LabResult = {
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const LOAD_PROFILE_PATH = join(HERE, 'load-profile.yaml');
 
+/** Strip inline YAML comment without RegExp. */
+function stripInlineComment(value: string): string {
+  const hash = value.indexOf(' #');
+  return (hash >= 0 ? value.slice(0, hash) : value).trim();
+}
+
+/** Minimal YAML scalar reader — line scan only (no RegExp constructor). */
+function yamlScalar(text: string, key: string): string {
+  const prefix = `${key}:`;
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.trimStart();
+    if (!line.startsWith(prefix)) continue;
+    return stripInlineComment(line.slice(prefix.length).trimStart());
+  }
+  throw new Error(`missing ${key}`);
+}
+
+function yamlNumber(text: string, key: string): number {
+  const raw = yamlScalar(text, key);
+  const n = Number(raw);
+  if (!Number.isFinite(n)) throw new Error(`non-numeric ${key}: ${raw}`);
+  return n;
+}
+
+function yamlBool(text: string, key: string): boolean {
+  return yamlScalar(text, key) === 'true';
+}
+
+function hashesEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  if (left.length !== right.length) return false;
+  return timingSafeEqual(left, right);
+}
+
 /** Minimal YAML subset reader for this profile (no external YAML dep in harness). */
 export function parseLoadProfileYaml(text: string): G5LoadProfile {
-  const getStr = (key: string): string => {
-    const m = text.match(new RegExp(`^\\s*${key}:\\s*(.+)$`, 'm'));
-    if (!m?.[1]) throw new Error(`missing ${key}`);
-    return m[1].replace(/\s+#.*$/, '').trim();
-  };
-  const getNum = (key: string): number => {
-    const raw = getStr(key);
-    const n = Number(raw);
-    if (!Number.isFinite(n)) throw new Error(`non-numeric ${key}: ${raw}`);
-    return n;
-  };
-  const getBool = (key: string): boolean => getStr(key) === 'true';
-
   return {
-    status: getStr('status'),
-    scope: getStr('scope'),
-    production_sla_claim: getBool('production_sla_claim'),
-    g5_pass_claimed: getBool('g5_pass_claimed'),
-    lab_g5_ready: getBool('lab_g5_ready'),
+    status: yamlScalar(text, 'status'),
+    scope: yamlScalar(text, 'scope'),
+    production_sla_claim: yamlBool(text, 'production_sla_claim'),
+    g5_pass_claimed: yamlBool(text, 'g5_pass_claimed'),
+    lab_g5_ready: yamlBool(text, 'lab_g5_ready'),
     targets: {
-      p95_latency_ms: getNum('p95_latency_ms'),
-      sustained_rps: getNum('sustained_rps'),
-      soak_duration_minutes: getNum('soak_duration_minutes'),
-      error_budget_percent: getNum('error_budget_percent'),
+      p95_latency_ms: yamlNumber(text, 'p95_latency_ms'),
+      sustained_rps: yamlNumber(text, 'sustained_rps'),
+      soak_duration_minutes: yamlNumber(text, 'soak_duration_minutes'),
+      error_budget_percent: yamlNumber(text, 'error_budget_percent'),
     },
     environment: {
-      perf_cell: getStr('perf_cell'),
-      critical_connector_mode: getStr('critical_connector_mode'),
+      perf_cell: yamlScalar(text, 'perf_cell'),
+      critical_connector_mode: yamlScalar(text, 'critical_connector_mode'),
     },
   };
 }
@@ -92,7 +115,9 @@ export function loadG5Profile(path = LOAD_PROFILE_PATH): G5LoadProfile {
 function percentile(sorted: number[], p: number): number {
   if (sorted.length === 0) return Number.POSITIVE_INFINITY;
   const idx = Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1);
-  return sorted[Math.max(0, idx)]!;
+  const value = sorted[Math.max(0, idx)];
+  if (value === undefined) return Number.POSITIVE_INFINITY;
+  return value;
 }
 
 /** One SAMPLE_LAB work unit: pin-graph hash + eng-seal prove (mutation gate). */
@@ -106,7 +131,7 @@ function labWorkUnit(): void {
     metadata_bundle_ref: target.metadata_bundle_ref,
     pins,
   });
-  if (hash !== target.artifact_hash) throw new Error('HASH_MISMATCH');
+  if (!hashesEqual(hash, target.artifact_hash)) throw new Error('HASH_MISMATCH');
   const att = proveLabTsbEngSeal({
     environment: 'CI',
     binding: {

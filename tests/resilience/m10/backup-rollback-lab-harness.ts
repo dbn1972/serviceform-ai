@@ -72,10 +72,20 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const RESILIENCE_CHECKLIST_PATH = join(HERE, 'resilience-checklist.yaml');
 export const BACKUP_CHECKLIST_PATH = join(HERE, 'backup-rollback-checklist.yaml');
 
+function stripInlineComment(value: string): string {
+  const hash = value.indexOf(' #');
+  return (hash >= 0 ? value.slice(0, hash) : value).trim();
+}
+
+/** Line-scan YAML scalar — avoids RegExp constructor (semgrep/eslint). */
 function getStr(text: string, key: string): string {
-  const m = text.match(new RegExp(`^\\s*${key}:\\s*(.+)$`, 'm'));
-  if (!m?.[1]) throw new Error(`missing ${key}`);
-  return m[1].replace(/\s+#.*$/, '').trim();
+  const prefix = `${key}:`;
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.trimStart();
+    if (!line.startsWith(prefix)) continue;
+    return stripInlineComment(line.slice(prefix.length).trimStart());
+  }
+  throw new Error(`missing ${key}`);
 }
 
 function getNum(text: string, key: string): number {
