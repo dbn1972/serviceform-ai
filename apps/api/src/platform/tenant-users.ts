@@ -12,7 +12,7 @@ const TENANT_USERS_RATE_LIMIT_WINDOW_MS = 60_000;
  * SAMPLE_LAB M02 identity admin surface — tenant workforce user directory.
  * Admin BFF contract shared by SIMULATED and Keycloak Admin REST adapters.
  * Never embeds Keycloak Admin Console. Never invents statute.
- * CERTIFIED=false · G6=false · ADR-0007 remains PROPOSED (not claimed accepted).
+ * CERTIFIED=false · G6=false · ADR-0007 ACCEPTED (29 Nov 2026; DigiLocker REAL still false).
  * No DigiLocker / SMS / Payment REAL work. No PII in logs (user_id only).
  */
 

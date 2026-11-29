@@ -2,10 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | **PROPOSED** — non-production / SAMPLE_LAB use authorized under Phase B F-08; production acceptance requires the owner |
+| Status | **ACCEPTED** |
+| Accepted by | Debabrata Nayak (owner), 29 November 2026 Asia/Calcutta — directed non-DigiLocker complete-all (accept ADR-0007 / ADR-0008); recorded by Cursor cloud worker SF-113 |
 | Proposed by | Phase B F-08 trusted-proxy agent, 20 November 2026 |
-| Date | 20 November 2026 |
-| Changes | Host `trustProxy` config + portal BFF forwarding of observed client address. No frozen contract hash changes. No new datastore. DigiLocker remains SIMULATED. |
+| Date | 20 November 2026 (proposed); 29 November 2026 (accepted) |
+| Changes | Host `trustProxy` config + portal BFF forwarding of observed client address. No frozen contract hash changes. No new datastore. DigiLocker remains SIMULATED. PRODUCTION `SF_TRUSTED_PROXY_HOPS` values remain ops-supplied (not invented here). |
 
 ## Context
 
@@ -31,7 +32,14 @@ CMP-004 / CMP-036 / related limiters continue to key on Fastify `request.ip`. Wi
 - Direct callers that are not a trusted hop still cannot rotate buckets via forged `X-Forwarded-For`.
 - SAMPLE_LAB remains usable with the raised shared limit when hops are unset; enabling hops is documented, not forced.
 - Independent SEC re-verify should confirm both modes before REAL OTP or external users.
-- **CERTIFIED=false · G6=false · self_certified=false**. ADR-0007 is not accepted by this change. `SF_M10_UX4G_READY` is not set.
+- **CERTIFIED=false · G6=false · self_certified=false · DigiLocker REAL=false**. N-3 product options remain PROPOSED (not decided by this accept). PRODUCTION hop CIDRs are ops-filled; agents invent none.
+
+## Acceptance record
+
+Accepted 29 November 2026 (Asia/Calcutta) by Debabrata Nayak under the owner direction to complete
+all remaining non-DigiLocker holds (SF-111 / SF-113). Decisions **D-1…D-3** accepted as written;
+**N-3** remains PROPOSED product options. No invented PRODUCTION hop list. SEC re-verify before
+REAL OTP remains required by independent security process.
 
 ## N-3 options (PROPOSED — product, not accepted here)
 

@@ -2,10 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | **PROPOSED** — non-production use authorized under Phase B; production acceptance requires the owner |
+| Status | **ACCEPTED** |
+| Accepted by | Debabrata Nayak (owner), 29 November 2026 Asia/Calcutta — directed non-DigiLocker complete-all (accept ADR-0007 / ADR-0008); recorded by Cursor cloud worker SF-113 |
 | Proposed by | Phase B platform-wiring agent (SF-M10-B-1), 4 November 2026 |
-| Date | 4 November 2026 |
-| Changes | Host composition and OPA common policy data. No frozen contract hash changes. No new datastore. |
+| Date | 4 November 2026 (proposed); 29 November 2026 (accepted) |
+| Changes | Host composition and OPA common policy data. No frozen contract hash changes. No new datastore. PREPROD/PRODUCTION values in `SF-CON-PORTAL-PLACEMENT` remain schema-excluded until a CCR extends the FROZEN enum (schema already states this). |
 
 ## Context
 
@@ -69,9 +70,11 @@ credential; it never trusts anything decoded from the cookie. Revocation is CMP-
 
 ### D-4 Fail-closed outside authorized environments
 
-Until the owner accepts this ADR for production, the host refuses to compose the portal-bound
-citizen resolver when `SF_ENVIRONMENT=PRODUCTION`. SIMULATED connectors (OTP, DigiLocker,
-published-binding port) remain refused in PRODUCTION by their own component guards.
+**Accepted 29 November 2026.** The owner-directed accept unlocks production composition of the
+portal-bound citizen resolver under D-1…D-3. The FROZEN `SF-CON-PORTAL-PLACEMENT` schema still
+excludes `PREPROD`/`PRODUCTION` enum values until a Contract Change Request extends it; that CCR
+is a follow-on, not invented here. SIMULATED connectors (OTP, DigiLocker, published-binding port)
+remain refused in PRODUCTION by their own component guards.
 
 ## Consequences
 
@@ -89,6 +92,10 @@ published-binding port) remain refused in PRODUCTION by their own component guar
 - **Signed (HMAC) claims cookie.** Fixes forgery but duplicates CMP-004 session state and breaks
   server-side revocation. Rejected in favour of D-3.
 
-## Owner decision needed
+## Acceptance record
 
-Accept D-1…D-4 for production, or direct an alternative. Not CERTIFIED. G6 not affected.
+Accepted 29 November 2026 (Asia/Calcutta) by Debabrata Nayak under the owner direction to complete
+all remaining non-DigiLocker holds (SF-111 / SF-113). Decisions **D-1…D-4** accepted as written;
+no policy invented beyond this ADR. Cross-tenant “all my applications” remains out of scope
+(separate ADR). FROZEN portal-placement schema expansion for PREPROD/PRODUCTION still needs a CCR.
+**CERTIFIED=false · G6=false · self_certified=false · DigiLocker REAL=false.**

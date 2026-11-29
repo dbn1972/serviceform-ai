@@ -1,0 +1,67 @@
+- alert: Applications
+- link "Skip to main content":
+  - /url: "#main-content"
+- banner:
+  - paragraph: ServiceForm AI
+  - paragraph: Officer Workbench
+  - text: SAMPLE_LAB
+  - navigation "Officer":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Applications":
+          - /url: /applications
+      - listitem:
+        - link "Assisted apply":
+          - /url: /assisted
+      - listitem:
+        - link "Helpdesk":
+          - /url: /helpdesk
+      - listitem:
+        - link "Inspection":
+          - /url: /inspection
+      - listitem:
+        - link "Scheduling":
+          - /url: /scheduling
+      - listitem:
+        - link "Search":
+          - /url: /search
+      - listitem:
+        - link "Ops":
+          - /url: /ops
+      - listitem:
+        - button "Sign out"
+- main:
+  - heading "Applications" [level=1]
+  - paragraph: Review cases assigned to your desks. Scrutiny and approving desks stay separate roles.
+  - group: About this desk
+  - heading "Filter by desk" [level=2]
+  - paragraph: Open tasks assigned by desk role
+  - text: Desk filter
+  - combobox "Desk filter":
+    - option "All applications" [selected]
+    - option "Open desk tasks"
+    - option "Case desk (0)"
+    - option "Scrutiny desk (0)"
+    - option "Approving desk (0)"
+  - text: "Case desk: 0 open Scrutiny desk: 0 open Approving desk: 0 open"
+  - heading "SAMPLE Lab Citizen" [level=2]
+  - text: SUBMITTED
+  - paragraph: IND-SOC-002 · 18 months residence · Ref 64a65362…
+  - link "Review":
+    - /url: /applications/64a65362-5c54-49ab-9955-5501e65f8c11
+  - heading "SAMPLE Keyboard Journey" [level=2]
+  - text: SUBMITTED
+  - paragraph: IND-SOC-002 · 18 months residence · Ref 5757d99b…
+  - link "Review":
+    - /url: /applications/5757d99b-583a-4293-a661-759cea4b5bd2
+  - heading "SAMPLE Lab Citizen" [level=2]
+  - text: SUBMITTED
+  - paragraph: IND-SOC-002 · 18 months residence · Ref 533ffd58…
+  - link "Review":
+    - /url: /applications/533ffd58-a798-43e3-8914-88ae7deaec52
+- contentinfo:
+  - paragraph: UX4G Design System 3.0
+  - paragraph: Metadata-driven · multi-tenant · government services

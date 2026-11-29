@@ -10,7 +10,7 @@ Authorized by Debabrata Nayak (Phase B). Appends two NEW rows to `orchestrator/c
 
 Related, not in this directory:
 
-- `docs/adr/ADR-0007-citizen-tenant-context-and-portal-session.md` (PROPOSED).
+- `docs/adr/ADR-0007-citizen-tenant-context-and-portal-session.md` (**ACCEPTED** 29 Nov 2026).
 - `docs/change-requests/CCR-M10-001-cmp015-journey-reads-and-working-data.md` — additive CMP-015
   operations (list, working data). Non-breaking; lands with the CMP-015 implementation.
 - `policy/opa/sf/authz/citizen.rego` — citizen-owner permit path (ADR-0007 D-2).
@@ -19,7 +19,8 @@ Related, not in this directory:
 
 - A placement never accepts a client-supplied tenant (`client_tenant_input_accepted: false`).
 - Citizen tenant context is derived from the placement only (`PORTAL_PLACEMENT`).
-- PREPROD/PRODUCTION placements are invalid until ADR-0007 is accepted for production.
+- PREPROD/PRODUCTION enum values remain excluded from this FROZEN schema until a CCR extends it
+  (ADR-0007 is ACCEPTED; schema expansion is the remaining CCR step).
 - A portal cookie carries no claims, is `HttpOnly`, and is never decoded for identity.
 
 Not CERTIFIED. G6 not affected. SAMPLE_LAB placements are labelled `environment_label: SAMPLE_LAB`.
