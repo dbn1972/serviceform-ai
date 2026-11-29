@@ -28,8 +28,11 @@ describe('portal placement (SF-CON-PORTAL-PLACEMENT, ADR-0007 D-1/D-4)', () => {
   });
 
   it('refuses production, environment mismatch and invalid placements', () => {
-    expect(() => parsePlacement(placementFile, 'PRODUCTION')).toThrow(/ADR-0007 D-4/);
-    expect(() => parsePlacement(placementFile, 'PREPROD')).toThrow(/ADR-0007 D-4/);
+    // ADR-0007 ACCEPTED: hard D-4 refuse lifted. FROZEN schema still excludes PRODUCTION/PREPROD
+    // enum values, so a LOCAL placement cannot compose under those runtimes (mismatch), and a
+    // PRODUCTION-valued placement fails schema until a CCR extends the enum.
+    expect(() => parsePlacement(placementFile, 'PRODUCTION')).toThrow(/does not match/);
+    expect(() => parsePlacement(placementFile, 'PREPROD')).toThrow(/does not match/);
     expect(() => parsePlacement(placementFile, 'CI')).toThrow(/does not match/);
     expect(() =>
       parsePlacement({ ...placementFile, client_tenant_input_accepted: true }, 'LOCAL'),

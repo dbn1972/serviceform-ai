@@ -1,6 +1,7 @@
 /**
- * Workstream 5 — REAL connector config stubs must stay OWNER_REQUIRED (no invented secrets).
- * Does not claim DigiLocker/SMS/Payment REAL complete. Does not flip ADR Status.
+ * Workstream 5 / SF-113 — REAL connector config stubs must stay OWNER_REQUIRED (no invented secrets).
+ * Does not claim DigiLocker/SMS/Payment REAL complete. Does not claim G6 or CERTIFIED.
+ * ADR-0007/0008 owner-directed ACCEPTED (29 Nov 2026 Asia/Calcutta) is asserted, not invented.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -35,23 +36,45 @@ describe('M10 G6 prep config stubs (no invented credentials)', () => {
     expect(text).not.toMatch(/api[_-]?key\s*=\s*[^\s#OWNER_REQUIRED]+/i);
   });
 
-  it('ADR readiness notes do not fake ACCEPTED status', () => {
+  it('ADR readiness notes record owner-directed ACCEPTED with DigiLocker still out of scope', () => {
     const adrNote = readFileSync(
       join(HERE, '../../../docs/verification/g6-prep/ADR-0007-0008-OWNER-ACCEPT-READINESS.md'),
       'utf8',
     );
-    expect(adrNote).toContain('PROPOSED');
-    expect(adrNote).toMatch(/do \*\*not\*\* accept|Do not flip ADR Status/i);
-    expect(adrNote).not.toMatch(/Status:\s*\*\*ACCEPTED\*\*/);
+    expect(adrNote).toMatch(/Status of both ADRs:\s*ACCEPTED/);
+    expect(adrNote).toMatch(/non-DigiLocker complete-all/);
+    expect(adrNote).toMatch(/No policy invented/);
+    expect(adrNote).toMatch(/DigiLocker REAL=false|Do not claim DigiLocker REAL/);
+    expect(adrNote).toMatch(/N-3.*PROPOSED|still PROPOSED/);
   });
 
-  it('owner blocker list keeps OB items uncleared', () => {
+  it('ADR source files Status is ACCEPTED with audit authority', () => {
+    const adr7 = readFileSync(
+      join(HERE, '../../../docs/adr/ADR-0007-citizen-tenant-context-and-portal-session.md'),
+      'utf8',
+    );
+    const adr8 = readFileSync(
+      join(HERE, '../../../docs/adr/ADR-0008-trusted-bff-proxy-for-rate-limits.md'),
+      'utf8',
+    );
+    expect(adr7).toMatch(/\|\s*Status\s*\|\s*\*\*ACCEPTED\*\*/);
+    expect(adr8).toMatch(/\|\s*Status\s*\|\s*\*\*ACCEPTED\*\*/);
+    expect(adr7).toMatch(/Debabrata Nayak/);
+    expect(adr8).toMatch(/Debabrata Nayak/);
+    expect(adr7).toMatch(/29 November 2026/);
+    expect(adr8).toMatch(/29 November 2026/);
+  });
+
+  it('owner blocker list clears OB-01, keeps DigiLocker OB-03 uncleared', () => {
     const blockers = readFileSync(
       join(HERE, '../../../docs/verification/g6-prep/OWNER-BLOCKERS.md'),
       'utf8',
     );
-    expect(blockers).toContain('| **No** |');
+    expect(blockers).toContain('OB-01');
+    expect(blockers).toMatch(/OB-01[\s\S]*?\|\s*\*\*Yes\*\*/);
     expect(blockers).toContain('OB-03');
+    expect(blockers).toMatch(/OB-03[\s\S]*?\|\s*\*\*No\*\*/);
     expect(blockers).toContain('DigiLocker/SMS/Payment REAL=false');
+    expect(blockers).toMatch(/Do not claim DigiLocker|DigiLocker REAL/);
   });
 });

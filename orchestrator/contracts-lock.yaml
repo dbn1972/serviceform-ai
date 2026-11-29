@@ -505,7 +505,8 @@ contracts:
     change_request: null
 
   # SF-M10-B-1 Phase B journey freeze (authorized by Debabrata Nayak). APPEND-ONLY two NEW rows.
-  # Existing 42 rows above are unchanged. ADR-0007 is PROPOSED; production placements are invalid.
+  # Existing 42 rows above are unchanged. ADR-0007 ACCEPTED 29 Nov 2026; PREPROD/PRODUCTION enum
+  # values still excluded until a CCR extends SF-CON-PORTAL-PLACEMENT (hashes unchanged here).
   - id: SF-CON-PORTAL-PLACEMENT
     version: 1
     status: FROZEN

@@ -34,15 +34,13 @@ function validatePlacement(data: unknown): data is PortalPlacement {
 }
 
 /**
- * Parses and validates a placement. The runtime environment must match the placement, and
- * PREPROD/PRODUCTION are refused until the owner accepts ADR-0007 for production (D-4).
+ * Parses and validates a placement. The runtime environment must match the placement.
+ * ADR-0007 D-4 is ACCEPTED (29 Nov 2026): the host no longer hard-refuses PRODUCTION/PREPROD
+ * solely because the ADR was PROPOSED. The FROZEN SF-CON-PORTAL-PLACEMENT schema still excludes
+ * PREPROD/PRODUCTION enum values until a CCR extends it, so those environments still fail
+ * schema validation today. SIMULATED connectors remain refused in PRODUCTION by their own guards.
  */
 export function parsePlacement(raw: unknown, runtimeEnvironment: string): PortalPlacement {
-  if (runtimeEnvironment === 'PRODUCTION' || runtimeEnvironment === 'PREPROD') {
-    throw new Error(
-      'SF-M10-B: portal-placement citizen context is not accepted for production (ADR-0007 D-4)',
-    );
-  }
   if (!validatePlacement(raw)) {
     throw new Error('SF-M10-B: portal placement does not satisfy SF-CON-PORTAL-PLACEMENT');
   }

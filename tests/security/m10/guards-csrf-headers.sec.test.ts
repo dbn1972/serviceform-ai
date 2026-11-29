@@ -76,10 +76,16 @@ describe('SEC-SIM simulators refused outside LOCAL/CI', () => {
     await expect(buildPlatformLab({ SF_ENVIRONMENT: 'UAT' })).rejects.toThrow(/refused in UAT/);
   });
 
-  it('portal placement is refused for PRODUCTION/PREPROD and on environment mismatch', () => {
-    expect(() => parsePlacement(placement, 'PRODUCTION')).toThrow(/ADR-0007 D-4/);
-    expect(() => parsePlacement(placement, 'PREPROD')).toThrow(/ADR-0007 D-4/);
+  it('portal placement refuses PRODUCTION/PREPROD via schema/mismatch after ADR-0007 accept', () => {
+    // ADR-0007 ACCEPTED: host no longer hard-refuses on D-4 alone. LOCAL placement under
+    // PRODUCTION/PREPROD fails environment match; invented PRODUCTION enum still fails schema
+    // until a CCR extends SF-CON-PORTAL-PLACEMENT.
+    expect(() => parsePlacement(placement, 'PRODUCTION')).toThrow(/does not match/);
+    expect(() => parsePlacement(placement, 'PREPROD')).toThrow(/does not match/);
     expect(() => parsePlacement(placement, 'CI')).toThrow(/does not match/);
+    expect(() =>
+      parsePlacement({ ...placement, environment: 'PRODUCTION' }, 'PRODUCTION'),
+    ).toThrow(/SF-CON-PORTAL-PLACEMENT/);
     expect(() =>
       parsePlacement({ ...placement, client_tenant_input_accepted: true }, 'LOCAL'),
     ).toThrow();
