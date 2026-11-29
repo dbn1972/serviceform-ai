@@ -14,7 +14,13 @@
           "payload": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["session_id", "form_version_ref", "field_code", "advisory_only", "statutory_decision"],
+            "required": [
+              "session_id",
+              "form_version_ref",
+              "field_code",
+              "advisory_only",
+              "statutory_decision"
+            ],
             "properties": {
               "session_id": { "type": "string", "format": "uuid" },
               "form_version_ref": { "type": "string" },
@@ -29,10 +35,19 @@
           "payload": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["session_id", "assist_kind", "prompt_hash", "advisory_only", "statutory_decision"],
+            "required": [
+              "session_id",
+              "assist_kind",
+              "prompt_hash",
+              "advisory_only",
+              "statutory_decision"
+            ],
             "properties": {
               "session_id": { "type": "string", "format": "uuid" },
-              "assist_kind": { "type": "string", "enum": ["EXPLAIN_FIELD", "SUGGEST_VALUE", "FORM_HELP"] },
+              "assist_kind": {
+                "type": "string",
+                "enum": ["EXPLAIN_FIELD", "SUGGEST_VALUE", "FORM_HELP"]
+              },
               "prompt_hash": { "type": "string" },
               "advisory_only": { "type": "boolean", "enum": [true] },
               "statutory_decision": { "type": "boolean", "enum": [false] }

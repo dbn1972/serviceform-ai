@@ -47,7 +47,12 @@
         "operationId": "getFormAssistSession",
         "summary": "Read assistive session",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
         ],
         "responses": {
           "200": { "description": "Assist session view" },
@@ -60,7 +65,12 @@
         "operationId": "invokeFormAssistSession",
         "summary": "Invoke assistive EXPLAIN_FIELD / SUGGEST_VALUE / FORM_HELP",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
         ],
         "requestBody": {
           "required": true,

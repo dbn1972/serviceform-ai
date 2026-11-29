@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { assertFieldCode, enforceAssistiveOutput, parseAssistKind } from '../../src/domain/guard.js';
+import {
+  assertFieldCode,
+  enforceAssistiveOutput,
+  parseAssistKind,
+} from '../../src/domain/guard.js';
 import { Cmp010Error } from '../../src/errors.js';
 
 describe('CMP-010 domain guards', () => {

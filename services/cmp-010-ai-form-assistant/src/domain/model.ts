@@ -49,7 +49,10 @@ export interface AssistSessionView {
   boundary: AssistiveDecisionEnvelope;
 }
 
-export function toView(row: AssistSessionRecord, boundary: AssistiveDecisionEnvelope): AssistSessionView {
+export function toView(
+  row: AssistSessionRecord,
+  boundary: AssistiveDecisionEnvelope,
+): AssistSessionView {
   const model =
     row.model_provider_id && row.model_id && row.model_version
       ? {

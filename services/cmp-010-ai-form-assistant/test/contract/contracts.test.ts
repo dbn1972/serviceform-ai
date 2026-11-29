@@ -33,7 +33,9 @@ describe('CMP-010 component contracts', () => {
     const asyncapi = json<{
       channels: Record<string, { messages: Record<string, unknown> }>;
     }>('contracts/asyncapi.json');
-    const messages = Object.keys(asyncapi.channels['sf.aiformassist.events.v1']?.messages ?? {}).sort();
+    const messages = Object.keys(
+      asyncapi.channels['sf.aiformassist.events.v1']?.messages ?? {},
+    ).sort();
     expect(messages).toEqual(
       ['FormAssistBlocked', 'FormAssistCompleted', 'FormAssistSessionCreated'].sort(),
     );

@@ -1,10 +1,6 @@
 import { Cmp010Error } from '../errors.js';
 import type { AssistSessionRecord } from '../domain/model.js';
-import type {
-  AssistSessionRepository,
-  CreateSessionInput,
-  InvokePatch,
-} from './types.js';
+import type { AssistSessionRepository, CreateSessionInput, InvokePatch } from './types.js';
 
 export class MemoryAssistSessionRepository implements AssistSessionRepository {
   private readonly byId = new Map<string, AssistSessionRecord>();

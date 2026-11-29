@@ -32,5 +32,9 @@ export interface AssistSessionRepository {
   findByIdempotency(tenant_id: string, key: string): Promise<AssistSessionRecord | null>;
   findById(tenant_id: string, session_id: string): Promise<AssistSessionRecord | null>;
   insert(row: CreateSessionInput): Promise<AssistSessionRecord>;
-  applyInvoke(tenant_id: string, session_id: string, patch: InvokePatch): Promise<AssistSessionRecord>;
+  applyInvoke(
+    tenant_id: string,
+    session_id: string,
+    patch: InvokePatch,
+  ): Promise<AssistSessionRecord>;
 }

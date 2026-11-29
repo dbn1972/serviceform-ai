@@ -1,8 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import {
-  assistiveEnvelope,
-  type AiGatewayPort,
-} from '@serviceform/ai-assistants';
+import { assistiveEnvelope, type AiGatewayPort } from '@serviceform/ai-assistants';
 import type { AuthorizationPort } from '../authz.js';
 import type { TenantContext } from '../context.js';
 import {
@@ -47,7 +44,8 @@ function toGatewayCtx(ctx: TenantContext) {
     },
     roles: ctx.roles,
     jurisdiction_ids: ctx.jurisdiction_ids,
-    auth_assurance: (ctx.auth_assurance as 'NONE' | 'OTP' | 'PASSWORD' | 'MFA' | 'WORKLOAD_IDENTITY') ?? 'OTP',
+    auth_assurance:
+      (ctx.auth_assurance as 'NONE' | 'OTP' | 'PASSWORD' | 'MFA' | 'WORKLOAD_IDENTITY') ?? 'OTP',
     purpose: ctx.purpose ?? 'FORM_ASSISTANCE',
     correlation_id: ctx.correlation_id,
     trace_id: ctx.trace_id,

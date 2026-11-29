@@ -6,11 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import type { RequestContext } from '@serviceform/contracts';
 import { assertsBindingDecisionText } from './decision-boundary.js';
-import type {
-  AiGatewayPort,
-  GatewayInvokeRequest,
-  GatewayInvokeResult,
-} from './gateway-port.js';
+import type { AiGatewayPort, GatewayInvokeRequest, GatewayInvokeResult } from './gateway-port.js';
 
 export interface SimulatedGatewayOptions {
   /** Fixed assistive reply; defaults to a safe form-help stub. */
