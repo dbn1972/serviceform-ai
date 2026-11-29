@@ -8,6 +8,9 @@
   "g6": false,
   "self_certified": false,
   "replace_before_non_lab_use": true,
+  "sf33_sample_lab_gate": "CLOSED",
+  "sf33_owner_authorization_ref": "../../fixtures/m11/ind-soc-031/OWNER_AUTHORIZATION.md",
+  "sf33_policy_package_ref": "../../fixtures/m11/ind-soc-031/sf33-sample-lab-policy-package.json",
   "tenant_overlay_schema_ref": "../certificate-packs/sample-lab-dummy/tenant-overlay.schema.json",
   "credential": {
     "credential_template_id": "SAMPLE_LAB_DUMMY_IND_SOC_031_V1",
@@ -18,5 +21,5 @@
     "notification_pack_id": "ind-soc-031-notifications-sample-lab-dummy",
     "sms_dlt_pe_id": "SAMPLE_LAB_DLT_PE_ID"
   },
-  "_comment": "Hand-crafted Income SAMPLE_LAB DUMMY overlay on shared defaults. Tenants override via CMP-052. Not statute. Owner must replace before non-lab use."
+  "_comment": "Hand-crafted Income SAMPLE_LAB DUMMY overlay on shared defaults. Owner-authorized SF-33 SAMPLE_LAB package (CLOSED). Tenants override via CMP-052. Not statute. Replace before non-lab / statutory use."
 }

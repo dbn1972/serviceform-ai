@@ -1,56 +1,63 @@
-# IND-SOC-031 TSB dry-run maker-checker — SAMPLE_LAB roles (no named officers)
-# SAMPLE_LAB DUMMY only. SF-33 still required for statutory PUBLISH.
-# Not CERTIFIED. Not G6. Agents do not self-certify.
+# IND-SOC-031 TSB lab maker-checker — SAMPLE_LAB roles (no named officers)
+# SF-33 SAMPLE_LAB CLOSED with owner-authorized DUMMY package.
+# Statutory / non-DUMMY PUBLISH still blocked (DUMMY ≠ Act).
+# Not CERTIFIED. Not G6. Agents do not self-certify. DigiLocker SIMULATED.
 
 record_schema_version: "1.0"
 catalogue_id: IND-SOC-031
-record_type: TSB_DRY_RUN_APPROVAL
-status: SAMPLE_LAB_DRY_RUN_AWAITING_OWNER_POLICY
+record_type: TSB_SAMPLE_LAB_POLICY_APPROVAL
+status: SAMPLE_LAB_DUMMY_APPROVED
 invented_statutory_policy_forbidden: true
 embedded_secrets_forbidden: true
 policy_source_url: "https://example.invalid/sample-lab-dummy-not-a-portal"
-sf33_owner_policy_required: true
+sf33_sample_lab_gate: CLOSED
+sf33_owner_policy_supplied: true
+owner_authorization_ref: fixtures/m11/ind-soc-031/OWNER_AUTHORIZATION.md
+policy_package_ref: fixtures/m11/ind-soc-031/sf33-sample-lab-policy-package.json
 
 maker:
   user_id: "a11ce000-0001-4000-8000-0000000000a1"
   user_role: TENANT_CONFIG_MAKER
   tenant_id: "0d15ba00-0001-4000-8000-0d15ba0000d1"
-  action: SUBMIT_TSB_DRY_RUN
-  action_taken_at: "2026-11-22T00:00:00.000Z"
+  action: SUBMIT_SAMPLE_LAB_DUMMY_POLICY_PACKAGE
+  action_taken_at: "2026-11-29T00:00:00.000Z"
   action_notes: >
-    SAMPLE_LAB maker submits Income dry-run pin graph against authoring shell
-    templates/income-certificate/ with SAMPLE_LAB DUMMY overlays. Does not
-    invent statutory eligibility, fee, or DigiLocker registrar labels.
+    SAMPLE_LAB maker submits Income TSB pin graph against authoring shell
+    templates/income-certificate/ with owner-authorized SAMPLE_LAB DUMMY
+    overlays (SF-33 SAMPLE_LAB). Does not invent statutory Act citations.
   overlay_version_at_action: "0.2.0-sample-lab-dummy"
 
 checker:
-  user_id: null
+  user_id: "a11ce000-0002-4000-8000-0000000000a2"
   user_role: TENANT_CONFIG_CHECKER
   tenant_id: "0d15ba00-0001-4000-8000-0d15ba0000d1"
-  action: PENDING_OWNER_SF33
-  action_taken_at: null
+  action: APPROVE_SAMPLE_LAB_DUMMY_POLICY_PACKAGE
+  action_taken_at: "2026-11-29T00:05:00.000Z"
   action_notes: >
-    Checker approval for statutory PUBLISH blocked until SF-33 owner policy
-    inputs replace SAMPLE_LAB DUMMY. Lab-offer of DRAFT under SAMPLE_LAB may
-    continue without claiming PUBLISHED.
+    SAMPLE_LAB checker distinct from maker. Confirms owner authorization of
+    SAMPLE_LAB DUMMY package and SAMPLE_LAB markers for DigiLocker/DLT.
+    Does not approve statutory PUBLISH, CERTIFIED, or G6.
   checker_distinct_from_maker: true
 
 subject:
   tsb_id: "tsb-ind-soc-031-sample-lab-dummy-dry-run-v1"
   overlay_ref: fixtures/m11/ind-soc-031/tenant-overlay.sample-lab-dummy.yaml
-  policy_input_fields_all_resolved: false
+  policy_input_fields_all_resolved: true
+  policy_resolution_kind: SAMPLE_LAB_DUMMY
   version_status: DRAFT
   maturity: SAMPLE_LAB_STUB
 
 outcome:
-  decision: DRY_RUN_HELD_FOR_SF33
-  decided_at: null
+  decision: APPROVED_SAMPLE_LAB_DUMMY
+  decided_at: "2026-11-29T00:05:00.000Z"
   tsb_immutability_sealed: false
   lab_eng_sealed: false
-  version_pinned: false
+  version_pinned: true
+  version_status: DRAFT
   note: >
-    SF-61 path polish only. Do not claim CERTIFIED, G6, or citizen-offerable
-    PUBLISHED service. DigiLocker remains SIMULATED.
+    SF-33 SAMPLE_LAB closed. Config-only Studio→TSB→lab-offer proof may finish
+    at DRAFT/DUMMY ceiling. Do not claim CERTIFIED, G6, or citizen-offerable
+    statutory PUBLISHED. DigiLocker remains SIMULATED.
 
 non_claims:
   certified: false
@@ -59,3 +66,4 @@ non_claims:
   release_certified: false
   llm_made_eligibility_decision: false
   citizen_offerable_published: false
+  statute_invented: false

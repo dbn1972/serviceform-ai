@@ -1,31 +1,31 @@
-# Owner policy inputs — IND-SOC-031 Income Certificate (SAMPLE_LAB DUMMY + SF-33)
+# Owner policy inputs — IND-SOC-031 Income Certificate (SF-33 SAMPLE_LAB RESOLVED)
 
-**M11 second-service reuse · SF-61 path polish.** Eng v1.4 example service.
+**M11 second-service reuse.** Eng v1.4 example service.
 
-Owner-authorized **SAMPLE_LAB DUMMY** placeholders let Studio configure and lab-offer a
-**DRAFT** form without inventing real statute. Values come from
+**SF-33 SAMPLE_LAB status: CLOSED** — owner-authorized **SAMPLE_LAB DUMMY** package
+(`OWNER_AUTHORIZATION.md`, `sf33-sample-lab-policy-package.json`). Values come from
 `templates/certificate-packs/sample-lab-dummy/defaults.json` +
-`templates/income-certificate/owner-config.json`. **SF-33** still blocks statutory
-**PUBLISHED** / non-DUMMY citizen offer. **Replace before any non-lab use.**
+`templates/income-certificate/owner-config.json`. **Not** government statute.
+Statutory / non-DUMMY **PUBLISH** remains blocked. DigiLocker stays **SIMULATED**.
 
-| # | Field / section | Lab status | SF-33 / notes |
+| # | Field / section | SAMPLE_LAB status | Value / notes |
 |---|---|---|---|
-| 1 | `pilot_tenant_id` / cell | SAMPLE_LAB DUMMY | `SAMPLE_LAB_PILOT_CELL` — tenant overlayable |
-| 2 | `legal_basis` | SAMPLE_LAB DUMMY | Not an Act citation — **owner must replace** |
-| 3 | `eligibility_rules` | SAMPLE_LAB DUMMY | Synthetic summary — **not** statutory thresholds |
-| 4 | `evidence_requirements` | SAMPLE_LAB DUMMY | `SAMPLE_LAB_DUMMY_EVIDENCE_ANY` |
-| 5 | `fee_schedule` | SAMPLE_LAB DUMMY | ₹9.99 (999 paise) — tenant-overridable; do not assume ₹0 |
-| 6 | `sla_processing_days` + anchors | SAMPLE_LAB DUMMY | 15 working days — tenant-overridable |
-| 7 | `credential_template_id` | SAMPLE_LAB DUMMY | `SAMPLE_LAB_DUMMY_IND_SOC_031_V1` · SIMULATED |
-| 8 | `notification_template` | SAMPLE_LAB DUMMY | `SAMPLE_LAB_DLT_PE_ID` — REAL SMS owner/G6 |
+| 1 | `pilot_tenant_id` / cell | **RESOLVED** (DUMMY) | `SAMPLE_LAB_PILOT_CELL` — tenant overlayable |
+| 2 | `legal_basis` | **RESOLVED** (DUMMY) | SAMPLE_LAB DUMMY citation — **not** an Act |
+| 3 | `eligibility_rules` | **RESOLVED** (DUMMY) | Synthetic summary — **not** statutory thresholds |
+| 4 | `evidence_requirements` | **RESOLVED** (DUMMY) | `SAMPLE_LAB_DUMMY_EVIDENCE_ANY` |
+| 5 | `fee_schedule` | **RESOLVED** (DUMMY) | ₹9.99 (999 paise) — tenant-overridable |
+| 6 | `sla_processing_days` + anchors | **RESOLVED** (DUMMY) | 15 working days — tenant-overridable |
+| 7 | `credential_template_id` | **RESOLVED** (DUMMY) | `SAMPLE_LAB_DUMMY_IND_SOC_031_V1` · SIMULATED |
+| 8 | `notification_template` | **RESOLVED** (DUMMY) | `SAMPLE_LAB_DLT_PE_ID` — REAL SMS still owner/G6 |
 | 9 | Form field set | READY (registry) | Catalogue stub uses Recommended Core Fields only |
 | 10 | Studio authoring shell | READY | `templates/income-certificate/` |
-| 11 | Dry-run TSB pin graph | READY (dry-run) | `tsb-dry-run-fixture.json` — not G6-sealed |
-| 12 | Statutory PUBLISH / placement as PUBLISHED | **BLOCKED** | Requires SF-33 owner policy package |
+| 11 | TSB pin graph (lab) | READY (lab fixture) | `tsb-dry-run-fixture.json` — not G6-sealed |
+| 12 | Statutory PUBLISH / non-DUMMY citizen offer | **BLOCKED** | Requires owner **real statute** later; DUMMY ≠ statute |
 
 ## Fail-closed behaviour
 
-- `policyInputsPending` is cleared by SAMPLE_LAB DUMMY stamps (lab only).
+- `policyInputsPending` cleared by SAMPLE_LAB DUMMY stamps (lab only).
 - Maturity remains `SAMPLE_LAB_STUB`; version remains `DRAFT` (not `PUBLISHED`).
 - SAMPLE_LAB placement may lab-offer the DRAFT form; runtime refuses DUMMY outside `environment_label=SAMPLE_LAB`.
-- Do not claim CERTIFIED, G6, REAL DigiLocker, or citizen-offerable **PUBLISHED** without SF-33.
+- Do not claim CERTIFIED, G6, REAL DigiLocker, or citizen-offerable statutory **PUBLISHED**.

@@ -88,7 +88,7 @@ export const EVIDENCE_TEMPLATES = [
     id: 'ind-soc-031-evidence',
     title: 'Income Certificate evidence (SAMPLE_LAB DUMMY)',
     description:
-      'IND-SOC-031 M11 dry-run SAMPLE_LAB_DUMMY_EVIDENCE_ANY. Not statute; SF-33 gates PUBLISH.',
+      'IND-SOC-031 SAMPLE_LAB_DUMMY_EVIDENCE_ANY. Not statute; SF-33 SAMPLE_LAB closed.',
     create: incomeCertificateDummyEvidence,
   },
 ] as const;

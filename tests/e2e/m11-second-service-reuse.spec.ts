@@ -1,7 +1,7 @@
 /**
  * M11 / P8-6 second-service reuse (SAMPLE_LAB) — Income remains SAMPLE_LAB_STUB.
  * Proves config-only Studio metadata at DRAFT/DUMMY lab-offer ceiling.
- * SF-33 remains the only statutory PUBLISH blocker (no invented statute).
+ * SF-33 SAMPLE_LAB closed with owner DUMMY package; statutory PUBLISH still blocked.
  * CERTIFIED=false · G6=false · self_certified=false · DigiLocker SIMULATED (REAL out of scope).
  */
 import { expect, test } from '@playwright/test';

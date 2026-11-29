@@ -5,13 +5,14 @@ import type { CertificateTemplate, TemplateVersion } from './types';
  * SAMPLE_LAB citizen lab offers: Residence PUBLISHED + DRAFT stubs/packs with
  * SAMPLE_LAB DUMMY sample parameters (fee/eligibility/evidence/service_time).
  * Spans Certificate + Licence + Permit. Never real statute / production policy.
- * Income (IND-SOC-031) stays DUMMY-labeled — no invented statute.
+ * Income (IND-SOC-031) stays DUMMY-labeled — SF-33 SAMPLE_LAB closed with owner
+ * DUMMY package; statutory/non-DUMMY PUBLISH still blocked (DUMMY ≠ Act).
  * Fail-closed outside SAMPLE_LAB placements. CERTIFIED=false · G6=false.
  */
 export const SAMPLE_LAB_REPRESENTATIVE_CATALOGUE_IDS = [
   // Certificates (existing)
   'IND-SOC-002', // Residence — PUBLISHED
-  'IND-SOC-031', // Income — M11 shell (DUMMY only; SF-33 statute still owner)
+  'IND-SOC-031', // Income — M11 shell (SF-33 SAMPLE_LAB CLOSED; DUMMY; DRAFT)
   'IND-SOC-001', // Domicile — hand-crafted stub
   'IND-CIV-001', // Birth Registration — Registration exception
   'IND-AGR-002', // Farmer Certificate — generated stub

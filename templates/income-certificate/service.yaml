@@ -16,8 +16,8 @@ metadata:
   description: >
     Certifies the assessed income of an individual for a stated period and purpose.
     Definition and core fields come from the national normalised service registry.
-    Fee, eligibility, evidence and SLA use SAMPLE_LAB DUMMY defaults until the owner
-    replaces them via owner-config and/or CMP-052 tenant overlay.
+    Fee, eligibility, evidence and SLA use owner-authorized SAMPLE_LAB DUMMY defaults
+    (SF-33 SAMPLE_LAB CLOSED). Replace via owner-config / CMP-052 before non-lab use.
   category: social_welfare
   tags: [income, certificate, sample_lab, sample_lab_dummy, tenant_overridable]
 

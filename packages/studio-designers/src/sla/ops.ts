@@ -83,7 +83,7 @@ export const SLA_TEMPLATES = [
     id: 'ind-soc-031-sla',
     title: 'Income Certificate SLA (SAMPLE_LAB DUMMY)',
     description:
-      'IND-SOC-031 M11 dry-run overlay (15 working days as P15D). Not statute; SF-33 gates PUBLISH.',
+      'IND-SOC-031 SAMPLE_LAB overlay (15 working days as P15D). Not statute; SF-33 SAMPLE_LAB closed.',
     create: incomeCertificateDummySla,
   },
 ] as const;

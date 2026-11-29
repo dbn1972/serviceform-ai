@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# P8-6 Golden-2 — Residence golden held + Income DRAFT/DUMMY lab ceiling + SF-33 PUBLISH blocker.
+# P8-6 Golden-2 — Residence golden held + Income DRAFT/DUMMY lab ceiling.
+# SF-33 SAMPLE_LAB closed (owner DUMMY); statutory/non-DUMMY PUBLISH still blocked.
 # Requires: DATABASE_URL (admin), opa on PATH, pnpm install, web shells built,
 #           scripts/dev/platform-lab.sh up already running (API :4000).
 # Odisha public sample gate: SF_M10_OWNER_INPUTS_READY=1
@@ -30,6 +31,8 @@ echo "${TIP}" >"${OUT}/code-sha.txt"
 # Honesty fixtures (copied for evidence binding; source of truth remains fixtures/m11).
 cp -f "${ROOT}/fixtures/m11/ind-soc-031/SF33_PUBLISH_BLOCKER.md" "${OUT}/fixtures/"
 cp -f "${ROOT}/fixtures/m11/ind-soc-031/sf33-publish-gate.json" "${OUT}/fixtures/"
+cp -f "${ROOT}/fixtures/m11/ind-soc-031/sf33-sample-lab-policy-package.json" "${OUT}/fixtures/"
+cp -f "${ROOT}/fixtures/m11/ind-soc-031/OWNER_AUTHORIZATION.md" "${OUT}/fixtures/"
 cp -f "${ROOT}/fixtures/m11/ind-soc-031/PLATFORM_REUSE_GAP_LIST.md" "${OUT}/fixtures/"
 cp -f "${ROOT}/fixtures/m11/ind-soc-031/POLICY_INPUT_REQUIRED.md" "${OUT}/fixtures/"
 
@@ -89,8 +92,10 @@ cat >"${OUT}/summary.json" <<JSON
   "income_catalogue_id": "IND-SOC-031",
   "income_version_status": "DRAFT",
   "income_maturity": "SAMPLE_LAB_STUB",
-  "sf33_income_statute": "BLOCKED",
-  "publish_blocker": "SF-33",
+  "sf33_sample_lab_gate": "CLOSED",
+  "sf33_sample_lab_policy_supplied": true,
+  "statutory_publish": "BLOCKED",
+  "publish_blocker": "OWNER_REAL_STATUTE",
   "statute_invented": false,
   "income_marked_published": false,
   "e2e": {
@@ -106,10 +111,12 @@ cat >"${OUT}/summary.json" <<JSON
   "fixtures": [
     "fixtures/SF33_PUBLISH_BLOCKER.md",
     "fixtures/sf33-publish-gate.json",
+    "fixtures/sf33-sample-lab-policy-package.json",
+    "fixtures/OWNER_AUTHORIZATION.md",
     "fixtures/PLATFORM_REUSE_GAP_LIST.md",
     "fixtures/POLICY_INPUT_REQUIRED.md"
   ],
-  "notes": "Residence golden held. Income second-service proven at DRAFT/DUMMY lab-offer ceiling via Studio metadata only. SF-33 is the only PUBLISH blocker. No statute invented. DigiLocker REAL out of scope."
+  "notes": "Residence golden held. Income second-service proven at DRAFT/DUMMY lab-offer ceiling via Studio metadata only. SF-33 SAMPLE_LAB CLOSED with owner DUMMY package. Statutory PUBLISH still BLOCKED (OWNER_REAL_STATUTE). No statute invented. DigiLocker REAL out of scope."
 }
 JSON
 
@@ -125,7 +132,7 @@ cat >"${OUT}/EVIDENCE.md" <<MD
 
 1. Hold **Residence Certificate (IND-SOC-002)** Golden path on Studio metadata only.
 2. Prove **Income (IND-SOC-031)** second-service reuse at honest **DRAFT / SAMPLE_LAB DUMMY / lab-offer** ceiling.
-3. Document **SF-33** as the **only** statutory **PUBLISH** blocker — no invented statute; Income not marked PUBLISHED.
+3. Document **SF-33 SAMPLE_LAB CLOSED** (owner DUMMY) and statutory **PUBLISH** still **BLOCKED** — no invented statute; Income not marked PUBLISHED.
 
 ## Executed results
 
@@ -137,14 +144,15 @@ cat >"${OUT}/EVIDENCE.md" <<MD
 
 Stats from \`summary.json\`: e2e passed=${PASSED} failed=${FAILED}.
 
-## SF-33 PUBLISH blocker
+## SF-33 SAMPLE_LAB + statutory PUBLISH
 
-See \`fixtures/SF33_PUBLISH_BLOCKER.md\` and \`fixtures/sf33-publish-gate.json\`.
+See \`fixtures/SF33_PUBLISH_BLOCKER.md\`, \`fixtures/sf33-publish-gate.json\`, \`fixtures/OWNER_AUTHORIZATION.md\`.
 
 | Field | Value |
 |---|---|
+| \`sf33_sample_lab_gate\` | **CLOSED** |
 | \`statutory_publish\` | **BLOCKED** |
-| \`publish_blocker\` | **SF-33** |
+| \`publish_blocker\` | **OWNER_REAL_STATUTE** |
 | \`statute_invented\` | **false** |
 | \`income_marked_published\` | **false** |
 
@@ -160,4 +168,4 @@ See \`fixtures/PLATFORM_REUSE_GAP_LIST.md\`. No new \`services/**\` Income backe
 - Agents do not self-certify; independent reviewer owns D4 7→8 GO/NO-GO
 MD
 
-echo "p8-golden2-evidence: wrote ${OUT} (tip=${TIP}, CERTIFIED=false, G6=false, SF-33=BLOCKED)"
+echo "p8-golden2-evidence: wrote ${OUT} (tip=${TIP}, CERTIFIED=false, G6=false, SF-33 SAMPLE_LAB=CLOSED, statutory=BLOCKED)"

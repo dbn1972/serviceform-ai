@@ -5,10 +5,15 @@
   "environment_label": "SAMPLE_LAB",
   "version_status": "DRAFT",
   "maturity": "SAMPLE_LAB_STUB",
-  "publication_state": "SAMPLE_LAB_DRY_RUN_DRAFT",
+  "publication_state": "SAMPLE_LAB_POLICY_RESOLVED_DUMMY",
+  "sf33_sample_lab_gate": "CLOSED",
+  "sf33_sample_lab_policy_supplied": true,
+  "sf33_owner_authorization_ref": "fixtures/m11/ind-soc-031/OWNER_AUTHORIZATION.md",
+  "sf33_policy_package_ref": "fixtures/m11/ind-soc-031/sf33-sample-lab-policy-package.json",
   "statutory_publish": "BLOCKED",
-  "publish_blocker": "SF-33",
+  "publish_blocker": "OWNER_REAL_STATUTE",
   "publish_blocker_owner": "owner",
+  "publish_blocker_note": "SF-33 SAMPLE_LAB closed with owner-authorized DUMMY. Statutory/non-DUMMY PUBLISH still requires real owner statute (DUMMY ≠ Act).",
   "statute_invented": false,
   "income_marked_published": false,
   "lab_offer_of_draft_dummy_allowed": true,
@@ -19,7 +24,8 @@
   "g6": false,
   "self_certified": false,
   "tsb_seal_g6": false,
-  "owner_policy_inputs_required": [
+  "owner_policy_inputs_required": [],
+  "owner_policy_inputs_resolved_sample_lab_dummy": [
     "legal_basis",
     "eligibility_rules",
     "evidence_requirements",
@@ -30,5 +36,5 @@
   ],
   "policy_inventory_ref": "fixtures/m11/ind-soc-031/POLICY_INPUT_REQUIRED.md",
   "tsb_dry_run_ref": "fixtures/m11/ind-soc-031/tsb-dry-run-fixture.json",
-  "notes": "Config-only second-service reuse is proven at DRAFT/DUMMY lab ceiling. SF-33 is the only blocker for statutory PUBLISH. Do not invent IND-SOC-031 statute."
+  "notes": "SF-33 SAMPLE_LAB closed with owner-authorized SAMPLE_LAB DUMMY package. Config-only Studio→TSB→lab-offer proof may finish at DRAFT/DUMMY ceiling. Statutory PUBLISH still BLOCKED — do not invent IND-SOC-031 statute. DigiLocker SIMULATED."
 }
