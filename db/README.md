@@ -1,8 +1,8 @@
 # Database migrations
 
 Tool: [node-pg-migrate](https://salsita.github.io/node-pg-migrate/) with plain SQL files in
-`migrations/`. Bookkeeping table: `sf_platform.sf_schema_migrations`. Target: PostgreSQL 16
-(Aurora PostgreSQL in AWS; `postgres:16` locally and in CI).
+`migrations/`. Bookkeeping table: `sf_platform.sf_schema_migrations`. Target: PostgreSQL 18
+(Aurora PostgreSQL in AWS; `postgres:18.7-alpine` locally and in CI).
 
 ```bash
 export DATABASE_URL=postgres://...      # supplied per environment, never committed

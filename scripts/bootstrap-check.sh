@@ -4,7 +4,7 @@
 # semgrep, checkov, actionlint, PostgreSQL) are skipped with a SKIPPED marker when absent;
 # CI runs all of them.
 #
-# Env: DATABASE_URL (disposable PostgreSQL 16 for db tests), PW_CHROMIUM_PATH (optional),
+# Env: DATABASE_URL (disposable PostgreSQL 18 for db tests), PW_CHROMIUM_PATH (optional),
 #      GITLEAKS, ACTIONLINT, CHECKOV, TERRAFORM (paths to binaries if not on PATH).
 set -uo pipefail
 cd "$(dirname "$0")/.."
