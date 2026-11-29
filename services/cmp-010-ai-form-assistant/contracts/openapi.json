@@ -1,0 +1,106 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CMP-010 AI Form Assistant",
+    "version": "0.1.0",
+    "description": "Assistive form field explain/suggest. INT-012: never a statutory decision. All model calls via CMP-039."
+  },
+  "paths": {
+    "/v1/form-assist/sessions": {
+      "post": {
+        "operationId": "createFormAssistSession",
+        "summary": "Create assistive form session",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "minLength": 8, "maxLength": 128 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["form_version_ref", "field_code"],
+                "properties": {
+                  "form_version_ref": { "type": "string" },
+                  "field_code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Assist session created (advisory envelope)" },
+          "400": { "description": "Validation failure" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Authorization / tenant isolation" }
+        }
+      }
+    },
+    "/v1/form-assist/sessions/{id}": {
+      "get": {
+        "operationId": "getFormAssistSession",
+        "summary": "Read assistive session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Assist session view" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/v1/form-assist/sessions/{id}/invoke": {
+      "post": {
+        "operationId": "invokeFormAssistSession",
+        "summary": "Invoke assistive EXPLAIN_FIELD / SUGGEST_VALUE / FORM_HELP",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["assist_kind"],
+                "properties": {
+                  "assist_kind": {
+                    "type": "string",
+                    "enum": ["EXPLAIN_FIELD", "SUGGEST_VALUE", "FORM_HELP"]
+                  },
+                  "allowed_suggestion_codes": {
+                    "type": "array",
+                    "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" }
+                  },
+                  "locale": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Assistive result; advisory_only=true" },
+          "422": { "description": "Decision boundary blocked statutory content" },
+          "503": { "description": "AI assistance unavailable" }
+        }
+      }
+    }
+  }
+}
