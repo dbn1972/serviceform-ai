@@ -1,0 +1,59 @@
+{
+  "asyncapi": "2.6.0",
+  "info": {
+    "title": "CMP-010 AI Form Assistant Events",
+    "version": "0.1.0",
+    "description": "Assistive session lifecycle events. Never encode statutory decisions."
+  },
+  "channels": {
+    "sf.aiformassist.events.v1": {
+      "description": "CMP-010 domain events",
+      "messages": {
+        "FormAssistSessionCreated": {
+          "name": "FormAssistSessionCreated",
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["session_id", "form_version_ref", "field_code", "advisory_only", "statutory_decision"],
+            "properties": {
+              "session_id": { "type": "string", "format": "uuid" },
+              "form_version_ref": { "type": "string" },
+              "field_code": { "type": "string" },
+              "advisory_only": { "type": "boolean", "enum": [true] },
+              "statutory_decision": { "type": "boolean", "enum": [false] }
+            }
+          }
+        },
+        "FormAssistCompleted": {
+          "name": "FormAssistCompleted",
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["session_id", "assist_kind", "prompt_hash", "advisory_only", "statutory_decision"],
+            "properties": {
+              "session_id": { "type": "string", "format": "uuid" },
+              "assist_kind": { "type": "string", "enum": ["EXPLAIN_FIELD", "SUGGEST_VALUE", "FORM_HELP"] },
+              "prompt_hash": { "type": "string" },
+              "advisory_only": { "type": "boolean", "enum": [true] },
+              "statutory_decision": { "type": "boolean", "enum": [false] }
+            }
+          }
+        },
+        "FormAssistBlocked": {
+          "name": "FormAssistBlocked",
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["session_id", "failure_code", "advisory_only", "statutory_decision"],
+            "properties": {
+              "session_id": { "type": "string", "format": "uuid" },
+              "failure_code": { "type": "string" },
+              "advisory_only": { "type": "boolean", "enum": [true] },
+              "statutory_decision": { "type": "boolean", "enum": [false] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

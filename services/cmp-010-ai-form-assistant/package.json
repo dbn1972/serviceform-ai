@@ -1,0 +1,26 @@
+{
+  "name": "@serviceform/cmp-010-ai-form-assistant",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CMP-010 AI Form Assistant — assistive field explain/suggest only; INT-012; never statutory decisions",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:contract": "vitest run --config vitest.contract.config.ts",
+    "test:security": "vitest run --config vitest.security.config.ts"
+  },
+  "dependencies": {
+    "@serviceform/ai-assistants": "workspace:*",
+    "@serviceform/contracts": "workspace:*",
+    "fastify": "5.12.5",
+    "fastify-plugin": "5.1.0"
+  },
+  "devDependencies": {
+    "typescript": "5.7.2",
+    "vitest": "3.2.4"
+  }
+}

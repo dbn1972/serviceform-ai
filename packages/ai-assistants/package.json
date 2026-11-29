@@ -1,0 +1,21 @@
+{
+  "name": "@serviceform/ai-assistants",
+  "version": "0.0.0",
+  "private": true,
+  "description": "M12 AI assistants shared scaffold: INT-012 decision boundary, agent catalog, CMP-039 gateway port types (assistive only)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run --config vitest.unit.config.ts"
+  },
+  "dependencies": {
+    "@serviceform/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.7.2",
+    "vitest": "3.2.4"
+  }
+}

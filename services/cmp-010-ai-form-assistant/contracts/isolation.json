@@ -1,0 +1,28 @@
+{
+  "component": "CMP-010",
+  "schema": "sf_ai_form_assist",
+  "privilege_role": "sf_cmp010_rw",
+  "entities": [
+    {
+      "entity": "sf_ai_form_assist.assist_session",
+      "isolation_class": "TENANT_SCOPED",
+      "owner": "CMP-010",
+      "notes": "Assistive sessions only; advisory_only CHECK; statutory_decision forbidden"
+    },
+    {
+      "entity": "sf_ai_form_assist.idempotency_record",
+      "isolation_class": "TENANT_SCOPED",
+      "owner": "CMP-010"
+    },
+    {
+      "entity": "sf_ai_form_assist.outbox_event",
+      "isolation_class": "TENANT_SCOPED",
+      "owner": "CMP-010"
+    },
+    {
+      "entity": "sf_ai_form_assist.outbox_event_platform",
+      "isolation_class": "PLATFORM_OPERATIONAL",
+      "owner": "CMP-010"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="7" failures="0" errors="0" time="0.008687592">
+    <testsuite name="test/unit/domain.test.ts" timestamp="2026-11-29T17:44:30.135Z" hostname="cursor" tests="3" failures="0" errors="0" skipped="0" time="0.003382322">
+        <testcase classname="test/unit/domain.test.ts" name="CMP-010 domain guards &gt; accepts assistive kinds only" time="0.001300401">
+        </testcase>
+        <testcase classname="test/unit/domain.test.ts" name="CMP-010 domain guards &gt; rejects binding field codes" time="0.000678902">
+        </testcase>
+        <testcase classname="test/unit/domain.test.ts" name="CMP-010 domain guards &gt; blocks statutory assistive output text" time="0.00066711">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/unit/service.test.ts" timestamp="2026-11-29T17:44:30.137Z" hostname="cursor" tests="4" failures="0" errors="0" skipped="0" time="0.00530527">
+        <testcase classname="test/unit/service.test.ts" name="FormAssistantService &gt; creates and invokes an assistive EXPLAIN_FIELD session" time="0.00270739">
+        </testcase>
+        <testcase classname="test/unit/service.test.ts" name="FormAssistantService &gt; is idempotent on create" time="0.000287855">
+        </testcase>
+        <testcase classname="test/unit/service.test.ts" name="FormAssistantService &gt; fail-closed authz denies create" time="0.001113137">
+        </testcase>
+        <testcase classname="test/unit/service.test.ts" name="FormAssistantService &gt; blocks unsafe statutory gateway output" time="0.000416191">
+        </testcase>
+    </testsuite>
+</testsuites>

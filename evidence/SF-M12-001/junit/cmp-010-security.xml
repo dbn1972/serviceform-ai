@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="6" failures="0" errors="0" time="0.002912052">
+    <testsuite name="test/security/boundary.test.ts" timestamp="2026-11-29T17:44:31.845Z" hostname="cursor" tests="6" failures="0" errors="0" skipped="0" time="0.002912052">
+        <testcase classname="test/security/boundary.test.ts" name="CMP-010 security / INT-012 boundary &gt; DenyAllAuthz is fail-closed" time="0.000801691">
+        </testcase>
+        <testcase classname="test/security/boundary.test.ts" name="CMP-010 security / INT-012 boundary &gt; routes default to DenyAllAuthz" time="0.000379264">
+        </testcase>
+        <testcase classname="test/security/boundary.test.ts" name="CMP-010 security / INT-012 boundary &gt; rejects tenant-identifying headers" time="0.000351361">
+        </testcase>
+        <testcase classname="test/security/boundary.test.ts" name="CMP-010 security / INT-012 boundary &gt; refuses statutory assist kinds at the gate" time="0.000197488">
+        </testcase>
+        <testcase classname="test/security/boundary.test.ts" name="CMP-010 security / INT-012 boundary &gt; allow-all is only for simulated harnesses" time="0.000099734">
+        </testcase>
+        <testcase classname="test/security/boundary.test.ts" name="CMP-010 security / INT-012 boundary &gt; migration encodes INT-012 hard CHECKs" time="0.000304226">
+        </testcase>
+    </testsuite>
+</testsuites>
