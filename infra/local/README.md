@@ -7,7 +7,7 @@ docker compose -f infra/local/docker-compose.yml --env-file infra/local/.env up 
 
 | Service | Purpose | Local endpoint |
 |---|---|---|
-| postgres | System of record (Aurora PostgreSQL in AWS) | 127.0.0.1:5432 |
+| postgres (`postgres:18.7-alpine`) | System of record (Aurora PostgreSQL in AWS). PG 18 volume mounts at `/var/lib/postgresql`; recreate the `pgdata` volume on major upgrade (`docker compose ... down -v`). | 127.0.0.1:5432 |
 | redis | Cache / ephemeral coordination | 127.0.0.1:6379 |
 | opensearch | Derived search index | 127.0.0.1:9200 |
 | s3 (LocalStack) | S3-compatible object storage and KMS | 127.0.0.1:4566 |

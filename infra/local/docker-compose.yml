@@ -11,13 +11,16 @@ x-healthcheck: &hc
 
 services:
   postgres:
-    image: postgres:16.15-alpine
+    # PG 18+ official image: PGDATA is /var/lib/postgresql/18/docker and VOLUME is
+    # /var/lib/postgresql (not .../data). Major upgrade: recreate the named volume
+    # (`docker compose ... down -v`) — do not reuse a PG 16 data directory.
+    image: postgres:18.7-alpine
     environment:
       POSTGRES_USER: ${SF_LOCAL_PG_USER:?run scripts/dev/init-local-env.sh}
       POSTGRES_PASSWORD: ${SF_LOCAL_PG_PASSWORD:?run scripts/dev/init-local-env.sh}
       POSTGRES_DB: serviceform
     ports: ['127.0.0.1:5432:5432']
-    volumes: ['pgdata:/var/lib/postgresql/data']
+    volumes: ['pgdata:/var/lib/postgresql']
     healthcheck:
       <<: *hc
       test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d serviceform']
