@@ -83,9 +83,9 @@ describe('SEC-SIM simulators refused outside LOCAL/CI', () => {
     expect(() => parsePlacement(placement, 'PRODUCTION')).toThrow(/does not match/);
     expect(() => parsePlacement(placement, 'PREPROD')).toThrow(/does not match/);
     expect(() => parsePlacement(placement, 'CI')).toThrow(/does not match/);
-    expect(() =>
-      parsePlacement({ ...placement, environment: 'PRODUCTION' }, 'PRODUCTION'),
-    ).toThrow(/SF-CON-PORTAL-PLACEMENT/);
+    expect(() => parsePlacement({ ...placement, environment: 'PRODUCTION' }, 'PRODUCTION')).toThrow(
+      /SF-CON-PORTAL-PLACEMENT/,
+    );
     expect(() =>
       parsePlacement({ ...placement, client_tenant_input_accepted: true }, 'LOCAL'),
     ).toThrow();
