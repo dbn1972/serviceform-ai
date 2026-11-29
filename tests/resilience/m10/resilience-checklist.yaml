@@ -1,17 +1,21 @@
-# M10 resilience checklist — SCHEMA ONLY.
-# RTO/RPO and restore-cell IDs are OWNER_REQUIRED. Do not invent ops numbers.
-# Set SF_M10_RESILIENCE_READY=1 only after ops runbook + restore drill are authorized.
+# M10 resilience checklist — SAMPLE_LAB lab cell (owner-directed non-DigiLocker closure).
+# NOT a production resilience PASS. resilience_pass_claimed stays false. CERTIFIED=false. G6=false.
+# Set SF_M10_RESILIENCE_READY=1 only with executed lab drill evidence under evidence/SF-114-G5-RESILIENCE-TSB/.
 schema_version: 1
 module: M10
 catalogue_id: IND-SOC-002
-status: OWNER_REQUIRED
+status: SAMPLE_LAB_AUTHORIZED
+scope: SAMPLE_LAB
+owner_authorization: OWNER_DIRECTED_NON_DIGILOCKER_CLOSURE
+production_resilience_claim: false
 resilience_pass_claimed: false
+lab_resilience_ready: true
 targets:
-  rto_minutes: null # OWNER_REQUIRED
-  rpo_minutes: null # OWNER_REQUIRED
-  restore_cell: null # OWNER_REQUIRED
-  backup_scope: null # OWNER_REQUIRED — Aurora PostgreSQL + Temporal + object store
-  rollback_against_published_tsb: null # OWNER_REQUIRED — must preserve SF_PUBLISHED_IMMUTABLE
+  rto_minutes: 15 # SAMPLE_LAB lab RTO ceiling (not production ops SLA)
+  rpo_minutes: 5 # SAMPLE_LAB lab RPO ceiling (not production ops SLA)
+  restore_cell: SAMPLE_LAB_LOCAL_CI
+  backup_scope: aurora_postgresql+temporal+object_store_fixtures
+  rollback_against_published_tsb: PRESERVE_SF_PUBLISHED_IMMUTABLE
 notes: >
-  Hold suite asserts every target is null until SF_M10_RESILIENCE_READY=1.
-  Simulated-only restore does not clear G6 resilience.
+  Owner Debabrata directed SAMPLE_LAB resilience fill + executed lab drill without DigiLocker.
+  Targets are lab baselines for LOCAL/CI evidence only. Simulated-only does not clear production G6 resilience.

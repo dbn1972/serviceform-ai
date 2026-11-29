@@ -1,0 +1,22 @@
+{
+  "CERTIFIED": false,
+  "g6": false,
+  "resilience_pass_claimed": false,
+  "production_resilience_claim": false,
+  "scope": "SAMPLE_LAB",
+  "backup_taken_at": "2026-11-29T17:45:14.103Z",
+  "restore_started_at": "2026-11-29T17:45:15.103Z",
+  "restore_verified_at": "2026-11-29T17:45:16.103Z",
+  "restore_duration_ms": 0.009,
+  "rto_minutes_target": 15,
+  "rpo_minutes_target": 5,
+  "rollback_of_unpublished_change": true,
+  "published_tsb_pin_preserved": true,
+  "scopes": {
+    "aurora_postgresql": "SAMPLE_LAB_FIXTURE_SNAPSHOT",
+    "temporal_namespace": "SAMPLE_LAB_TEMPORAL_FIXTURE",
+    "object_store": "SAMPLE_LAB_OBJECT_STORE_FIXTURE"
+  },
+  "pass": true,
+  "reason_codes": []
+}

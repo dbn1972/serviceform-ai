@@ -34,11 +34,12 @@ DigiLocker doc type and DLT PE-IDs remain **`SAMPLE_LAB_*`** (not published on t
 See inventory: [`M10-G6-PREREQUISITES.md`](./M10-G6-PREREQUISITES.md).  
 Today’s scaffolding evidence: `evidence/SF-M10-G6-TODAY/` (shell a11y 20/20, golden health 12 + 7 journey skips, DigiLocker SIMULATED 66 — **not** G6).
 
-1. **G5 performance / soak** — schema-only `load-profile.yaml`; needs human numbers + PERF cell  
-2. **Resilience / backup-restore / rollback** — schema-only checklist; needs ops runbook + cell  
-3. **REAL DigiLocker** — SIMULATED lab only; registrar credentials + doc type still required  
+1. **G5 performance / soak** — SAMPLE_LAB lab targets + executed micro-soak (`SF_M10_G5_PERF_READY` with evidence). **Production** PERF/SIT cell + REAL/SANDBOX connectors still required for G6  
+2. **Resilience / backup-restore / rollback** — SAMPLE_LAB checklist + executed fixture drill (`SF_M10_RESILIENCE_READY` with evidence). **Production** restore cell still required for G6  
+3. **REAL DigiLocker** — SIMULATED lab only; registrar credentials + doc type still required (**blocking**)  
 4. **UX4G journey** — shell bar PASS; IND-SOC-002 screens + `SF_M10_UX4G_READY` still required  
-5. Studio **immutability seal** of published TSB deferred until REAL DigiLocker/DLT bindings exist  
+5. Studio **G6 immutability seal** (`tsb_immutability_sealed`) remains false until REAL DigiLocker/DLT + human G6. SAMPLE_LAB publish-path seal (`lab_publish_path_sealed`) is proven with DigiLocker **DEFERRED**  
+ 
 
 ## Certification stance
 

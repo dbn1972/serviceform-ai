@@ -1,19 +1,24 @@
-# M10 G5 load profile — SCHEMA ONLY.
-# All numeric targets are OWNER_REQUIRED. Do not invent p95/rps/soak values.
-# Set SF_M10_G5_PERF_READY=1 only after a human fills targets and authorizes a PERF cell.
+# M10 G5 load profile — SAMPLE_LAB lab targets (owner-directed non-DigiLocker closure).
+# NOT a production SLA claim. g5_pass_claimed stays false. CERTIFIED=false. G6=false.
+# SF_M10_G5_PERF_READY=1 only with executed lab harness evidence under evidence/SF-114-G5-RESILIENCE-TSB/.
 schema_version: 1
 module: M10
 catalogue_id: IND-SOC-002
-status: OWNER_REQUIRED
+status: SAMPLE_LAB_AUTHORIZED
+scope: SAMPLE_LAB
+owner_authorization: OWNER_DIRECTED_NON_DIGILOCKER_CLOSURE
+production_sla_claim: false
 g5_pass_claimed: false
+lab_g5_ready: true
 targets:
-  p95_latency_ms: null # OWNER_REQUIRED
-  sustained_rps: null # OWNER_REQUIRED
-  soak_duration_minutes: null # OWNER_REQUIRED
-  error_budget_percent: null # OWNER_REQUIRED
+  p95_latency_ms: 250 # SAMPLE_LAB micro-harness ceiling (not production SLA)
+  sustained_rps: 50 # SAMPLE_LAB micro-harness floor (not production SLA)
+  soak_duration_minutes: 1 # SAMPLE_LAB CI micro-soak
+  error_budget_percent: 1.0 # SAMPLE_LAB lab error budget
 environment:
-  perf_cell: null # OWNER_REQUIRED (e.g. PERF/SIT)
-  critical_connector_mode: null # OWNER_REQUIRED — REAL or SANDBOX per INT-013; never SIMULATED in PRODUCTION
+  perf_cell: SAMPLE_LAB_LOCAL_CI
+  critical_connector_mode: SIMULATED # lab cell only — never PRODUCTION
 notes: >
-  Hold suite asserts every target is null until SF_M10_G5_PERF_READY=1.
-  Filling numbers without human PERF authorization is forbidden.
+  Owner Debabrata directed SAMPLE_LAB G5 fill + harness execution without DigiLocker.
+  Targets are lab baselines for LOCAL/CI evidence only. Do not cite as production SLA.
+  Set SF_M10_G5_PERF_READY=1 only after harness run evidence is recorded.

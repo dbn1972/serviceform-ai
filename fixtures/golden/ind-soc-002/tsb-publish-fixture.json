@@ -48,8 +48,10 @@
     "production_dlt_ready": false
   },
   "lab_eng_gate": {
-    "_note": "SF-60 SAMPLE_LAB eng seal prove path. Distinct from G6/production tsb_immutability_sealed. Owner still owns human G6 seal claim.",
+    "_note": "SF-60/SF-114 SAMPLE_LAB eng + publish-path seal. DigiLocker binding DEFERRED. Distinct from G6/production tsb_immutability_sealed. Owner still owns human G6 seal claim.",
     "lab_eng_sealed": true,
+    "lab_publish_path_sealed": true,
+    "digilocker_binding": "DEFERRED",
     "lab_eng_seal_mode": "SAMPLE_LAB",
     "lab_eng_seal_ref": "fixtures/lab/platform/tsb-seal-catalogue.json",
     "certified": false,

@@ -30,9 +30,9 @@ describe('M10 G6 REAL-connector and TSB seal holds', () => {
     expect(refuseSampleLabDoc).toBe(true);
   });
 
-  it('G6/production TSB immutability seal remains false until REAL DigiLocker/DLT bindings exist', () => {
+  it('G6/production TSB immutability seal remains false; SAMPLE_LAB publish-path seal may be true without DigiLocker', () => {
     // Mirrors fixtures/golden/ind-soc-002/tsb-publish-fixture.json publish_gate_requirements.
-    // SF-60 lab eng seal (lab_eng_sealed) is separate and must not flip this G6 gate.
+    // SF-60/SF-114 lab eng + publish-path seal is separate and must not flip this G6 gate.
     const gate = {
       all_policy_input_required_fields_resolved: true,
       tsb_immutability_sealed: false,
@@ -41,6 +41,8 @@ describe('M10 G6 REAL-connector and TSB seal holds', () => {
     };
     const labEng = {
       lab_eng_sealed: true,
+      lab_publish_path_sealed: true,
+      digilocker_binding: 'DEFERRED' as const,
       lab_eng_seal_mode: 'SAMPLE_LAB' as const,
       certified: false,
       g6: false,
@@ -49,6 +51,8 @@ describe('M10 G6 REAL-connector and TSB seal holds', () => {
     expect(gate.tsb_immutability_sealed).toBe(false);
     expect(gate.production_digilocker_ready).toBe(false);
     expect(labEng.lab_eng_sealed).toBe(true);
+    expect(labEng.lab_publish_path_sealed).toBe(true);
+    expect(labEng.digilocker_binding).toBe('DEFERRED');
     expect(labEng.g6).toBe(false);
     expect(labEng.certified).toBe(false);
   });
@@ -59,9 +63,5 @@ describe('M10 G6 REAL-connector and TSB seal holds', () => {
 
   it.todo(
     'UX4G golden citizen journey a11y/keyboard/responsive/visual evidence — blocked until SF-M10-005 dispatched with Design System evidence pack',
-  );
-
-  it.todo(
-    'Resilience backup/restore/rollback drill evidence — blocked until ops runbook + restore cell authorized',
   );
 });

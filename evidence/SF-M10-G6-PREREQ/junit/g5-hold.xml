@@ -1,12 +1,32 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="3" failures="0" errors="0" time="0.002229825">
-    <testsuite name="tests/performance/m10/g5-hold.test.ts" timestamp="2026-10-17T01:19:38.054Z" hostname="cursor" tests="3" failures="0" errors="0" skipped="1" time="0.002229825">
-        <testcase classname="tests/performance/m10/g5-hold.test.ts" name="M10 G5 performance hold (fail-closed) &gt; refuses to claim G5 PASS when SF_M10_G5_PERF_READY is unset" time="0.001058766">
+<testsuites name="vitest tests" tests="11" failures="0" errors="0" time="5.193372801">
+    <testsuite name="tests/performance/m10/g5-harness-scaffold.test.ts" timestamp="2026-11-29T17:45:05.935Z" hostname="cursor" tests="4" failures="0" errors="0" skipped="0" time="0.00356787">
+        <testcase classname="tests/performance/m10/g5-harness-scaffold.test.ts" name="M10 G5 PERF harness scaffold (SAMPLE_LAB) &gt; PERF planning handover remains PLANNING for production dispatch" time="0.001319025">
         </testcase>
-        <testcase classname="tests/performance/m10/g5-hold.test.ts" name="M10 G5 performance hold (fail-closed) &gt; documents required G5 artifacts before any soak may run" time="0.00026036">
+        <testcase classname="tests/performance/m10/g5-harness-scaffold.test.ts" name="M10 G5 PERF harness scaffold (SAMPLE_LAB) &gt; load-profile is SAMPLE_LAB_AUTHORIZED with honesty flags" time="0.000839057">
         </testcase>
-        <testcase classname="tests/performance/m10/g5-hold.test.ts" name="M10 G5 performance hold (fail-closed) &gt; G5 soak execution placeholder — only runs when SF_M10_G5_PERF_READY=1" time="0">
+        <testcase classname="tests/performance/m10/g5-harness-scaffold.test.ts" name="M10 G5 PERF harness scaffold (SAMPLE_LAB) &gt; documents soak prerequisites (lab vs production)" time="0.000151837">
+        </testcase>
+        <testcase classname="tests/performance/m10/g5-harness-scaffold.test.ts" name="M10 G5 PERF harness scaffold (SAMPLE_LAB) &gt; G5 lab execute gate opens only when SF_M10_G5_PERF_READY=1" time="0.000209637">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/performance/m10/g5-hold.test.ts" timestamp="2026-11-29T17:45:05.937Z" hostname="cursor" tests="5" failures="0" errors="0" skipped="1" time="0.003474948">
+        <testcase classname="tests/performance/m10/g5-hold.test.ts" name="M10 G5 performance hold (fail-closed production claims) &gt; never claims production G5 PASS / CERTIFIED / G6 from the profile" time="0.001684849">
+        </testcase>
+        <testcase classname="tests/performance/m10/g5-hold.test.ts" name="M10 G5 performance hold (fail-closed production claims) &gt; SAMPLE_LAB load-profile carries authorized lab targets (not null)" time="0.000375416">
+        </testcase>
+        <testcase classname="tests/performance/m10/g5-hold.test.ts" name="M10 G5 performance hold (fail-closed production claims) &gt; documents required G5 artifacts before production soak may be claimed" time="0.000113758">
+        </testcase>
+        <testcase classname="tests/performance/m10/g5-hold.test.ts" name="M10 G5 performance hold (fail-closed production claims) &gt; without SF_M10_G5_PERF_READY, execute suite remains gated (this hold still passes)" time="0">
             <skipped/>
+        </testcase>
+        <testcase classname="tests/performance/m10/g5-hold.test.ts" name="M10 G5 performance hold (fail-closed production claims) &gt; with SF_M10_G5_PERF_READY=1, lab execute gate is open (execution in g5-lab-execute)" time="0.000202369">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/performance/m10/g5-lab-execute.test.ts" timestamp="2026-11-29T17:45:05.938Z" hostname="cursor" tests="2" failures="0" errors="0" skipped="0" time="5.186329983">
+        <testcase classname="tests/performance/m10/g5-lab-execute.test.ts" name="M10 SAMPLE_LAB G5 execute (lab only) &gt; load-profile is SAMPLE_LAB_AUTHORIZED with filled lab targets" time="0.0017378">
+        </testcase>
+        <testcase classname="tests/performance/m10/g5-lab-execute.test.ts" name="M10 SAMPLE_LAB G5 execute (lab only) &gt; executed SAMPLE_LAB micro-soak meets lab targets (not production SLA)" time="5.183321204">
         </testcase>
     </testsuite>
 </testsuites>

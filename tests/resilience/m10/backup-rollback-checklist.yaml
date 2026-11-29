@@ -1,21 +1,26 @@
-# M10 backup / restore / rollback drill checklist — SCHEMA ONLY.
-# Companion to resilience-checklist.yaml. Do not invent RTO/RPO or cell IDs.
-# Set SF_M10_RESILIENCE_READY=1 only after ops runbook + restore drill are authorized.
+# M10 backup / restore / rollback drill checklist — SAMPLE_LAB lab cell.
+# Companion to resilience-checklist.yaml. CERTIFIED=false. G6=false.
+# Drill timestamps are filled by the lab harness when SF_M10_RESILIENCE_READY=1.
 schema_version: 1
 module: M10
 catalogue_id: IND-SOC-002
-status: OWNER_REQUIRED
+status: SAMPLE_LAB_AUTHORIZED
+scope: SAMPLE_LAB
+owner_authorization: OWNER_DIRECTED_NON_DIGILOCKER_CLOSURE
+production_resilience_claim: false
 backup_rollback_pass_claimed: false
+lab_resilience_ready: true
 drill:
-  backup_taken_at: null # OWNER_REQUIRED — ISO-8601 after real backup
-  restore_started_at: null # OWNER_REQUIRED
-  restore_verified_at: null # OWNER_REQUIRED
-  rollback_of_unpublished_change: null # OWNER_REQUIRED — boolean after drill
-  published_tsb_pin_preserved: null # OWNER_REQUIRED — must remain true (SF_PUBLISHED_IMMUTABLE)
+  # ISO-8601 placeholders filled at harness execution (see backup-rollback-lab-harness.ts).
+  backup_taken_at: SAMPLE_LAB_HARNESS_FILLS
+  restore_started_at: SAMPLE_LAB_HARNESS_FILLS
+  restore_verified_at: SAMPLE_LAB_HARNESS_FILLS
+  rollback_of_unpublished_change: true # lab drill asserts unpublished draft rollback
+  published_tsb_pin_preserved: true # must remain true (SF_PUBLISHED_IMMUTABLE)
 scopes:
-  aurora_postgresql: null # OWNER_REQUIRED — cell/snapshot id
-  temporal_namespace: null # OWNER_REQUIRED
-  object_store: null # OWNER_REQUIRED
+  aurora_postgresql: SAMPLE_LAB_FIXTURE_SNAPSHOT
+  temporal_namespace: SAMPLE_LAB_TEMPORAL_FIXTURE
+  object_store: SAMPLE_LAB_OBJECT_STORE_FIXTURE
 notes: >
-  Hold suite asserts every drill/scope field is null until SF_M10_RESILIENCE_READY=1.
-  Simulated-only restore does not clear G6 resilience. CERTIFIED=false. G6=false.
+  Hold/execute suites assert lab drill honesty. CERTIFIED=false. G6=false.
+  Production restore still needs ops runbook + REAL cell — not claimed here.

@@ -1,15 +1,32 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="4" failures="0" errors="0" time="0.002771948">
-    <testsuite name="tests/resilience/m10/resilience-hold.test.ts" timestamp="2026-10-17T01:19:39.360Z" hostname="cursor" tests="4" failures="0" errors="0" skipped="2" time="0.002771948">
-        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed) &gt; refuses to claim resilience PASS when SF_M10_RESILIENCE_READY is unset" time="0.001311645">
+<testsuites name="vitest tests" tests="11" failures="0" errors="0" time="0.011048999">
+    <testsuite name="tests/resilience/m10/backup-rollback-scaffold.test.ts" timestamp="2026-11-29T17:45:06.635Z" hostname="cursor" tests="4" failures="0" errors="0" skipped="0" time="0.003360148">
+        <testcase classname="tests/resilience/m10/backup-rollback-scaffold.test.ts" name="M10 backup/rollback harness scaffold (SAMPLE_LAB) &gt; never claims backup/rollback production PASS" time="0.001212205">
         </testcase>
-        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed) &gt; documents required resilience artifacts before a restore drill may run" time="0.000301483">
+        <testcase classname="tests/resilience/m10/backup-rollback-scaffold.test.ts" name="M10 backup/rollback harness scaffold (SAMPLE_LAB) &gt; backup-rollback-checklist carries SAMPLE_LAB drill expectations" time="0.000654399">
         </testcase>
-        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed) &gt; Resilience drill placeholder — only runs when SF_M10_RESILIENCE_READY=1" time="0">
+        <testcase classname="tests/resilience/m10/backup-rollback-scaffold.test.ts" name="M10 backup/rollback harness scaffold (SAMPLE_LAB) &gt; documents required drill artifacts before production G6 resilience" time="0.000143415">
+        </testcase>
+        <testcase classname="tests/resilience/m10/backup-rollback-scaffold.test.ts" name="M10 backup/rollback harness scaffold (SAMPLE_LAB) &gt; Backup/restore/rollback drill gate opens when SF_M10_RESILIENCE_READY=1" time="0.000167612">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/resilience/m10/resilience-hold.test.ts" timestamp="2026-11-29T17:45:06.637Z" hostname="cursor" tests="5" failures="0" errors="0" skipped="1" time="0.00366835">
+        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed production claims) &gt; never claims production resilience PASS / CERTIFIED / G6 from the checklist" time="0.001722878">
+        </testcase>
+        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed production claims) &gt; SAMPLE_LAB resilience-checklist carries authorized lab targets (not null)" time="0.000459788">
+        </testcase>
+        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed production claims) &gt; documents required resilience artifacts before production claim" time="0.000155001">
+        </testcase>
+        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed production claims) &gt; without SF_M10_RESILIENCE_READY, execute suite remains gated" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed) &gt; Backup/restore/rollback drill evidence — blocked until ops runbook + restore cell authorized" time="0">
-            <skipped/>
+        <testcase classname="tests/resilience/m10/resilience-hold.test.ts" name="M10 resilience hold (fail-closed production claims) &gt; with SF_M10_RESILIENCE_READY=1, lab drill gate is open" time="0.000185224">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/resilience/m10/resilience-lab-execute.test.ts" timestamp="2026-11-29T17:45:06.637Z" hostname="cursor" tests="2" failures="0" errors="0" skipped="0" time="0.004020501">
+        <testcase classname="tests/resilience/m10/resilience-lab-execute.test.ts" name="M10 SAMPLE_LAB resilience execute (lab only) &gt; checklists are SAMPLE_LAB_AUTHORIZED with filled lab targets" time="0.001995422">
+        </testcase>
+        <testcase classname="tests/resilience/m10/resilience-lab-execute.test.ts" name="M10 SAMPLE_LAB resilience execute (lab only) &gt; executed SAMPLE_LAB backup/restore/rollback drill preserves published TSB pin" time="0.000927947">
         </testcase>
     </testsuite>
 </testsuites>
