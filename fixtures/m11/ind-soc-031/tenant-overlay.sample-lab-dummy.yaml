@@ -1,17 +1,19 @@
 # IND-SOC-031 SAMPLE_LAB DUMMY tenant overlay — synthetic only, not statute.
-# SF-33 owner must replace before any non-lab / statutory PUBLISH.
-# Not CERTIFIED. G6 not self-issued. DigiLocker SIMULATED.
+# SF-33 SAMPLE_LAB CLOSED — owner-authorized DUMMY package (OWNER_AUTHORIZATION.md).
+# Statutory / non-DUMMY PUBLISH still blocked. Not CERTIFIED. DigiLocker SIMULATED.
 
 overlay_schema_version: "1.0"
 catalogue_id: IND-SOC-031
 service_template_ref: templates/income-certificate
-overlay_status: SAMPLE_LAB_DUMMY_DRY_RUN
+overlay_status: SAMPLE_LAB_DUMMY_OWNER_AUTHORIZED
 invented_statutory_policy_forbidden: true
 embedded_secrets_forbidden: true
 policy_source_url: "https://example.invalid/sample-lab-dummy-not-a-portal"
 policy_kind: SAMPLE_LAB_DUMMY
 not_for_production: true
 not_statutory: true
+sf33_sample_lab_gate: CLOSED
+owner_authorization_ref: fixtures/m11/ind-soc-031/OWNER_AUTHORIZATION.md
 
 tenant:
   tenant_id: "0d15ba00-0001-4000-8000-0d15ba0000d1"
@@ -26,23 +28,23 @@ service_localisation:
     en: "Income Certificate (individual) — SAMPLE_LAB DUMMY"
   description:
     en: >
-      SAMPLE_LAB DUMMY config-reuse shell for M11. Not a statutory Income
-      Certificate offering. Owner SF-33 inputs required before PUBLISHED use.
+      SAMPLE_LAB DUMMY config-reuse shell for M11. Owner-authorized SF-33
+      SAMPLE_LAB package. Not a statutory Income Certificate offering.
   department: "SAMPLE_LAB_DUMMY_DEPARTMENT"
   jurisdiction: "SAMPLE_LAB_PILOT_CELL"
 
 legal_basis:
   statutory_authority: "SAMPLE_LAB DUMMY — not a statutory Act/Rules citation"
-  act_name: "SAMPLE_LAB DUMMY — owner must replace (SF-33)"
-  act_section: "POLICY_INPUT_REQUIRED"
+  act_name: "SAMPLE_LAB_DUMMY — owner-authorized lab placeholder (not an Act)"
+  act_section: "SAMPLE_LAB_DUMMY"
   gazette_reference: "SAMPLE_LAB_DUMMY"
-  effective_date: "POLICY_INPUT_REQUIRED"
+  effective_date: "SAMPLE_LAB_DUMMY"
 
 eligibility:
   rule_engine: gorules
   rules_ref: "templates/income-certificate/rules.gorules.yaml"
   description: "SAMPLE_LAB DUMMY — synthetic eligibility claim only; not government policy"
-  thresholds: "POLICY_INPUT_REQUIRED"
+  thresholds: "SAMPLE_LAB_DUMMY"
 
 evidence_requirements:
   mandatory_documents_min: 1

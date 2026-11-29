@@ -63,7 +63,7 @@ export const CREDENTIAL_TEMPLATES = [
     id: 'ind-soc-031-credential',
     title: 'Income Certificate credential (SAMPLE_LAB DUMMY)',
     description:
-      'IND-SOC-031 M11 dry-run DigiLocker label. Not statute; SIM only; SF-33 gates PUBLISH.',
+      'IND-SOC-031 SAMPLE_LAB DigiLocker label. Not statute; SIM only; SF-33 SAMPLE_LAB closed.',
     create: incomeCertificateDummyCredential,
   },
 ] as const;

@@ -1,0 +1,43 @@
+{
+  "schema": "serviceform.sf33.sample-lab-policy.summary.v1",
+  "task": "SF-33",
+  "catalogue_id": "IND-SOC-031",
+  "environment_label": "SAMPLE_LAB",
+  "sf33_sample_lab_gate": "CLOSED",
+  "sf33_sample_lab_policy_supplied": true,
+  "policy_kind": "SAMPLE_LAB_DUMMY",
+  "owner_authorized": true,
+  "statutory_publish": "BLOCKED",
+  "publish_blocker": "OWNER_REAL_STATUTE",
+  "version_status": "DRAFT",
+  "maturity": "SAMPLE_LAB_STUB",
+  "statute_invented": false,
+  "income_marked_published": false,
+  "digilocker": "SIMULATED",
+  "digilocker_real_out_of_scope": true,
+  "certified": false,
+  "g6": false,
+  "self_certified": false,
+  "tsb_seal_g6": false,
+  "unit": {
+    "passed": 661,
+    "failed": 0,
+    "log": "logs/unit-templates.log",
+    "suites": [
+      "packages/service-templates/test/m11-income-dry-run-fixtures.test.ts",
+      "packages/service-templates/test/catalogue.test.ts",
+      "packages/service-templates/test/lab-offer-sample-data.test.ts",
+      "apps/web-citizen/test/m11-income-gated.test.ts"
+    ]
+  },
+  "fixture_refs": [
+    "fixtures/m11/ind-soc-031/OWNER_AUTHORIZATION.md",
+    "fixtures/m11/ind-soc-031/sf33-sample-lab-policy-package.json",
+    "fixtures/m11/ind-soc-031/sf33-publish-gate.json",
+    "fixtures/m11/ind-soc-031/POLICY_INPUT_REQUIRED.md",
+    "fixtures/m11/ind-soc-031/SF33_PUBLISH_BLOCKER.md",
+    "fixtures/m11/ind-soc-031/tsb-dry-run-fixture.json",
+    "fixtures/m11/ind-soc-031/maker-checker-dry-run.yaml"
+  ],
+  "notes": "Owner-authorized SAMPLE_LAB DUMMY package closes SF-33 for SAMPLE_LAB. Config-only Studio→TSB→lab-offer proof may finish at DRAFT/DUMMY ceiling. Statutory PUBLISH remains blocked. DigiLocker REAL out of scope."
+}

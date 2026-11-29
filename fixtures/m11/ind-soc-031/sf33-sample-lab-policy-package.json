@@ -1,0 +1,52 @@
+{
+  "schema": "serviceform.m11.sf33-sample-lab-policy-package.v1",
+  "catalogue_id": "IND-SOC-031",
+  "service_name": "Income Certificate (individual)",
+  "environment_label": "SAMPLE_LAB",
+  "policy_kind": "SAMPLE_LAB_DUMMY",
+  "sf33_sample_lab_gate": "CLOSED",
+  "sf33_sample_lab_policy_supplied": true,
+  "owner_authorized": true,
+  "owner_authorization_ref": "fixtures/m11/ind-soc-031/OWNER_AUTHORIZATION.md",
+  "authorized_at": "2026-11-29",
+  "authorized_by": "Debabrata Nayak",
+  "not_for_production": true,
+  "not_statutory": true,
+  "statute_invented": false,
+  "version_status": "DRAFT",
+  "maturity": "SAMPLE_LAB_STUB",
+  "statutory_publish": "BLOCKED",
+  "statutory_publish_blocker": "OWNER_REAL_STATUTE",
+  "digilocker": "SIMULATED",
+  "digilocker_real_out_of_scope": true,
+  "certified": false,
+  "g6": false,
+  "self_certified": false,
+  "package_refs": {
+    "shared_defaults": "templates/certificate-packs/sample-lab-dummy/defaults.json",
+    "owner_config": "templates/income-certificate/owner-config.json",
+    "authoring_shell": "templates/income-certificate/",
+    "tenant_overlay": "fixtures/m11/ind-soc-031/tenant-overlay.sample-lab-dummy.yaml",
+    "tsb_fixture": "fixtures/m11/ind-soc-031/tsb-dry-run-fixture.json",
+    "maker_checker": "fixtures/m11/ind-soc-031/maker-checker-dry-run.yaml"
+  },
+  "resolved_slots": {
+    "pilot_tenant_cell": "SAMPLE_LAB_PILOT_CELL",
+    "legal_basis": "SAMPLE_LAB_DUMMY — not a statutory Act/Rules citation",
+    "eligibility_rules": "SAMPLE_LAB_DUMMY synthetic eligibility summary",
+    "evidence_requirements": "SAMPLE_LAB_DUMMY_EVIDENCE_ANY",
+    "fee_schedule": {
+      "currency": "INR",
+      "amount_minor_units": 999,
+      "fee_schedule_ref": "SAMPLE_LAB_DUMMY_FEE_SCHEDULE"
+    },
+    "sla_processing_days": {
+      "processing_days_working": 15,
+      "clock_start_event": "APPLICATION_SUBMITTED"
+    },
+    "credential_template_id": "SAMPLE_LAB_DUMMY_IND_SOC_031_V1",
+    "digilocker_doc_type": "SAMPLE_LAB_DUMMY_IND_SOC_031",
+    "notification_dlt_pe_id": "SAMPLE_LAB_DLT_PE_ID"
+  },
+  "notes": "Owner-authorized SAMPLE_LAB DUMMY package closes SF-33 for SAMPLE_LAB only. Does not invent real statute. Does not mark Income PUBLISHED. DigiLocker remains SIMULATED."
+}

@@ -3,8 +3,8 @@
 **Stamp:** `SAMPLE_LAB DUMMY` · synthetic · not statutory · not for production · `CERTIFIED=false` · `G6=false`
 
 Hand-crafted M11 authoring shell (not a generated certificate-pack). Owner-authorized
-placeholder defaults so Studio can configure without inventing real government policy.
-**Replace before any non-lab / production use. SF-33 gates statutory PUBLISH.**
+**SF-33 SAMPLE_LAB** DUMMY package so Studio can configure without inventing real government
+policy. **Replace before any non-lab / production / statutory use.** DigiLocker **SIMULATED**.
 
 ## Defaults used (shared + per-id)
 
@@ -24,7 +24,7 @@ Shared defaults: `templates/certificate-packs/sample-lab-dummy/defaults.json`
 Per-id overlay: `templates/income-certificate/owner-config.json`  
 Authoring shell: `templates/income-certificate/`  
 Tenant / TSB overlay schema: `templates/certificate-packs/sample-lab-dummy/tenant-overlay.schema.json`  
-Dry-run fixtures: `fixtures/m11/ind-soc-031/`
+Owner auth + package: `fixtures/m11/ind-soc-031/OWNER_AUTHORIZATION.md`, `sf33-sample-lab-policy-package.json`
 
 ## Merge order
 
@@ -35,8 +35,9 @@ Dry-run fixtures: `fixtures/m11/ind-soc-031/`
 ## Fail-closed
 
 - Runtime helpers refuse SAMPLE_LAB DUMMY outside `environment_label=SAMPLE_LAB`.
-- Version remains **DRAFT** / maturity **SAMPLE_LAB_STUB** until SF-33 owner policy enables PUBLISH.
-- SAMPLE_LAB placement may lab-offer the DRAFT form; that is not a statutory PUBLISHED offering.
+- Version remains **DRAFT** / maturity **SAMPLE_LAB_STUB** (not statutory PUBLISHED).
+- **SF-33 SAMPLE_LAB is CLOSED**; SAMPLE_LAB placement may lab-offer the DRAFT form.
+- Statutory / non-DUMMY PUBLISH still requires owner **real statute** (DUMMY ≠ Act).
 - Do not claim CERTIFIED, G6, or REAL DigiLocker.
 
 ## Registry grounding (non-policy)

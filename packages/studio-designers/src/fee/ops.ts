@@ -51,7 +51,7 @@ export function transferCertificateDummyFee(): FeeDesign {
   };
 }
 
-/** IND-SOC-031 SAMPLE_LAB DUMMY fee overlay (₹9.99) — M11 dry-run; not statute (SF-33). */
+/** IND-SOC-031 SAMPLE_LAB DUMMY fee overlay (₹9.99) — SF-33 SAMPLE_LAB closed; not statute. */
 export function incomeCertificateDummyFee(): FeeDesign {
   return {
     packKey: 'lab.ind-soc-031.fee',
@@ -107,7 +107,7 @@ export const FEE_TEMPLATES = [
     id: 'ind-soc-031-dummy',
     title: 'Income Certificate SAMPLE_LAB DUMMY fee',
     description:
-      'IND-SOC-031 M11 dry-run overlay ₹9.99 — SAMPLE_LAB DUMMY only; SF-33 gates statutory PUBLISH.',
+      'IND-SOC-031 SAMPLE_LAB DUMMY ₹9.99 — SF-33 SAMPLE_LAB closed; statutory PUBLISH still blocked.',
     create: incomeCertificateDummyFee,
   },
   {
