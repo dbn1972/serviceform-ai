@@ -8,7 +8,7 @@
 | Module | M12 AI Assistants and Agents |
 | Components | CMP-010 (implemented); CMP-040–044 catalogued in shared scaffold |
 | Integrations | INT-012, INT-011 |
-| Source commit SHA | _(filled after commit)_ |
+| Source commit SHA | `927e2437b40dec123cf21105fe9dad656fad2d08` |
 | Environment | SAMPLE_LAB / local vitest |
 | Connector modes | CMP-039 path via `SimulatedAiGateway` (INT-013 SIMULATED) |
 | DigiLocker | Out of scope |
