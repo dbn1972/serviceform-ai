@@ -256,6 +256,7 @@ export function KindPublish({
             <TextInput
               id={`${kind.toLowerCase()}-publish-base`}
               label="TenantServiceBinding id to update"
+              hint="The id of the live service binding this version replaces. Studio shows it when a binding is proposed. A searchable picker is planned (design note B1)."
               value={baseId}
               disabled={!frozen}
               onChange={(e) => setBaseId(e.target.value)}
