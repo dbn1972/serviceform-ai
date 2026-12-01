@@ -99,7 +99,13 @@ export function issuanceApplies(state: CaseState): boolean {
   return ['APPROVED', 'SIGNING_PENDING', 'ISSUED', 'CLOSED'].includes(state);
 }
 
-export function portalStatus(state: CaseState): PortalStatus {
+export function portalStatus(
+  state: CaseState,
+  issuance: Pick<IssuanceProjection, 'credential'> | null = null,
+): PortalStatus {
+  // A5: the host closes an issued case (ISSUED -> CLOSED) so the workflow completes; the citizen
+  // still sees an issued certificate.
+  if (state === 'CLOSED' && issuance?.credential?.lifecycle_status === 'ISSUED') return 'ISSUED';
   switch (state) {
     case 'DRAFT':
     case 'READY_TO_SUBMIT':
@@ -136,7 +142,7 @@ export function toPortalApplication(
     ...((data ?? {}) as Partial<ResidenceForm>),
     id: app.application_id,
     catalogue_id: catalogueId,
-    status: portalStatus(app.state),
+    status: portalStatus(app.state, issuance),
     platform_state: app.state,
     aggregate_version: app.aggregate_version,
     created_at: app.created_at,

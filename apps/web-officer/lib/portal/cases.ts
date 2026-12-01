@@ -50,7 +50,13 @@ export interface IssuanceProjection {
 const POST_APPROVAL_STATES = ['APPROVED', 'SIGNING_PENDING', 'ISSUED', 'CLOSED'];
 
 /** Officer-visible status derived from the CMP-015 state (no state is invented here). */
-export function workbenchStatus(state: string): string {
+export function workbenchStatus(
+  state: string,
+  issuance: Pick<IssuanceProjection, 'credential'> | null = null,
+): string {
+  // A5: the host closes an issued case (ISSUED -> CLOSED) so the workflow completes; the issued
+  // credential keeps the desk-facing status ISSUED (platform_state still reports CLOSED).
+  if (state === 'CLOSED' && issuance?.credential?.lifecycle_status === 'ISSUED') return 'ISSUED';
   if (['DRAFT', 'READY_TO_SUBMIT'].includes(state)) return 'DRAFT';
   if (['APPROVED', 'SIGNING_PENDING'].includes(state)) return 'APPROVED';
   if (state === 'REJECTED') return 'REJECTED';
@@ -76,7 +82,7 @@ export function toWorkbenchApplication(
     ...(data ?? {}),
     id: app.application_id,
     ...(catalogueId ? { catalogue_id: catalogueId } : {}),
-    status: workbenchStatus(app.state),
+    status: workbenchStatus(app.state, issuance),
     platform_state: app.state,
     aggregate_version: app.aggregate_version,
     created_at: app.created_at,

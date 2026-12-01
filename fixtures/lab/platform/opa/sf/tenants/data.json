@@ -374,6 +374,18 @@
         "jurisdiction_scope": "TENANT_WIDE",
         "all_services": true
       },
+      "SAMPLE_LAB_CASE_PROGRESSION": {
+        "_note": "A5 SAMPLE_LAB host glue: SYSTEM workload for clerical CMP-015 transitions only (zero-fee MARK_RECEIVED + ENTER_SCRUTINY after SUBMIT; CLOSE after RECORD_REJECTED/RECORD_ISSUED). Cannot record a decision, issue a credential or invent fees.",
+        "actions": [
+          "APPLICATION_READ",
+          "APPLICATION_MARK_RECEIVED",
+          "APPLICATION_ENTER_SCRUTINY",
+          "APPLICATION_CLOSE"
+        ],
+        "resource_types": ["ApplicationCase"],
+        "jurisdiction_scope": "TENANT_WIDE",
+        "all_services": true
+      },
       "SAMPLE_LAB_PAYMENT_INTEGRATION": {
         "_note": "SF-56: INTEGRATION actor for CMP-021 SIMULATED PSP callback (HMAC). Same state machine as REAL HubPsp; REAL deferred to owner.",
         "actions": ["PAYMENT_CALLBACK_APPLY", "PAYMENT_INTENT_READ"],

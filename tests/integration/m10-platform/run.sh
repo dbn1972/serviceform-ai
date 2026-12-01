@@ -43,6 +43,11 @@ wait_http() {
   done
 }
 
+# A5: these suites assert the canonical command-by-command CMP-015 posture (case stays SUBMITTED until
+# an officer acts; outbox rows stay PENDING). Keep the lab-only SYSTEM progression and in-process
+# outbox drain off so they observe unchanged host semantics.
+export SF_LAB_CASE_PROGRESSION=off SF_LAB_OUTBOX_DRAIN=off
+
 SF_ENVIRONMENT=LOCAL SF_OPA_PORT="${A_OPA}" SF_PLATFORM_LAB_PORT="${A_API}" \
   bash "${ROOT}/scripts/dev/platform-lab.sh" up
 

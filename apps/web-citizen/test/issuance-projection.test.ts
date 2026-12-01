@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   issuanceApplies,
+  portalStatus,
   toPortalApplication,
   type CaseState,
   type IssuanceProjection,
@@ -63,5 +64,21 @@ describe('citizen issuance projection', () => {
     expect(view.status).toBe('ISSUED');
     expect(view.credential_id).toBe(published.credential?.credential_id);
     expect(view.digilocker).toEqual({ mode: 'SIMULATED', status: 'FAILED' });
+  });
+});
+
+// A5: the host closes an issued case after RECORD_ISSUED so the Temporal workflow completes.
+describe('citizen status of an issued-then-closed case', () => {
+  it('stays ISSUED while the issued credential is projected', () => {
+    expect(portalStatus('CLOSED', published)).toBe('ISSUED');
+    expect(toPortalApplication(app('CLOSED'), null, published).status).toBe('ISSUED');
+  });
+
+  it('is plain CLOSED without an issued credential', () => {
+    expect(portalStatus('CLOSED')).toBe('CLOSED');
+    expect(portalStatus('CLOSED', { credential: null })).toBe('CLOSED');
+    expect(
+      portalStatus('CLOSED', { credential: { credential_id: 'x', lifecycle_status: 'REVOKED' } }),
+    ).toBe('CLOSED');
   });
 });
