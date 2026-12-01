@@ -136,7 +136,7 @@ function fakePool(rows: Row[]) {
   const pool: SqlPoolLike = {
     async query(sql: string, params: unknown[] = []) {
       statements.push({ sql, params });
-      if (/WITH due AS/.test(sql)) {
+      if (sql.includes('WITH due AS')) {
         if (claimed) return { rows: [], rowCount: 0 };
         claimed = true;
         return { rows: rows as never[], rowCount: rows.length };

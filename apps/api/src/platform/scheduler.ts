@@ -520,13 +520,10 @@ export function registerLabSchedulerRoutes(
     if (ctx.actor.type === 'CITIZEN') {
       const own = `participant:citizen:${ctx.actor.id}`;
       if (participantRef && participantRef !== own) {
-        return reply
-          .code(403)
-          .header('cache-control', 'no-store')
-          .send({
-            error_code: 'SF-AUTH-002',
-            message: 'Citizens may only list their own appointments',
-          });
+        return reply.code(403).header('cache-control', 'no-store').send({
+          error_code: 'SF-AUTH-002',
+          message: 'Citizens may only list their own appointments',
+        });
       }
       participantRef = own;
     }

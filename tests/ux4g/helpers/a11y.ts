@@ -134,6 +134,11 @@ export async function focusStops(page: Page, max = 200): Promise<FocusStop[]> {
       };
     });
     if (!info) break;
+    // Skip empty/out-of-viewport clips (Playwright refuses clip width/height ≤ 0).
+    if (info.clip.width < 1 || info.clip.height < 1) {
+      stops.push({ label: info.label, visible: false, obscured: info.obscured });
+      continue;
+    }
     const focused = await page.screenshot({
       clip: info.clip,
       animations: 'disabled',

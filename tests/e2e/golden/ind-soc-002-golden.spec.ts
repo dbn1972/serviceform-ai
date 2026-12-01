@@ -6,9 +6,11 @@
  * DigiLocker are not wired on this slice. G6 is not claimed. No invented statute.
  */
 
+import { randomInt } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { uploadEvidenceOnWizard } from '../helpers/evidence-upload';
+import { officerCompleteMultiDeskApproval } from '../helpers/officer-desk';
 
 const OWNER_INPUTS_READY = process.env['SF_M10_OWNER_INPUTS_READY'] === '1';
 
@@ -120,11 +122,13 @@ test.describe('M10 Golden E2E — UX4G accessibility scaffolding', () => {
   });
 });
 
-/** SAMPLE_LAB citizen sign-in: synthetic mobile + CMP-004 OTP read from the SIMULATED SMS. */
+const uniqueMobile = () => `9${randomInt(100_000_000, 1_000_000_000)}`;
+
+/** SAMPLE_LAB citizen sign-in: unique mobile + CMP-004 OTP (A10 resend throttle). */
 async function signInAsSampleCitizen(page: Page): Promise<void> {
   await page.goto(`${CITIZEN_PORTAL}/login`);
   await page.waitForLoadState('networkidle');
-  await page.getByLabel('Mobile number', { exact: true }).fill('9876543210');
+  await page.getByLabel('Mobile number', { exact: true }).fill(uniqueMobile());
   await page.getByRole('button', { name: 'Get OTP' }).click();
   const code = page.getByTestId('simulated-sms').locator('.sf-auth-sms-code');
   await expect(code).toHaveText(/^\d{6}$/);
@@ -139,19 +143,6 @@ async function signInAsSampleOfficer(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(`${OFFICER_WORKBENCH}/applications`);
-}
-
-/** SAMPLE_LAB multi-desk: scrutiny HUMAN_TASK → Forward, then approving desk → Approve. */
-async function officerCompleteMultiDeskApproval(page: Page): Promise<void> {
-  const forward = page.getByRole('button', { name: 'Forward for approval' });
-  const approve = page.getByRole('button', { name: 'Approve' });
-  await expect(forward.or(approve)).toBeVisible({ timeout: 60_000 });
-  if (await forward.isVisible()) {
-    await forward.click();
-    await expect(page.getByText(/Forwarded to the approving desk/i)).toBeVisible();
-    await expect(approve).toBeVisible({ timeout: 60_000 });
-  }
-  await approve.click();
 }
 
 /** Walk SAMPLE_LAB Residence Certificate wizard: applicant → residence → evidence → preview. */

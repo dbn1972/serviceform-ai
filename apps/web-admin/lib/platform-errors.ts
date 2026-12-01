@@ -16,7 +16,10 @@ type ErrorBody = {
 };
 
 /** Prefer API message, then mapped plain text; never show a bare code without explanation. */
-export function platformErrorMessage(body: ErrorBody, fallback = 'The platform returned an error.'): string {
+export function platformErrorMessage(
+  body: ErrorBody,
+  fallback = 'The platform returned an error.',
+): string {
   if (body.message?.trim()) return body.message.trim();
   const code = body.error_code?.trim();
   if (code && MESSAGES[code]) return MESSAGES[code];

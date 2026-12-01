@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { templateById } from '@serviceform/service-templates';
 import {
   addField,
@@ -221,7 +222,7 @@ describe('Studio forms designer: hydration-safe step tab ids (UAT A19b)', () => 
     const second = identityForm();
     second.steps = second.steps.map((st, i) => ({
       ...st,
-      id: `step-random-${i}-${Math.random()}`,
+      id: `step-random-${i}-${randomUUID()}`,
     }));
     const a = render(first);
     const b = render(second);

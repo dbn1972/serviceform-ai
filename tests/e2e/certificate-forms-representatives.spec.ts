@@ -9,6 +9,7 @@
 import { randomInt } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { withEvidenceIfRequired } from './helpers/evidence-upload';
+import { officerCompleteMultiDeskApproval } from './helpers/officer-desk';
 
 const CITIZEN = 'http://127.0.0.1:3000';
 const OFFICER = 'http://127.0.0.1:3001';
@@ -70,19 +71,6 @@ async function officerSignIn(page: Page): Promise<void> {
   await open(page, `${OFFICER}/login?next=${encodeURIComponent('/applications')}`);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(`${OFFICER}/applications`);
-}
-
-/** SAMPLE_LAB multi-desk: scrutiny HUMAN_TASK → Forward, then approving desk → Approve. */
-async function officerCompleteMultiDeskApproval(page: Page): Promise<void> {
-  const forward = page.getByRole('button', { name: 'Forward for approval' });
-  const approve = page.getByRole('button', { name: 'Approve' });
-  await expect(forward.or(approve)).toBeVisible({ timeout: 60_000 });
-  if (await forward.isVisible()) {
-    await forward.click();
-    await expect(page.getByText(/Forwarded to the approving desk/i)).toBeVisible();
-    await expect(approve).toBeVisible({ timeout: 60_000 });
-  }
-  await approve.click();
 }
 
 async function cookieFor(page: Page, name: string): Promise<string> {

@@ -77,16 +77,23 @@ export interface DrainResult {
   deadLettered: number;
 }
 
-const ERROR_CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-
+/** Linear allowlist — no nested-quantifier regex on consumer/error strings (semgrep regex_dos). */
 export function drainErrorCode(consumer: string, err: unknown): string {
   const raw = `${consumer}_${
     (err as { code?: unknown })?.code ?? (err as { name?: unknown })?.name ?? 'FAILED'
   }`
     .toUpperCase()
-    .replace(/[^A-Z0-9_]/g, '_')
-    .slice(0, 64);
-  return ERROR_CODE.test(raw) ? raw : 'CONSUMER_FAILED';
+    .replace(/[^A-Z0-9_]/g, '_');
+  let out = '';
+  for (let i = 0; i < raw.length && out.length < 64; i += 1) {
+    const ch = raw[i]!;
+    if (out.length === 0) {
+      if (ch >= 'A' && ch <= 'Z') out += ch;
+      continue;
+    }
+    if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch === '_') out += ch;
+  }
+  return out.length >= 2 ? out : 'CONSUMER_FAILED';
 }
 
 export function backoffMs(attempts: number): number {
