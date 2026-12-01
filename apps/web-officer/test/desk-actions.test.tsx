@@ -15,17 +15,25 @@ describe('deskActionsForView', () => {
     expect(deskActionsForView({ taskRoleCode: SCRUTINY })).not.toContain('APPROVE');
   });
 
-  it('shows no decision action without a task unless the session is scrutiny-only', () => {
+  it('without a task, restores SAMPLE_LAB desk paths (golden CASE_OFFICER + scrutiny/approving)', () => {
     expect(deskActionsForView({})).toEqual([]);
     expect(deskActionsForView({ taskRoleCode: null, sessionRoles: [] })).toEqual([]);
-    expect(deskActionsForView({ sessionRoles: [APPROVING] })).toEqual([]);
-    expect(deskActionsForView({ sessionRoles: [CASE_OFFICER] })).toEqual([]);
-    expect(deskActionsForView({ sessionRoles: [SCRUTINY, APPROVING] })).toEqual([]);
+    expect(deskActionsForView({ sessionRoles: [APPROVING] })).toEqual(['APPROVE', 'REJECT']);
+    expect(deskActionsForView({ sessionRoles: [CASE_OFFICER] })).toEqual(['APPROVE', 'REJECT']);
+    expect(deskActionsForView({ sessionRoles: [SCRUTINY, APPROVING, CASE_OFFICER] })).toEqual([
+      'APPROVE',
+      'REJECT',
+    ]);
+    expect(deskActionsForView({ sessionRoles: [SCRUTINY, APPROVING] })).toEqual([
+      'FORWARD',
+      'APPROVE',
+      'REJECT',
+    ]);
     expect(deskActionsForView({ sessionRoles: [SCRUTINY] })).toEqual(['FORWARD']);
     expect(deskActionsForView({ sessionRoles: ['STUDIO_DESIGNER'] })).toEqual([]);
   });
 
-  it('never returns the old ["APPROVE","REJECT"] fallback for an unknown session', () => {
+  it('never invents Approve/Reject for helpdesk or inspection sessions', () => {
     for (const roles of [[], ['SAMPLE_LAB_HELPDESK_L1'], ['SAMPLE_LAB_INSPECTION_OFFICER']]) {
       expect(deskActionsForView({ sessionRoles: roles })).not.toContain('APPROVE');
       expect(deskActionsForView({ sessionRoles: roles })).not.toContain('REJECT');
@@ -85,5 +93,12 @@ describe('DecisionActions component', () => {
     expect(html).toContain('Raise deficiency');
     expect(html).not.toContain('>Approve<');
     expect(html).not.toContain('>Reject<');
+  });
+
+  it('no task, CASE_OFFICER session: Approve (golden DigiLocker SIM path)', () => {
+    const html = render({ sessionRoles: [CASE_OFFICER, SCRUTINY, APPROVING] }, true);
+    expect(html).toContain('>Approve<');
+    expect(html).toContain('>Reject<');
+    expect(html).toContain('Raise deficiency');
   });
 });

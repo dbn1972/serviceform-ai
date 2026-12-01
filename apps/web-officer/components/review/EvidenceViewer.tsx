@@ -56,7 +56,13 @@ export function EvidenceViewer({
                   <img className="sf-evidence-frame" src={item.view_path} alt={title} />
                 ) : null}
                 {item.technically_accepted && kind === 'pdf' ? (
-                  <iframe className="sf-evidence-frame" src={item.view_path} title={title} />
+                  // Not in the tab order — "Open in a new tab" is the keyboard path (a11y).
+                  <iframe
+                    className="sf-evidence-frame"
+                    src={item.view_path}
+                    title={title}
+                    tabIndex={-1}
+                  />
                 ) : null}
                 {item.technically_accepted && kind ? (
                   <p className="ux4g-body-s-default">

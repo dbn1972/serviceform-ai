@@ -27,13 +27,17 @@ describe('A9 lab routes require a session', () => {
       tenantId: '0d15ba00-0001-4000-8000-0d15ba0000d1',
       resolveContext: async () => null,
     });
-    for (const [method, url] of [
-      ['GET', '/v1/lab/m08/opensearch'],
-      ['POST', '/v1/lab/m08/opensearch/sync'],
-      ['POST', '/v1/lab/m08/opensearch/query'],
-      ['GET', '/v1/lab/m08/catalogue'],
+    for (const url of [
+      '/v1/lab/m08/opensearch',
+      '/v1/lab/m08/opensearch/sync',
+      '/v1/lab/m08/opensearch/query',
+      '/v1/lab/m08/catalogue',
     ] as const) {
-      const res = await app.inject({ method, url, payload: method === 'POST' ? {} : undefined });
+      const method = url.endsWith('/sync') || url.endsWith('/query') ? 'POST' : 'GET';
+      const res =
+        method === 'POST'
+          ? await app.inject({ method: 'POST', url, payload: {} })
+          : await app.inject({ method: 'GET', url });
       expect(res.statusCode, url).toBe(401);
       expect(res.json()).toMatchObject({ error_code: 'SF-AUTH-001' });
     }

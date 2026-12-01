@@ -95,6 +95,11 @@ export async function focusStops(page: Page, max = 200): Promise<FocusStop[]> {
     const info = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
+      // Embedded PDF/image frames are not UX4G controls; skip (tabIndex=-1 preferred).
+      if (el.tagName === 'IFRAME' || el.tagName === 'FRAME') {
+        el.setAttribute('data-sf-focus-seen', '');
+        return { skip: true as const };
+      }
       if (el.hasAttribute('data-sf-focus-seen')) return null;
       el.setAttribute('data-sf-focus-seen', '');
       const box = (el.closest(
@@ -134,6 +139,7 @@ export async function focusStops(page: Page, max = 200): Promise<FocusStop[]> {
       };
     });
     if (!info) break;
+    if ('skip' in info && info.skip) continue;
     // Intersect clip with the viewport — Playwright refuses empty/out-of-image clips.
     const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
     const x0 = Math.max(0, info.clip.x);
