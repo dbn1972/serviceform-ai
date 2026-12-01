@@ -3,6 +3,8 @@
 import { Alert, Button, Checkbox, Select, TextInput } from '@serviceform/ui-ux4g';
 import { useCallback, useEffect, useState } from 'react';
 
+import { platformErrorMessage } from '../lib/platform-errors';
+
 interface TenantUser {
   user_id: string;
   username: string;
@@ -51,19 +53,19 @@ export function UsersDesk() {
     }
     const meta = (await metaRes.json()) as AdapterMeta;
     if (!metaRes.ok) {
-      setError(meta.error_code ?? 'SF-AUTH-002');
+      setError(platformErrorMessage(meta));
       return;
     }
     setAdapter(meta);
     const rolesBody = (await rolesRes.json()) as { roles?: string[]; error_code?: string };
     if (!rolesRes.ok) {
-      setError(rolesBody.error_code ?? 'SF-AUTH-002');
+      setError(platformErrorMessage(rolesBody));
       return;
     }
     setRoles(rolesBody.roles ?? []);
     const listBody = (await listRes.json()) as { users?: TenantUser[]; error_code?: string };
     if (!listRes.ok) {
-      setError(listBody.error_code ?? 'SF-AUTH-002');
+      setError(platformErrorMessage(listBody));
       return;
     }
     setUsers(listBody.users ?? []);

@@ -3,6 +3,8 @@
 import { Alert, Button, Card, Select, TextInput } from '@serviceform/ui-ux4g';
 import { useState } from 'react';
 
+import { platformErrorMessage } from '../lib/platform-errors';
+
 interface DiscoveryResult {
   service_id: string;
   service_code?: string;
@@ -58,7 +60,7 @@ export function DiscoveryDesk() {
         message?: string;
       };
       if (!res.ok) {
-        setError(body.message ?? body.error_code ?? 'Discovery refused');
+        setError(platformErrorMessage(body, 'Discovery refused'));
         return;
       }
       setQueryId(body.query_id ?? body.query?.query_id ?? null);

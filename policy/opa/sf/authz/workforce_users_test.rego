@@ -84,3 +84,14 @@ test_workforce_cross_tenant_resource_denied if {
 	])
 	eval(inp, workforce_roles).allow == false
 }
+
+test_tenant_admin_studio_workforce_actions_catalogued if {
+	every action in [
+		"WORKFORCE_USER_LIST",
+		"WORKFORCE_USER_CREATE",
+		"WORKFORCE_USER_UPDATE",
+		"WORKFORCE_USER_ASSIGN_ROLES",
+	] {
+		data.sf.common.actions[action]
+	}
+}

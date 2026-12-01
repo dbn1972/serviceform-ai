@@ -3,6 +3,8 @@
 import { Alert, Button, Card } from '@serviceform/ui-ux4g';
 import { useCallback, useEffect, useState } from 'react';
 
+import { platformErrorMessage } from '../lib/platform-errors';
+
 interface MetricDefinition {
   definition_id: string;
   metric_code: string;
@@ -34,7 +36,7 @@ export function AnalyticsDesk() {
       message?: string;
     };
     if (!res.ok) {
-      setError(body.message ?? body.error_code ?? 'Unable to load metric definitions');
+      setError(platformErrorMessage(body, 'Unable to load metric definitions'));
       setLoaded(true);
       return;
     }
