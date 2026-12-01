@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { WorkflowLogger } from './workflow.js';
 import { assertSimulatorEnvironment } from './simulators.js';
+
+/** Local logger shape — do not import from workflow.ts (breaks deps:graph no-circular). */
+export interface DrainLogger {
+  warn(detail: Record<string, unknown>, message: string): void;
+}
 
 /**
  * SAMPLE_LAB in-process drain of the CMP-015 outbox (LOCAL/CI only). The production path is the
@@ -52,7 +56,7 @@ export interface LabOutboxDrainOptions {
   consumers: readonly OutboxConsumer[];
   environment: string;
   workerId?: string;
-  logger?: WorkflowLogger;
+  logger?: DrainLogger;
   /** Rows younger than this are left to the synchronous post-commit signal first. */
   graceMs?: number;
   batchSize?: number;

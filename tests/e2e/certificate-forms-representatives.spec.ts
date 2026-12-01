@@ -112,9 +112,9 @@ async function completeSimPaymentIfRequired(
   expect(body.certified).toBe(false);
   expect(body.g6_issued).toBe(false);
   expect(['SUBMITTED', 'ACTION_REQUIRED']).toContain(body.application?.status);
-  expect(['RECEIVED', 'UNDER_SCRUTINY', 'DECISION_PENDING', 'SUBMITTED']).toContain(
-    body.application?.platform_state,
-  );
+  // CAPTURED → MARK_RECEIVED → ENTER_SCRUTINY (LabPaymentWorkflowSignalPort); RECEIVED alone
+  // left no HUMAN_TASK for IND-EDU-004.
+  expect(['UNDER_SCRUTINY', 'DECISION_PENDING']).toContain(body.application?.platform_state);
 }
 
 test.describe('SAMPLE_LAB certificate representatives — form load + submit API', () => {

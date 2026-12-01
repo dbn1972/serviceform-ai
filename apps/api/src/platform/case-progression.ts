@@ -8,7 +8,8 @@ import type { WorkflowLogger } from './workflow.js';
  *
  *  - zero-fee SUBMIT   -> MARK_RECEIVED -> ENTER_SCRUTINY (scrutiny HUMAN_TASK is then created by
  *                         CMP-016 -> CMP-017; fee > 0 keeps the payment path: ENTER_PAYMENT_PENDING
- *                         then SIM payment CAPTURED -> MARK_RECEIVED)
+ *                         then SIM payment CAPTURED -> MARK_RECEIVED -> ENTER_SCRUTINY via
+ *                         LabPaymentWorkflowSignalPort)
  *  - RECORD_REJECTED   -> CLOSE
  *  - RECORD_ISSUED     -> CLOSE
  *

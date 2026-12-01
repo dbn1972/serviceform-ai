@@ -501,7 +501,11 @@ export class LabPaymentConnectorBindingPort implements ConnectorBindingPortLike 
   }
 }
 
-/** Post-commit INT-007: CAPTURED payment → CMP-015 MARK_RECEIVED (SYSTEM workload). */
+/**
+ * Post-commit INT-007: CAPTURED payment → CMP-015 MARK_RECEIVED → ENTER_SCRUTINY
+ * (SYSTEM workload). Zero-fee SUBMIT chains the same two via LabCaseProgression; fee>0 must
+ * reach WAIT_UNDER_SCRUTINY here so CMP-016 creates the scrutiny HUMAN_TASK (IND-EDU-004).
+ */
 export class LabPaymentWorkflowSignalPort {
   constructor(
     private readonly cases: CaseServiceLike,
@@ -523,7 +527,7 @@ export class LabPaymentWorkflowSignalPort {
     if (!app) return;
     const state = String(app['state'] ?? '');
     if (state !== 'PAYMENT_PENDING') return;
-    await this.cases.executeCommand(
+    const received = await this.cases.executeCommand(
       ctx,
       params.applicationId,
       {
@@ -532,6 +536,19 @@ export class LabPaymentWorkflowSignalPort {
         expected_version: Number(app['aggregate_version'] ?? 0),
       },
       `lab-pay-received:${params.paymentIntentId}`,
+    );
+    if (received.status !== 200) return;
+    const after = (received.body as { application?: Record<string, unknown> })?.application;
+    if (!after || String(after['state'] ?? '') !== 'RECEIVED') return;
+    await this.cases.executeCommand(
+      ctx,
+      params.applicationId,
+      {
+        command: 'ENTER_SCRUTINY',
+        expected_state: 'RECEIVED',
+        expected_version: Number(after['aggregate_version'] ?? 0),
+      },
+      `lab-pay-scrutiny:${params.paymentIntentId}`,
     );
   }
 }
