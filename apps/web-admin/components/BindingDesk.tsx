@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  Alert,
-  Button,
-  ErrorAlert,
-  TextInput,
-  type PlainFailure,
-} from '@serviceform/ui-ux4g';
+import { Alert, Button, ErrorAlert, TextInput, type PlainFailure } from '@serviceform/ui-ux4g';
 import { useState } from 'react';
 
 import { failureFrom, unreachableFailure } from '../lib/failure';
@@ -39,7 +33,9 @@ export function BindingDesk() {
     setFailure(null);
     setNotice('');
     if (!bindingId.trim()) {
-      setNotice('Enter the id of the binding to publish. Studio shows it after you propose a version.');
+      setNotice(
+        'Enter the id of the binding to publish. Studio shows it after you propose a version.',
+      );
       return;
     }
     try {

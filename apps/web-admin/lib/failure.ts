@@ -7,7 +7,11 @@ interface ErrorBody {
 }
 
 /** Plain-language failure for an Admin BFF response (UAT A11). Raw codes stay in `technical`. */
-export function failureFrom(status: number, body: ErrorBody, context: FailureContext): PlainFailure {
+export function failureFrom(
+  status: number,
+  body: ErrorBody,
+  context: FailureContext,
+): PlainFailure {
   return plainFailure(
     {
       status,

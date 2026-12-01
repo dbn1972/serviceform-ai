@@ -247,7 +247,8 @@ export function PrivacyCentre() {
               {retention.entries.map((e) => (
                 <li key={`${e.owner_component}:${e.resource_kind}`} className="ux4g-body-m-default">
                   {retentionKindLabel(e.resource_kind)} · period{' '}
-                  {retentionPeriodLabel(e.period_ref_status)} · {retentionEligibilityLabel(e.eligibility)}
+                  {retentionPeriodLabel(e.period_ref_status)} ·{' '}
+                  {retentionEligibilityLabel(e.eligibility)}
                 </li>
               ))}
             </ul>

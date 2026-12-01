@@ -18,7 +18,9 @@ const CITIZEN_ID = '99999999-8888-4777-8666-555555555555';
 const TOKEN = 'T'.repeat(43);
 const FORM = '0d15ba00-0010-4000-8000-0d15ba000010';
 
-const CHECKS = [{ pointer: '/residence_duration_months', minimum: 12, label: 'Residence of 12 months or more' }];
+const CHECKS = [
+  { pointer: '/residence_duration_months', minimum: 12, label: 'Residence of 12 months or more' },
+];
 
 function caseOf(state: string): PlatformApplication {
   return {
@@ -50,7 +52,10 @@ function host(months: number) {
       status: 200,
       body: { actor_type: 'CITIZEN', subject_id: CITIZEN_ID, assurance: 'OTP' },
     },
-    [`GET /v1/applications/${CASE_ID}`]: { status: 200, body: { application: caseOf('SUBMITTED') } },
+    [`GET /v1/applications/${CASE_ID}`]: {
+      status: 200,
+      body: { application: caseOf('SUBMITTED') },
+    },
     [`GET /v1/applications/${CASE_ID}/working-data`]: {
       status: 200,
       body: { working_data: { data: { residence_duration_months: months } } },
@@ -104,7 +109,9 @@ describe('indicative check shared by preview and status (UAT A15)', () => {
     expect(html).toContain('not a decision');
     expect(html).not.toContain('Not evaluated yet');
     const notMet = renderToStaticMarkup(
-      <IndicativeResult summary={indicativeSummary(CHECKS, { residence_duration_months: 3 })!} />,
+      <IndicativeResult
+        summary={indicativeSummary(CHECKS, { residence_duration_months: 3 }) ?? undefined}
+      />,
     );
     expect(notMet).toContain(indicativeTitle(false));
   });

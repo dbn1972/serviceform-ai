@@ -147,10 +147,13 @@ describe('Studio publish failures in plain language (UAT A11)', () => {
     [403, 'SF-AUTH-002', /not allowed/],
     [404, 'SF-APP-001', /No service binding with this id/],
     [500, 'SF-SYS-004', /did not answer/],
-  ])('Load binding %i shows an actionable message and keeps the code in details', (status, code, text) => {
-    const f = describeFailure({ status, code, details: [] }, 'base');
-    expect(`${f.title} ${f.reason}`).toMatch(text);
-    expect(`${f.title} ${f.reason} ${f.next}`).not.toContain(code);
-    expect(f.technical).toContain(`Error code: ${code}`);
-  });
+  ])(
+    'Load binding %i shows an actionable message and keeps the code in details',
+    (status, code, text) => {
+      const f = describeFailure({ status, code, details: [] }, 'base');
+      expect(`${f.title} ${f.reason}`).toMatch(text);
+      expect(`${f.title} ${f.reason} ${f.next}`).not.toContain(code);
+      expect(f.technical).toContain(`Error code: ${code}`);
+    },
+  );
 });

@@ -84,7 +84,10 @@ describe('citizen document upload helpers (SF-49)', () => {
 
 describe('corrupt file message (UAT A19a)', () => {
   const API = 'http://platform.test';
-  const citizen = { token: 'T'.repeat(43), citizen_id: '99999999-8888-4777-8666-555555555555' } as never;
+  const citizen = {
+    token: 'T'.repeat(43),
+    citizen_id: '99999999-8888-4777-8666-555555555555',
+  } as never;
   const bytes = new TextEncoder().encode('%PDF-1.7 corrupt');
 
   async function upload(failAt: 'complete' | 'scan' | 'rejected') {
@@ -122,12 +125,15 @@ describe('corrupt file message (UAT A19a)', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it.each(['complete', 'scan', 'rejected'] as const)('%s failure shows the plain sentence', async (at) => {
-    const result = await upload(at);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.message).toBe(UNREADABLE_FILE_MESSAGE);
-      expect(result.message).not.toMatch(/expired/i);
-    }
-  });
+  it.each(['complete', 'scan', 'rejected'] as const)(
+    '%s failure shows the plain sentence',
+    async (at) => {
+      const result = await upload(at);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.message).toBe(UNREADABLE_FILE_MESSAGE);
+        expect(result.message).not.toMatch(/expired/i);
+      }
+    },
+  );
 });

@@ -24,7 +24,10 @@ describe('plainFailure (UAT A11)', () => {
   });
 
   it('400 with PIN_MISSING points to the Studio publication path', () => {
-    const f = plainFailure({ status: 400, code: 'SF-SYS-003', details: [{ code: 'PIN_MISSING' }] }, ctx);
+    const f = plainFailure(
+      { status: 400, code: 'SF-SYS-003', details: [{ code: 'PIN_MISSING' }] },
+      ctx,
+    );
     expect(f.reason).toMatch(/pin every metadata version/);
     expect(f.next).toMatch(/Studio/);
     expect(f.reason).not.toMatch(/PIN_MISSING/);

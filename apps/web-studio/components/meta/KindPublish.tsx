@@ -1,6 +1,13 @@
 'use client';
 
-import { Alert, ErrorAlert, Button, Checkbox, TextInput, type PlainFailure } from '@serviceform/ui-ux4g';
+import {
+  Alert,
+  ErrorAlert,
+  Button,
+  Checkbox,
+  TextInput,
+  type PlainFailure,
+} from '@serviceform/ui-ux4g';
 import { shortHash } from '@serviceform/studio-designers';
 import Link from 'next/link';
 import { useState } from 'react';

@@ -77,7 +77,9 @@ const STATUS_ICON = {
 /** Same advisory check the apply preview showed, recomputed from the stored answers (UAT A15). */
 export function IndicativeResult({ summary }: { summary: IndicativeSummary | undefined }) {
   if (!summary || summary.checks.length === 0) {
-    return <>No indicative check is defined for this service. An officer decides after verification.</>;
+    return (
+      <>No indicative check is defined for this service. An officer decides after verification.</>
+    );
   }
   return (
     <>

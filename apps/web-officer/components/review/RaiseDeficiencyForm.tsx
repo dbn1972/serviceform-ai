@@ -1,5 +1,8 @@
 import { Button, Card, Checkbox, Select, TextInput } from '@serviceform/ui-ux4g';
-import { OFFICER_NOTE_MAX_BYTES, noticeLabel } from '@serviceform/m10-sample-lab/deficiency-catalogue';
+import {
+  OFFICER_NOTE_MAX_BYTES,
+  noticeLabel,
+} from '@serviceform/m10-sample-lab/deficiency-catalogue';
 import { defaultItemTicks, type RaiseCatalogueView } from '../../lib/portal/deficiency-view';
 
 export interface RaiseCatalogue extends RaiseCatalogueView {

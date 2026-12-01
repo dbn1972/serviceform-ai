@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest';
  * A1: GET /api/portal/applications returns `{ id, catalogue_id, status }`.
  * GrievanceDesk must map that shape without reading undefined `.slice`.
  */
-function applicationOptionId(a: {
-  id?: string;
-  application_id?: string;
-}): string | null {
+function applicationOptionId(a: { id?: string; application_id?: string }): string | null {
   const id = a.id ?? a.application_id;
   return typeof id === 'string' && id.length > 0 ? id : null;
 }

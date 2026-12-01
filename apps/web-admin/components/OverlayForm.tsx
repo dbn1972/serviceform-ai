@@ -36,7 +36,9 @@ export function OverlayForm() {
   function apply() {
     setError('');
     if (!tenantId) {
-      setError('Sign in on the Session page first. The overlay is applied to your own organisation.');
+      setError(
+        'Sign in on the Session page first. The overlay is applied to your own organisation.',
+      );
       return;
     }
     try {
@@ -85,7 +87,9 @@ export function OverlayForm() {
           {cssText}
         </Alert>
       ) : null}
-      <Button disabled={sessionState !== 'ready'} onClick={apply}>Preview overlay</Button>
+      <Button disabled={sessionState !== 'ready'} onClick={apply}>
+        Preview overlay
+      </Button>
     </Card>
   );
 }

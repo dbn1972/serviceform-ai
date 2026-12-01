@@ -1,6 +1,14 @@
 'use client';
 
-import { Alert, Button, Checkbox, ErrorAlert, Select, TextInput, type PlainFailure } from '@serviceform/ui-ux4g';
+import {
+  Alert,
+  Button,
+  Checkbox,
+  ErrorAlert,
+  Select,
+  TextInput,
+  type PlainFailure,
+} from '@serviceform/ui-ux4g';
 import { useCallback, useEffect, useState } from 'react';
 
 import { failureFrom, unreachableFailure } from '../lib/failure';
@@ -8,7 +16,8 @@ import { failureFrom, unreachableFailure } from '../lib/failure';
 const USERS_CONTEXT = {
   action: 'work with tenant users',
   subject: 'user',
-  forbiddenNext: 'Open Session and sign in as the tenant admin (TENANT_ADMIN_STUDIO), or ask a tenant admin to grant you the role.',
+  forbiddenNext:
+    'Open Session and sign in as the tenant admin (TENANT_ADMIN_STUDIO), or ask a tenant admin to grant you the role.',
 };
 
 interface TenantUser {
@@ -71,13 +80,19 @@ export function UsersDesk() {
       return;
     }
     setAdapter(meta);
-    const rolesBody = (await rolesRes.json().catch(() => ({}))) as { roles?: string[]; error_code?: string };
+    const rolesBody = (await rolesRes.json().catch(() => ({}))) as {
+      roles?: string[];
+      error_code?: string;
+    };
     if (!rolesRes.ok) {
       setError(failureFrom(rolesRes.status, rolesBody, USERS_CONTEXT));
       return;
     }
     setRoles(rolesBody.roles ?? []);
-    const listBody = (await listRes.json().catch(() => ({}))) as { users?: TenantUser[]; error_code?: string };
+    const listBody = (await listRes.json().catch(() => ({}))) as {
+      users?: TenantUser[];
+      error_code?: string;
+    };
     if (!listRes.ok) {
       setError(failureFrom(listRes.status, listBody, USERS_CONTEXT));
       return;
@@ -129,7 +144,10 @@ export function UsersDesk() {
           roles: assignedRoles,
         }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error_code?: string; user?: TenantUser };
+      const body = (await res.json().catch(() => ({}))) as {
+        error_code?: string;
+        user?: TenantUser;
+      };
       if (!res.ok) {
         setError(failureFrom(res.status, body, USERS_CONTEXT));
         return;
@@ -157,7 +175,10 @@ export function UsersDesk() {
           enabled,
         }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error_code?: string; user?: TenantUser };
+      const body = (await res.json().catch(() => ({}))) as {
+        error_code?: string;
+        user?: TenantUser;
+      };
       if (!res.ok) {
         setError(failureFrom(res.status, body, USERS_CONTEXT));
         return;
@@ -181,7 +202,10 @@ export function UsersDesk() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ roles: assignedRoles }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error_code?: string; user?: TenantUser };
+      const body = (await res.json().catch(() => ({}))) as {
+        error_code?: string;
+        user?: TenantUser;
+      };
       if (!res.ok) {
         setError(failureFrom(res.status, body, USERS_CONTEXT));
         return;

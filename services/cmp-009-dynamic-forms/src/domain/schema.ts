@@ -208,8 +208,10 @@ export function validateAgainstSchema(
         // Refuse future calendar dates only — age bounds come from published policy (C4).
         const today = new Date();
         const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-        const [y, m, d] = data.split('-').map((p) => Number(p));
-        const valueUtc = Date.UTC(y!, m! - 1, d!);
+        const [y = Number.NaN, m = Number.NaN, d = Number.NaN] = data
+          .split('-')
+          .map((part) => Number(part));
+        const valueUtc = Date.UTC(y, m - 1, d);
         if (Number.isFinite(valueUtc) && valueUtc > todayUtc) {
           issues.push({ code: 'DATE_IN_FUTURE', pointer: pointer || '/' });
         }

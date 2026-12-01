@@ -15,6 +15,7 @@ interface Challenge {
   attempts: number;
   max_attempts: number;
   expires_at: Date;
+  created_at: Date;
   simulation: unknown;
 }
 interface CitizenSession {
@@ -140,6 +141,7 @@ function execSql(store: MemoryIdentityStore, sql: string, params: unknown[]): Qu
       attempts: 0,
       max_attempts: Number(params[4]),
       expires_at: new Date(String(params[5])),
+      created_at: new Date(String(params[7])),
       simulation: JSON.parse(String(params[6])),
     });
     return result([], 1);
@@ -147,6 +149,19 @@ function execSql(store: MemoryIdentityStore, sql: string, params: unknown[]): Qu
   if (q.includes('FROM sf_identity.citizen_otp_challenge WHERE challenge_id')) {
     const row = store.challenges.find((c) => c.challenge_id === params[0]);
     return result(row ? [row] : []);
+  }
+  if (q.includes('SELECT created_at FROM sf_identity.citizen_otp_challenge')) {
+    const latest = store.challenges
+      .filter((c) => c.channel_hash === params[0])
+      .sort((a, b) => b.created_at.getTime() - a.created_at.getTime())[0];
+    return result(latest ? [{ created_at: latest.created_at }] : []);
+  }
+  if (q.includes('count(*)::int AS n FROM sf_identity.citizen_otp_challenge')) {
+    const since = new Date(String(params[1])).getTime();
+    const n = store.challenges.filter(
+      (c) => c.channel_hash === params[0] && c.created_at.getTime() > since,
+    ).length;
+    return result([{ n }], 1);
   }
   if (q.includes('pg_advisory_xact_lock')) return result([{ pg_advisory_xact_lock: '' }], 1);
   if (q.includes('coalesce(sum(attempts), 0)')) {

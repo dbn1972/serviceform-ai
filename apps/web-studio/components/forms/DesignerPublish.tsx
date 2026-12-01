@@ -1,6 +1,14 @@
 'use client';
 
-import { Alert, ErrorAlert, Button, Checkbox, Icon, TextInput, type PlainFailure } from '@serviceform/ui-ux4g';
+import {
+  Alert,
+  ErrorAlert,
+  Button,
+  Checkbox,
+  Icon,
+  TextInput,
+  type PlainFailure,
+} from '@serviceform/ui-ux4g';
 import { shortHash } from '@serviceform/studio-designers';
 import type { CompiledForm } from '@serviceform/studio-designers/forms';
 import Link from 'next/link';

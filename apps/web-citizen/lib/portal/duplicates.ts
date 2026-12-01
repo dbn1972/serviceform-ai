@@ -19,12 +19,7 @@ export interface DuplicateWarning {
   action: { href: string; label: string };
 }
 
-const IN_PROGRESS = new Set([
-  'SUBMITTED',
-  'PAYMENT_REQUIRED',
-  'ACTION_REQUIRED',
-  'APPROVED',
-]);
+const IN_PROGRESS = new Set(['SUBMITTED', 'PAYMENT_REQUIRED', 'ACTION_REQUIRED', 'APPROVED']);
 
 /** Prefers an issued certificate over one still in progress. Drafts and refused cases never warn. */
 export function findDuplicateApplication(

@@ -41,7 +41,9 @@ function technicalLines(input: FailureInput): string[] {
   return lines;
 }
 
-function classify(input: FailureInput): 'signin' | 'forbidden' | 'missing' | 'conflict' | 'invalid' | 'unavailable' {
+function classify(
+  input: FailureInput,
+): 'signin' | 'forbidden' | 'missing' | 'conflict' | 'invalid' | 'unavailable' {
   const { status, code } = input;
   if (status === 401 || code === 'SF-AUTH-001') return 'signin';
   if (status === 403 || code === 'SF-AUTH-002' || code === 'SF-TEN-002') return 'forbidden';
@@ -111,8 +113,7 @@ export function plainFailure(input: FailureInput, context: FailureContext): Plai
       return {
         title: `Could not ${action}`,
         reason:
-          input.message?.trim() ||
-          `The platform did not accept what was sent for this ${subject}.`,
+          input.message?.trim() || `The platform did not accept what was sent for this ${subject}.`,
         next: 'Check the values you entered and try again.',
         technical,
       };

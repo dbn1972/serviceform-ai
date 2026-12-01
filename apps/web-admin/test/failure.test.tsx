@@ -52,7 +52,9 @@ describe('Admin plain-language failures (UAT A11)', () => {
   });
 
   it('500 and unreachable say the platform did not answer', () => {
-    expect(shown(failureFrom(500, { error_code: 'SF-SYS-004' }, users))).toContain('did not answer');
+    expect(shown(failureFrom(500, { error_code: 'SF-SYS-004' }, users))).toContain(
+      'did not answer',
+    );
     expect(shown(unreachableFailure(users))).toContain('did not answer');
   });
 });

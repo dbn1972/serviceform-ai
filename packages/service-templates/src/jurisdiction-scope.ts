@@ -152,8 +152,7 @@ function labelsFor(
   const labels: Record<string, string> = {};
   for (const code of codes) {
     const own = existing?.[code];
-    labels[code] =
-      SAMPLE_LAB_CODE_LABELS[code] ?? (own && own !== code ? own : labelForCode(code));
+    labels[code] = SAMPLE_LAB_CODE_LABELS[code] ?? (own && own !== code ? own : labelForCode(code));
   }
   return labels;
 }

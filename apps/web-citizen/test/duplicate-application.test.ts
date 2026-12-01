@@ -22,12 +22,15 @@ describe('duplicate application warning', () => {
       { id: A, catalogue_id: 'IND-SOC-002', status: 'ISSUED' },
     ];
     expect(findDuplicateApplication(apps, 'IND-SOC-002')?.application_id).toBe(A);
-    expect(findDuplicateApplication([apps[0]!], 'IND-SOC-002')?.kind).toBe('IN_PROGRESS');
+    expect(findDuplicateApplication(apps.slice(0, 1), 'IND-SOC-002')?.kind).toBe('IN_PROGRESS');
   });
 
   it('does not warn for other services, drafts, rejected or withdrawn cases', () => {
     expect(
-      findDuplicateApplication([{ id: A, catalogue_id: 'IND-SOC-003', status: 'ISSUED' }], 'IND-SOC-002'),
+      findDuplicateApplication(
+        [{ id: A, catalogue_id: 'IND-SOC-003', status: 'ISSUED' }],
+        'IND-SOC-002',
+      ),
     ).toBeNull();
     for (const status of ['DRAFT', 'REJECTED', 'WITHDRAWN', 'CLOSED']) {
       expect(

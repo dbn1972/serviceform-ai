@@ -122,5 +122,7 @@ export function retentionKindLabel(resourceKind: string): string {
 }
 
 export function retentionEligibilityLabel(eligibility: string): string {
-  return RETENTION_ELIGIBILITY_LABELS[eligibility] ?? 'Handled under the department retention rules.';
+  return (
+    RETENTION_ELIGIBILITY_LABELS[eligibility] ?? 'Handled under the department retention rules.'
+  );
 }

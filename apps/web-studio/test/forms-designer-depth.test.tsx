@@ -219,7 +219,10 @@ describe('Studio forms designer: hydration-safe step tab ids (UAT A19b)', () => 
       );
     const first = identityForm();
     const second = identityForm();
-    second.steps = second.steps.map((st, i) => ({ ...st, id: `step-random-${i}-${Math.random()}` }));
+    second.steps = second.steps.map((st, i) => ({
+      ...st,
+      id: `step-random-${i}-${Math.random()}`,
+    }));
     const a = render(first);
     const b = render(second);
     const ids = (html: string) => [...html.matchAll(/ id="([^"]*step-tab-\d+)"/g)].map((m) => m[1]);

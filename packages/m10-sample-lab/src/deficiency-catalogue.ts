@@ -135,7 +135,8 @@ export function baseInstructionRef(instructionRef: string): string {
 }
 
 const NOTICE_LABELS: Record<string, string> = {
-  CLARIFY_EVIDENCE: 'Standard notice: ask the citizen to clarify or replace the supporting document.',
+  CLARIFY_EVIDENCE:
+    'Standard notice: ask the citizen to clarify or replace the supporting document.',
   CLARIFY_ADDRESS: 'Standard notice: ask the citizen to clarify the address details.',
 };
 
