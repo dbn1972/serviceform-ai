@@ -79,6 +79,7 @@ export function Ux4gFormStepper({
               <button
                 type="button"
                 className="sf-stepper-btn"
+                aria-label={`${s.label}, step ${i + 1} of ${steps.length}${flagged ? ', needs attention' : `, ${STATE_TEXT[state].toLowerCase()}`}`}
                 aria-current={state === 'current' ? 'step' : undefined}
                 disabled={i > Math.max(reachable, current)}
                 onClick={() => {

@@ -203,6 +203,34 @@ describe('Studio forms designer depth: conditions', () => {
   });
 });
 
+describe('Studio forms designer: hydration-safe step tab ids (UAT A19b)', () => {
+  it('derives step tab ids from useId and position, never from random step ids', () => {
+    const render = (form: ReturnType<typeof identityForm>) =>
+      renderToStaticMarkup(
+        <DesignerCanvas
+          form={form}
+          stepIndex={0}
+          onStepIndex={noop}
+          selection={{ kind: 'form' }}
+          issues={lintForm(form)}
+          readOnly={false}
+          handlers={canvasHandlers}
+        />,
+      );
+    const first = identityForm();
+    const second = identityForm();
+    second.steps = second.steps.map((st, i) => ({ ...st, id: `step-random-${i}-${Math.random()}` }));
+    const a = render(first);
+    const b = render(second);
+    const ids = (html: string) => [...html.matchAll(/ id="([^"]*step-tab-\d+)"/g)].map((m) => m[1]);
+    expect(ids(a).length).toBeGreaterThan(0);
+    expect(ids(a)).toEqual(ids(b));
+    expect(a).not.toContain('step-tab-step-');
+    const labelledBy = /role="tabpanel" aria-labelledby="([^"]+)"/.exec(a)?.[1];
+    expect(ids(a)).toContain(labelledBy);
+  });
+});
+
 describe('Studio forms designer depth: validation UX', () => {
   it('summarises validation and runs edge cases through the citizen runtime mirror', () => {
     const html = inspect(identityForm(), 'aadhaar_last4');

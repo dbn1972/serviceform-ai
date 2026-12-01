@@ -11693,6 +11693,7 @@ img.sf-evidence-frame {
 
 .sf-designer-field {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ux4g-gap-2);
   align-items: center;
   padding: var(--ux4g-gap-3);
@@ -11706,7 +11707,8 @@ img.sf-evidence-frame {
 }
 
 .sf-designer-field .sf-designer-field-main {
-  flex: 1 1 auto;
+  flex: 1 1 var(--ux4g-size-160);
+  min-width: var(--ux4g-size-128);
 }
 
 .sf-designer-selected {
@@ -11742,11 +11744,13 @@ img.sf-evidence-frame {
 }
 
 .sf-designer-field-label {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .sf-designer-field-actions {
   flex: 0 0 auto;
+  margin-inline-start: auto;
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--ux4g-gap-1);
