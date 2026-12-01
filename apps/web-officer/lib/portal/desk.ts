@@ -46,8 +46,8 @@ export type DeskAction = 'FORWARD' | 'APPROVE' | 'REJECT';
 export function deskActionsForRole(roleCode: string): DeskAction[] {
   if (roleCode === 'SAMPLE_LAB_APPROVING_AUTHORITY') return ['APPROVE', 'REJECT'];
   if (roleCode === 'SAMPLE_LAB_SCRUTINY_OFFICER') return ['FORWARD', 'REJECT'];
-  // Combined case desk (golden path): full decide + approve.
-  return ['APPROVE', 'REJECT'];
+  // Combined case desk (golden path): scrutiny must forward first (C2), then approve/reject.
+  return ['FORWARD', 'APPROVE', 'REJECT'];
 }
 
 const SCRUTINY = 'SAMPLE_LAB_SCRUTINY_OFFICER';
@@ -80,6 +80,29 @@ export function deskCanRaiseDeficiency(input: {
   }
   const roles = input.sessionRoles ?? [];
   return roles.includes(SCRUTINY) || roles.includes(CASE_OFFICER);
+}
+
+/** Plain-language notice when the approving desk opens a case still with scrutiny (C2). */
+export function stillWithScrutinyNotice(input: {
+  platformState: string;
+  taskRoleCode?: string | null;
+  sessionRoles?: readonly string[];
+}): string | null {
+  const approving =
+    input.taskRoleCode === APPROVING || (input.sessionRoles ?? []).includes(APPROVING);
+  if (!approving) return null;
+  if (input.platformState === 'DECISION_PENDING') return null;
+  const preDecision = new Set([
+    'SUBMITTED',
+    'RECEIVED',
+    'UNDER_SCRUTINY',
+    'DEFICIENCY_RAISED',
+    'CITIZEN_RESPONSE',
+    'VERIFICATION',
+    'PAYMENT_PENDING',
+  ]);
+  if (!preDecision.has(input.platformState)) return null;
+  return 'This case is still with scrutiny. The approving desk can decide only after scrutiny forwards it.';
 }
 
 /**

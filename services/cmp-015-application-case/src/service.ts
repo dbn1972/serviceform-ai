@@ -1,12 +1,23 @@
 import { randomUUID } from 'node:crypto';
 import { authorizeAction, type AuthzOutcome, type CaseResourceAttributes } from './authz.js';
-import { assertPortAllowed, loadConfig, type Cmp015Config } from './config.js';
+import {
+  assertPortAllowed,
+  loadConfig,
+  type Cmp015Config,
+  type ResolvedCmp015Config,
+} from './config.js';
 import { requireTenantContext } from './context.js';
 import {
   assertDecisionBoundary,
   parseDecision,
   type DecisionAttestation,
 } from './domain/decision-boundary.js';
+import {
+  evaluateDuplicateSubmit,
+  IN_PROGRESS_CASE_STATES,
+  ISSUED_CASE_STATES,
+} from './domain/duplicate-policy.js';
+import { evaluateFourEyes } from './domain/four-eyes.js';
 import {
   DECISION_COMMANDS,
   REQUEST_STATUSES,
@@ -265,6 +276,8 @@ interface CommandInput {
   expected_state: CaseRow['state'];
   expected_version: number;
   reason_code: string | null;
+  /** C1 logged override when the same officer scrutinised and decides (OVERRIDE mode). */
+  override_reason_code: string | null;
   request_id: string | null;
   decision: DecisionAttestation | undefined;
 }
@@ -276,6 +289,7 @@ export function parseCommandBody(raw: unknown): CommandInput {
     'expected_state',
     'expected_version',
     'reason_code',
+    'override_reason_code',
     'request_id',
     'decision',
   ]);
@@ -287,6 +301,7 @@ export function parseCommandBody(raw: unknown): CommandInput {
     expected_state: parseExpectedState(body['expected_state']),
     expected_version: parseExpectedVersion(body['expected_version']),
     reason_code: optionalCode(body['reason_code'], '/reason_code'),
+    override_reason_code: optionalCode(body['override_reason_code'], '/override_reason_code'),
     request_id: optionalId(body['request_id'], '/request_id'),
     decision: parseDecision(body['decision']),
   };
@@ -294,13 +309,18 @@ export function parseCommandBody(raw: unknown): CommandInput {
 
 export class ApplicationCaseService {
   readonly ports: OutboundPorts;
-  readonly config: Cmp015Config;
+  readonly config: ResolvedCmp015Config;
   private readonly store: CaseStore;
   private readonly clock: () => Date;
   private readonly gate: WorkflowAdvanceGate;
 
   constructor(deps: ApplicationCaseDeps) {
-    this.config = deps.config ?? loadConfig();
+    const loaded = loadConfig();
+    this.config = {
+      environment: deps.config?.environment ?? loaded.environment,
+      fourEyesMode: deps.config?.fourEyesMode ?? loaded.fourEyesMode,
+      duplicatePolicy: deps.config?.duplicatePolicy ?? loaded.duplicatePolicy,
+    };
     this.store = deps.store;
     this.clock = deps.clock ?? (() => new Date());
     const raw: OutboundPorts = {
@@ -571,6 +591,51 @@ export class ApplicationCaseService {
     if (pre.idem.state === 'completed') return { ...pre.idem.response, replayed: true };
 
     this.assertPinIntegrity(before);
+
+    // C8: server-side duplicate rule before SUBMIT (browser warning is never the control).
+    if (input.command === 'SUBMIT') {
+      const peers = await this.domainTx(ctx, (tx) =>
+        tx.listCases({
+          applicantId: before.applicant_id,
+          serviceId: before.service_id,
+          state: null,
+          states: [...IN_PROGRESS_CASE_STATES, ...ISSUED_CASE_STATES],
+          limit: 50,
+        }),
+      );
+      const dup = evaluateDuplicateSubmit({
+        policy: this.config.duplicatePolicy,
+        existing: peers.map((c) => ({ application_id: c.application_id, state: c.state })),
+        excludeApplicationId: applicationId,
+      });
+      if (!dup.allowed) {
+        throw new Cmp015Error('SF-APP-002', {
+          details: detail(dup.detail_code, '/command'),
+        });
+      }
+    }
+
+    // C1: four-eyes on decision commands (prior scrutiny actor from transition trail).
+    let fourEyesOverride: string | null = null;
+    if (DECISION_COMMANDS.has(input.command)) {
+      const trail = await this.domainTx(ctx, (tx) => tx.listTransitions(applicationId));
+      const eyes = evaluateFourEyes({
+        mode: this.config.fourEyesMode,
+        command: input.command,
+        actorType: ctx.actor.type,
+        actorId: ctx.actor.id,
+        transitions: trail,
+        overrideReasonCode: input.override_reason_code,
+      });
+      if (!eyes.allowed) {
+        throw new Cmp015Error('SF-AUTH-002', {
+          details: detail(eyes.detail_code, '/override_reason_code'),
+        });
+      }
+      if (eyes.detail_code === 'FOUR_EYES_OVERRIDE_RECORDED') {
+        fourEyesOverride = input.override_reason_code;
+      }
+    }
     if (pre.request && pre.request.application_id !== applicationId) {
       throw new Cmp015Error('SF-SYS-002', { details: detail('REQUEST_NOT_FOUND', '/request_id') });
     }
@@ -714,14 +779,23 @@ export class ApplicationCaseService {
       });
       await tx.insertOutbox(stateChanged, TOPIC_DOMAIN);
       const isDecision = DECISION_COMMANDS.has(plan.def.command) || kind !== null;
+      const auditClass = fourEyesOverride
+        ? 'OVERRIDE'
+        : isDecision
+          ? 'DECISION'
+          : 'WRITE';
       await tx.insertOutbox(
         auditEnvelope(ctx, {
           action: `APPLICATION_${plan.def.command}`,
-          actionClass: isDecision ? 'DECISION' : 'WRITE',
+          actionClass: auditClass,
           resourceId: applicationId,
           result: 'SUCCESS',
           occurredAt: nowIso,
-          ...(isDecision ? { reason: input.reason_code ?? plan.def.command } : {}),
+          ...(fourEyesOverride
+            ? { reason: fourEyesOverride }
+            : isDecision
+              ? { reason: input.reason_code ?? plan.def.command }
+              : {}),
           afterRef: `case_transition:${transition.transition_id}`,
         }),
         TOPIC_AUDIT,

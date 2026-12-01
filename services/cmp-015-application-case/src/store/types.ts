@@ -85,6 +85,10 @@ export interface CaseListFilter {
   /** When set, only that applicant's cases (citizen "mine" view). */
   applicantId: string | null;
   state: CaseState | null;
+  /** Optional service filter (C8 duplicate check). */
+  serviceId?: string | null;
+  /** When set, matches any of these states (takes precedence over `state`). */
+  states?: readonly CaseState[] | null;
   limit: number;
 }
 

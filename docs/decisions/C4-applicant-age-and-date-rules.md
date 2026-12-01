@@ -1,29 +1,23 @@
-# C4 — Age and date rules on applicant date of birth (owner decision needed)
+# C4 — Age and date rules on applicant date of birth
 
-Status: **OPEN — owner decision required.** Only the future-date refusal is implemented.
-Related: UAT A8 (future DOB), CMP-009 dynamic forms, CMP-008 rules, CMP-033 metadata.
+Status: **ACCEPTED** — Debabrata Nayak (owner), 1 December 2026 Asia/Calcutta.  
+Accepted: keep **DATE_IN_FUTURE** refuse; per-service min/max age only when owner supplies numbers; measure on **submission date**; no global age.  
+Related: UAT A8, CMP-009, CMP-008, CMP-033.
 
-## What the lab does today
+## Decision record
 
-- CMP-009 refuses a `format: date` value that is **later than today (UTC)** with issue code
-  `DATE_IN_FUTURE` (`services/cmp-009-dynamic-forms/src/domain/schema.ts`). This is a calendar
-  fact, not a policy: nobody is born in the future. A unit test covers it.
-- No minimum or maximum age is enforced anywhere. The Residence sample asks for date of birth but
-  its only indicative check is months of residence.
-- The SAMPLE_LAB data used in UAT included a DOB in 2035; that is now refused at validation.
+| # | Decision |
+|---|----------|
+| C4-1 | No invented ages. Hooks exist as `SAMPLE_LAB_DUMMY` placeholders with null bounds. |
+| C4-2 | When configured, measure on **submission date**. |
+| C4-3 | Hard block only for calendar facts (future DOB) until owner supplies policy numbers. |
+| C4-4–C4-5 | Counting method and Studio authoring wait on real values. |
 
-## Decisions the owner must make
+## Engineering shipped with this acceptance
 
-| # | Question | Notes |
-|---|----------|-------|
-| C4-1 | Does any service have a minimum age? Maximum age? | Per service, never global. Values come from the owner, not from this repository. |
-| C4-2 | Measured on which date: application date, submission date, a cut-off date, or a service-defined date? | Changes the answer for borderline cases. |
-| C4-3 | Is a failed age rule a **hard block at the form** (CMP-009 validation) or an **advisory** shown with the indicative check (CMP-008)? | Constitution §20 keeps eligibility decisions human; a block is only appropriate for facts, not for statutory eligibility. |
-| C4-4 | How is age counted (completed years, months)? | Needed to avoid off-by-one disputes. |
-| C4-5 | Where is the rule authored? | Studio forms designer (min/max date constraint) or Studio rules designer (decision table). Both are metadata; no service-named code. |
+- CMP-009 `DATE_IN_FUTURE` unchanged.
+- Metadata hooks: `packages/m10-sample-lab/src/age-field-hooks.ts` (enforcement `NONE` while bounds are null).
 
-## Until the owner answers
+## Non-claims
 
-- Keep only the future-date check.
-- Do not add age limits to any published form or rule pack, even as SAMPLE_LAB defaults that look
-  like policy.
+Not VERIFIED / CERTIFIED / G6. Not statutory age policy.

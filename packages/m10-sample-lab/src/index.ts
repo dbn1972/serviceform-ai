@@ -158,6 +158,28 @@ export type {
   LicencePermitPinDemoPins,
 } from './licence-permit-pin-demos';
 export {
+  SAMPLE_LAB_FOUR_EYES_CATALOGUE,
+  isFourEyesOverrideReason,
+} from './four-eyes-catalogue';
+export type {
+  FourEyesOverrideReason,
+  SampleLabFourEyesCatalogue,
+  SampleLabFourEyesMode,
+} from './four-eyes-catalogue';
+export {
+  SAMPLE_LAB_AGE_FIELD_HOOKS,
+  ageHookHasConfiguredBounds,
+} from './age-field-hooks';
+export type { AgeFieldHook, AgeMeasureOn, SampleLabAgeHooksCatalogue } from './age-field-hooks';
+export {
+  SAMPLE_LAB_LOCALIZATION_LAUNCH,
+  isLaunchLocale,
+  launchLocaleList,
+} from './localization-launch';
+export type { LaunchLocale, LaunchLocaleTag, SampleLabLocalizationLaunch } from './localization-launch';
+export { SAMPLE_LAB_DUPLICATE_POLICY } from './duplicate-policy-catalogue';
+export type { DuplicateAction, SampleLabDuplicatePolicy } from './duplicate-policy-catalogue';
+export {
   SAMPLE_LAB_INTEROP_DEFAULTS,
   SAMPLE_LAB_INTEROP_HYGIENE_CATALOGUE,
   SAMPLE_LAB_BPMN_SUPPORTED_XML,

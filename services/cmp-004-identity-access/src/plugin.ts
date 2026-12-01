@@ -11,6 +11,7 @@ import {
   DEFAULT_IDENTITY_RATE_LIMIT_MAX,
   DEFAULT_IDENTITY_RATE_LIMIT_WINDOW_MS,
   identityRateLimitOptions,
+  resolvedIdentityRateLimit,
 } from './http/rate-limit.js';
 import type { IdentityPrincipalVerifier } from './principal-verifier.js';
 
@@ -47,8 +48,10 @@ function correlationId(req: FastifyRequest): string {
 
 const pluginImpl: FastifyPluginAsync<IdentityAccessPluginOptions> = async (app, opts) => {
   const cellId = opts.cellId;
-  const rateLimitMax = opts.rateLimitMax ?? DEFAULT_IDENTITY_RATE_LIMIT_MAX;
-  const rateLimitWindowMs = opts.rateLimitWindowMs ?? DEFAULT_IDENTITY_RATE_LIMIT_WINDOW_MS;
+  const resolvedIp = resolvedIdentityRateLimit();
+  const rateLimitMax = opts.rateLimitMax ?? resolvedIp.max ?? DEFAULT_IDENTITY_RATE_LIMIT_MAX;
+  const rateLimitWindowMs =
+    opts.rateLimitWindowMs ?? resolvedIp.windowMs ?? DEFAULT_IDENTITY_RATE_LIMIT_WINDOW_MS;
   const rateLimitOpts = identityRateLimitOptions(rateLimitMax, rateLimitWindowMs);
   await app.register(rateLimit, rateLimitOpts);
   await app.register(fastifyRateLimit, rateLimitOpts);

@@ -6,6 +6,7 @@
 
 export const LAB_OTP_LENGTH = 6;
 export const LAB_OTP_TTL_SECONDS = 300;
+/** Lab resend gap (C5: lab may stay looser than production 60s). */
 export const LAB_OTP_RESEND_AFTER_SECONDS = 30;
 export const LAB_OTP_MAX_ATTEMPTS = 5;
 export const LAB_SESSION_TTL_SECONDS = 8 * 60 * 60;

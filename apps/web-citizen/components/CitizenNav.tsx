@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { initials } from '../lib/auth-client';
 import { useCitizenSession } from '../lib/use-citizen-session';
+import { LanguageSwitch } from './LanguageSwitch';
 
 type NavLink = { href: string; label: string };
 
@@ -52,6 +53,7 @@ export function CitizenNav() {
           ))}
         </ul>
       </nav>
+      <LanguageSwitch />
       {session.status === 'signed-in' ? (
         <div className="sf-account" data-testid="citizen-account">
           <span className="sf-account-avatar" aria-hidden="true">

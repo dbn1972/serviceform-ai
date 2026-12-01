@@ -1,5 +1,6 @@
 import type { FastifyRequest } from 'fastify';
 import { Cmp004Error } from '../errors.js';
+import { LAB_OTP_LIMITS, resolveOtpLimits } from '../otp-limits.js';
 
 /**
  * Dual-package registration (@fastify/rate-limit + fastify-rate-limit) matches CMP-032 / CodeQL.
@@ -19,5 +20,14 @@ export function identityRateLimitOptions(max: number, timeWindow: number) {
   };
 }
 
-export const DEFAULT_IDENTITY_RATE_LIMIT_MAX = 60;
-export const DEFAULT_IDENTITY_RATE_LIMIT_WINDOW_MS = 60_000;
+/** Lab defaults kept for unit tests that do not resolve a profile. */
+export const DEFAULT_IDENTITY_RATE_LIMIT_MAX = LAB_OTP_LIMITS.ipRateLimitMax;
+export const DEFAULT_IDENTITY_RATE_LIMIT_WINDOW_MS = LAB_OTP_LIMITS.ipRateLimitWindowMs;
+
+/** Resolve IP rate-limit pair from C5 lab/production profile (+ env overrides). */
+export function resolvedIdentityRateLimit(
+  env: Record<string, string | undefined> = process.env,
+): { max: number; windowMs: number } {
+  const limits = resolveOtpLimits(env);
+  return { max: limits.ipRateLimitMax, windowMs: limits.ipRateLimitWindowMs };
+}

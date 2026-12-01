@@ -1,8 +1,9 @@
 /**
- * SAMPLE_LAB reject-reason catalogue (UAT A7).
- * Mirrors fixtures/lab/platform/reject-reason-catalogue.json. Codes and labels are lab
- * configuration for officer/citizen screens — NOT statute and NOT an owner-approved list.
- * Owner confirmation is tracked in docs/decisions/C3-reject-reason-appeal.md. CERTIFIED=false.
+ * SAMPLE_LAB reject-reason catalogue (UAT A7; owner C3 ACCEPTED 2026-12-01 Asia/Calcutta).
+ * Mirrors fixtures/lab/platform/reject-reason-catalogue.json. Codes and labels are a
+ * tenant-overridable SAMPLE_LAB placeholder catalogue for officer/citizen screens —
+ * NOT statute. Appeal stays off until a window + CMP-028 route are configured.
+ * CERTIFIED=false.
  */
 
 export interface RejectReason {

@@ -99,7 +99,16 @@ export function harness(store: CaseStore, clock?: () => Date): Harness {
     bindings,
     servicePolicy: policy,
     workflow,
-    config: { environment: 'CI' },
+    config: {
+      environment: 'CI',
+      // Lab overlay: same-person allowed so existing golden-path tests stay green (owner C1).
+      fourEyesMode: 'ALLOW',
+      duplicatePolicy: {
+        on_issued: 'WARN',
+        on_in_progress: 'BLOCK',
+        policy_kind: 'PLATFORM_DEFAULT',
+      },
+    },
     ...(clock ? { clock } : {}),
   });
   return { service, authorizer, bindings, policy, workflow };

@@ -1,7 +1,7 @@
 /**
- * Duplicate-application warning (UAT A19d, decision C8). The citizen is told they already hold or
- * are waiting on this service; submission is never blocked here. Whether a duplicate must be
- * blocked is an open owner decision (docs/decisions/C8-duplicate-application.md).
+ * Duplicate-application UX (UAT A19d, owner C8 accepted 2026-12-01 Asia/Calcutta).
+ * Issued: warn + allow continue (default). In progress: block second submit.
+ * Server-side CMP-015 SUBMIT enforcement is authoritative; this is citizen-facing only.
  */
 export interface ApplicationSummary {
   id: string;
@@ -16,6 +16,8 @@ export interface DuplicateWarning {
   application_id: string;
   title: string;
   message: string;
+  /** When true the apply form must not submit another case. */
+  blocks_submit: boolean;
   action: { href: string; label: string };
 }
 
@@ -35,6 +37,7 @@ export function findDuplicateApplication(
       title: 'You already have this certificate',
       message:
         'An application for this service was already issued to you. You can still apply again, but check whether you need a new one.',
+      blocks_submit: false,
       action: { href: `/certificates/${issued.id}`, label: 'View your issued certificate' },
     };
   }
@@ -45,7 +48,8 @@ export function findDuplicateApplication(
       application_id: open.id,
       title: 'You already have an application in progress',
       message:
-        'An application for this service is already being processed. You can still submit another, but it may be a duplicate.',
+        'An application for this service is already being processed. You cannot submit another until that one is finished, withdrawn, or refused.',
+      blocks_submit: true,
       action: { href: `/certificates/${open.id}`, label: 'View your application' },
     };
   }
