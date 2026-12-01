@@ -119,6 +119,7 @@ export function PublicationDesk({ initialRequestId = '' }: { initialRequestId?: 
           id="request_id"
           name="request_id"
           label="Publication request id"
+          hint="The id shown after a version is proposed for publication. An inbox of pending requests is planned (design note B2)."
           value={requestId}
           onChange={(e) => setRequestId(e.target.value)}
         />

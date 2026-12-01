@@ -1,3 +1,8 @@
+import type { IndicativeSummary } from './indicative';
+import {
+  appealCtaAvailable,
+  type RecordedRejection,
+} from '@serviceform/m10-sample-lab/reject-reason-catalogue';
 /** CMP-015 legal states (SF-CON-APPLICATION-CASE-SM). */
 export type CaseState =
   | 'DRAFT'
@@ -73,8 +78,15 @@ export interface PortalApplication extends Partial<ResidenceForm> {
   submitted_at: string | null;
   source: 'PLATFORM';
   eligibility: 'NOT_EVALUATED';
+  /** Advisory check on the stored answers, same rule as the apply preview (UAT A15). */
+  indicative?: IndicativeSummary;
   digilocker: PortalDigiLocker;
   credential_id?: string;
+  /** Recorded REJECT reason (UAT A7), mapped from the CMP-015 transition's `reason_code`. */
+  rejection_reason?: string;
+  rejection_reason_code?: string;
+  /** True only when CMP-028 appeal is configured for this service (never assumed). */
+  appeal_available?: boolean;
 }
 
 export type DigiLockerStatus =
@@ -99,7 +111,13 @@ export function issuanceApplies(state: CaseState): boolean {
   return ['APPROVED', 'SIGNING_PENDING', 'ISSUED', 'CLOSED'].includes(state);
 }
 
-export function portalStatus(state: CaseState): PortalStatus {
+export function portalStatus(
+  state: CaseState,
+  issuance: Pick<IssuanceProjection, 'credential'> | null = null,
+): PortalStatus {
+  // A5: the host closes an issued case (ISSUED -> CLOSED) so the workflow completes; the citizen
+  // still sees an issued certificate.
+  if (state === 'CLOSED' && issuance?.credential?.lifecycle_status === 'ISSUED') return 'ISSUED';
   switch (state) {
     case 'DRAFT':
     case 'READY_TO_SUBMIT':
@@ -130,13 +148,15 @@ export function toPortalApplication(
   data: Partial<ResidenceForm> | Record<string, unknown> | null,
   issuance: IssuanceProjection | null = null,
   catalogueId = 'IND-SOC-002',
+  rejection: RecordedRejection | null = null,
+  indicative: IndicativeSummary | null = null,
 ): PortalApplication {
   const dl = issuance?.digilocker;
   return {
     ...((data ?? {}) as Partial<ResidenceForm>),
     id: app.application_id,
     catalogue_id: catalogueId,
-    status: portalStatus(app.state),
+    status: portalStatus(app.state, issuance),
     platform_state: app.state,
     aggregate_version: app.aggregate_version,
     created_at: app.created_at,
@@ -144,6 +164,7 @@ export function toPortalApplication(
     submitted_at: app.submitted_at,
     source: 'PLATFORM',
     eligibility: 'NOT_EVALUATED',
+    ...(indicative ? { indicative } : {}),
     digilocker: dl
       ? {
           mode: dl.mode,
@@ -154,5 +175,12 @@ export function toPortalApplication(
         }
       : NOT_REQUESTED,
     ...(issuance?.credential ? { credential_id: issuance.credential.credential_id } : {}),
+    ...(rejection
+      ? {
+          rejection_reason: rejection.citizen_message,
+          rejection_reason_code: rejection.reason_code,
+          appeal_available: appealCtaAvailable(),
+        }
+      : {}),
   };
 }

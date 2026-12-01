@@ -50,6 +50,38 @@ export function deskActionsForRole(roleCode: string): DeskAction[] {
   return ['APPROVE', 'REJECT'];
 }
 
+const SCRUTINY = 'SAMPLE_LAB_SCRUTINY_OFFICER';
+const APPROVING = 'SAMPLE_LAB_APPROVING_AUTHORITY';
+const CASE_OFFICER = 'SAMPLE_LAB_CASE_OFFICER';
+
+/**
+ * UAT A13: decision buttons come from the open HUMAN_TASK's role_code only. Without a desk task
+ * there is no implied authority, so the old APPROVE/REJECT fallback is gone: a session that holds
+ * only the scrutiny role may still FORWARD; anything else sees no decision actions. The server
+ * (OPA on CMP-015 + task claim) remains the enforcement point either way.
+ */
+export function deskActionsForView(input: {
+  taskRoleCode?: string | null;
+  sessionRoles?: readonly string[];
+}): DeskAction[] {
+  if (input.taskRoleCode) return deskActionsForRole(input.taskRoleCode);
+  const roles = input.sessionRoles ?? [];
+  const decides = roles.includes(APPROVING) || roles.includes(CASE_OFFICER);
+  return roles.includes(SCRUTINY) && !decides ? ['FORWARD'] : [];
+}
+
+/** Raise deficiency belongs to the scrutiny / case desks, never the approving desk. */
+export function deskCanRaiseDeficiency(input: {
+  taskRoleCode?: string | null;
+  sessionRoles?: readonly string[];
+}): boolean {
+  if (input.taskRoleCode) {
+    return input.taskRoleCode === SCRUTINY || input.taskRoleCode === CASE_OFFICER;
+  }
+  const roles = input.sessionRoles ?? [];
+  return roles.includes(SCRUTINY) || roles.includes(CASE_OFFICER);
+}
+
 /**
  * Post-SIM-login destination from CMP-004 session role codes.
  * Explicit `?next=` still wins via safeNext; this is the fallback only.

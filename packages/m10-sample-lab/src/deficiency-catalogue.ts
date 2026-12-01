@@ -80,3 +80,67 @@ export function reasonLabel(reasonCode: string): string {
     reasonCode
   );
 }
+
+/** UTF-8 byte budget for an officer note carried inside CMP-019 `instruction_ref` (≤200 chars). */
+export const OFFICER_NOTE_MAX_BYTES = 96;
+const OFFICER_NOTE_MARKER = ':note:';
+
+function toBase64Url(bytes: Uint8Array): string {
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(text: string): Uint8Array {
+  const padded = text.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+export function officerNoteWithinLimit(note: string): boolean {
+  return new TextEncoder().encode(note.trim()).byteLength <= OFFICER_NOTE_MAX_BYTES;
+}
+
+/**
+ * CMP-019 has no free-text note field (CCR needed). Until one exists the officer's note rides on
+ * the notice as an opaque base64url suffix of the published `instruction_ref`, which the citizen
+ * BFF decodes and React renders as plain text. Empty notes leave the published ref unchanged.
+ */
+export function instructionRefWithOfficerNote(baseRef: string, note: string | undefined): string {
+  const trimmed = (note ?? '').trim();
+  if (!trimmed) return baseRef;
+  return `${baseRef}${OFFICER_NOTE_MARKER}${toBase64Url(new TextEncoder().encode(trimmed))}`;
+}
+
+export function officerNoteFromInstructionRef(
+  instructionRef: string | null | undefined,
+): string | null {
+  if (!instructionRef) return null;
+  const at = instructionRef.indexOf(OFFICER_NOTE_MARKER);
+  if (at < 0) return null;
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(
+      fromBase64Url(instructionRef.slice(at + OFFICER_NOTE_MARKER.length)),
+    );
+    return text.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Published catalogue ref without any officer note suffix. */
+export function baseInstructionRef(instructionRef: string): string {
+  const at = instructionRef.indexOf(OFFICER_NOTE_MARKER);
+  return at < 0 ? instructionRef : instructionRef.slice(0, at);
+}
+
+const NOTICE_LABELS: Record<string, string> = {
+  CLARIFY_EVIDENCE:
+    'Standard notice: ask the citizen to clarify or replace the supporting document.',
+  CLARIFY_ADDRESS: 'Standard notice: ask the citizen to clarify the address details.',
+};
+
+/** Plain-language description of the published notice; the raw reference stays in technical details. */
+export function noticeLabel(noticeCode: string): string {
+  return NOTICE_LABELS[noticeCode] ?? 'Standard notice for this reason.';
+}

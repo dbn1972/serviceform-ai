@@ -32,6 +32,7 @@ const app = await buildApp(config, {
 await lab.registerSimulators(app);
 await lab.registerDocumentUploadSimulators(app);
 await lab.registerIssuance(app);
+await lab.registerRuleAdvisory(app);
 await lab.registerStudioWorkflow(app);
 await lab.registerStudioRules(app);
 await lab.registerFormPins(app);

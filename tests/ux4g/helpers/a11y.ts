@@ -95,6 +95,11 @@ export async function focusStops(page: Page, max = 200): Promise<FocusStop[]> {
     const info = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
+      // Embedded PDF/image frames are not UX4G controls; skip (tabIndex=-1 preferred).
+      if (el.tagName === 'IFRAME' || el.tagName === 'FRAME') {
+        el.setAttribute('data-sf-focus-seen', '');
+        return { skip: true as const };
+      }
       if (el.hasAttribute('data-sf-focus-seen')) return null;
       el.setAttribute('data-sf-focus-seen', '');
       const box = (el.closest(
@@ -134,8 +139,20 @@ export async function focusStops(page: Page, max = 200): Promise<FocusStop[]> {
       };
     });
     if (!info) break;
+    if ('skip' in info && info.skip) continue;
+    // Intersect clip with the viewport — Playwright refuses empty/out-of-image clips.
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
+    const x0 = Math.max(0, info.clip.x);
+    const y0 = Math.max(0, info.clip.y);
+    const x1 = Math.min(viewport.width, info.clip.x + info.clip.width);
+    const y1 = Math.min(viewport.height, info.clip.y + info.clip.height);
+    const clip = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    if (clip.width < 1 || clip.height < 1) {
+      stops.push({ label: info.label, visible: false, obscured: info.obscured });
+      continue;
+    }
     const focused = await page.screenshot({
-      clip: info.clip,
+      clip,
       animations: 'disabled',
       caret: 'hide',
     });
@@ -145,7 +162,7 @@ export async function focusStops(page: Page, max = 200): Promise<FocusStop[]> {
       el?.blur();
     });
     const blurred = await page.screenshot({
-      clip: info.clip,
+      clip,
       animations: 'disabled',
       caret: 'hide',
     });

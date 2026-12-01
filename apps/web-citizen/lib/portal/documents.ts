@@ -5,10 +5,21 @@
  */
 import { createHash } from 'node:crypto';
 import { platform, type Citizen, type PlatformResponse } from './platform';
+import { UNREADABLE_FILE_MESSAGE } from './upload-messages';
 
 export const SAMPLE_LAB_UPLOAD_POLICY_CODE = 'SAMPLE_LAB_EVIDENCE';
 export const MAX_UPLOAD_BYTES = 1_048_576;
 export const ALLOWED_CONTENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg'] as const;
+
+export { UNREADABLE_FILE_MESSAGE };
+
+function withUnreadableMessage<T extends { ok: false; res: PlatformResponse }>(
+  failure: T,
+): T & { message?: string } {
+  return failure.res.body['error_code'] === 'SF-EVD-002'
+    ? { ...failure, message: UNREADABLE_FILE_MESSAGE }
+    : failure;
+}
 
 export type DocumentStatus =
   'PENDING_UPLOAD' | 'SCAN_PENDING' | 'AVAILABLE' | 'REJECTED' | 'SCAN_FAILED';
@@ -214,9 +225,9 @@ export async function uploadEvidenceDocument(
   });
   if (!put.ok) return put;
   const done = await completeUpload(citizen, session.session.document_id);
-  if (!done.ok) return done;
+  if (!done.ok) return withUnreadableMessage(done);
   const scanned = await drainSimulatedScan(citizen, session.session.document_id);
-  if (!scanned.ok) return scanned;
+  if (!scanned.ok) return withUnreadableMessage(scanned);
   if (!isTechnicallyAccepted(scanned.document)) {
     return {
       ok: false,
@@ -224,11 +235,11 @@ export async function uploadEvidenceDocument(
         status: 422,
         body: {
           error_code: 'SF-EVD-002',
-          message: 'The file was not technically accepted. Try a clean PDF, PNG or JPEG.',
+          message: UNREADABLE_FILE_MESSAGE,
           details: [{ code: scanned.document.rejection_code ?? scanned.document.status }],
         },
       },
-      message: 'The file was not technically accepted.',
+      message: UNREADABLE_FILE_MESSAGE,
     };
   }
   return {

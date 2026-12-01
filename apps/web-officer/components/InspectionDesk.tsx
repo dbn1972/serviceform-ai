@@ -148,8 +148,9 @@ export function InspectionDesk() {
             label="Application id"
             value={applicationId}
             onChange={(e) => setApplicationId(e.target.value)}
-            placeholder="UUID"
+            placeholder="Application id"
             autoComplete="off"
+            hint="Copy the id from the address of the case on the Applications list. Lookup by mobile number or reference is planned (design note A17)."
           />
         </div>
       </Card>

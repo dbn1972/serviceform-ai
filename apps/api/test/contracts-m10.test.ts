@@ -136,6 +136,8 @@ describe('OPA common policy covers every CMP-015 action (ADR-0007 D-2)', () => {
       Purpose: { actions: ['PURPOSE_READ'], assurance: ['OTP', 'MFA'] },
       // SF-49: citizens may read the active SAMPLE_LAB upload policy (CMP-013).
       UploadPolicy: { actions: ['UPLOAD_POLICY_READ'], assurance: ['OTP', 'MFA'] },
+      // A2: open appointment slots are published tenant metadata (no owner_id).
+      AppointmentSlot: { actions: ['APPOINTMENT_SLOT_LIST'], assurance: ['OTP', 'MFA'] },
     });
     expect(common.citizen_owner_grants['Document']?.actions).toEqual(
       expect.arrayContaining([

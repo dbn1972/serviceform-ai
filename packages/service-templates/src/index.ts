@@ -62,6 +62,7 @@ export {
   type JurisdictionScope,
   type JurisdictionScopeIssue,
 } from './jurisdiction-scope';
+export { labelForCode } from './code-labels';
 /** Node-only file-backed resolve — import from `@serviceform/service-templates/sample-lab-dummy-resolve`. */
 const TEMPLATES: readonly CertificateTemplate[] = [
   RESIDENCE_CERTIFICATE,

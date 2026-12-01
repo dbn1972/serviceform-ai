@@ -1,8 +1,16 @@
 'use client';
 
-import { Alert, Button, Card, Checkbox, Select, TextInput } from '@serviceform/ui-ux4g';
-import { useCallback, useEffect, useState } from 'react';
-import { DESK_LABELS, deskActionsForRole, type DeskAction } from '../lib/portal/desk';
+import { Alert, Button, Card } from '@serviceform/ui-ux4g';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { officerNoteFromInstructionRef } from '@serviceform/m10-sample-lab/deficiency-catalogue';
+import { DESK_LABELS, deskActionsForView, deskCanRaiseDeficiency } from '../lib/portal/desk';
+import { DecisionActions } from './review/DecisionActions';
+import { EvidenceViewer, type EvidenceListItem } from './review/EvidenceViewer';
+import { RaiseDeficiencyForm } from './review/RaiseDeficiencyForm';
+import { RejectConfirm } from './review/RejectConfirm';
+import { RuleOutcomeCard } from './review/RuleOutcomeCard';
+import { SubmittedAnswers } from './review/SubmittedAnswers';
+import type { RuleOutcomePayload } from '../lib/portal/rule-view';
 import {
   clockStatusLabel,
   pauseReasonLabel,
@@ -16,7 +24,9 @@ import {
   type CaseTransitionView,
 } from '../lib/portal/audit-view';
 import {
+  buildRaisePayload,
   decideBlockedByOpenDeficiency,
+  defaultItemTicks,
   deficiencyLoopPhase,
   deficiencyLoopPhaseLabel,
   deficiencyTimeline,
@@ -54,6 +64,8 @@ type App = {
   };
   credential_id?: string;
   rejection_reason?: string;
+  rejection_reason_code?: string;
+  answers?: Record<string, unknown>;
   digilocker?: { mode: string; status: string; provider_transaction_ref?: string };
   issuance_error?: { error_code: string; step: string };
 };
@@ -84,6 +96,7 @@ type DeficiencyNotice = {
   reason_code: string;
   notice_code: string;
   items: { item_code: string; required: boolean; item_status: string }[];
+  instruction_ref?: string;
   opened_at?: string | null;
   response_due_at?: string | null;
   responded_at: string | null;
@@ -118,7 +131,16 @@ export function ApplicationReview({ id }: { id: string }) {
   const [raising, setRaising] = useState(false);
   const [reasonCode, setReasonCode] = useState('');
   const [itemCodes, setItemCodes] = useState<string[]>([]);
+  const [noteToCitizen, setNoteToCitizen] = useState('');
+  const [rejecting, setRejecting] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectConfirmed, setRejectConfirmed] = useState(false);
+  const [sessionRoles, setSessionRoles] = useState<string[]>([]);
+  const [evidence, setEvidence] = useState<EvidenceListItem[]>([]);
+  const [evidenceLoaded, setEvidenceLoaded] = useState(false);
+  const [ruleOutcome, setRuleOutcome] = useState<RuleOutcomePayload | null>(null);
   const [busy, setBusy] = useState(false);
+  const raiseDefaultsApplied = useRef(false);
 
   const load = useCallback(async () => {
     // Sequential: app (with task) first; deficiencies/SLA/audit only after success so an IDOR
@@ -150,16 +172,14 @@ export function ApplicationReview({ id }: { id: string }) {
       };
       setDeficiencies(defBody.deficiencies ?? []);
       if (defBody.catalogue) {
-        setCatalogue(defBody.catalogue);
-        setReasonCode((prev) => {
-          if (prev) return prev;
-          const first = defBody.catalogue?.reasons[0];
-          if (first) {
-            setItemCodes([...first.default_item_codes]);
-            return first.reason_code;
-          }
-          return prev;
-        });
+        const loadedCatalogue = defBody.catalogue;
+        setCatalogue(loadedCatalogue);
+        const first = loadedCatalogue.reasons[0];
+        if (first && !raiseDefaultsApplied.current) {
+          raiseDefaultsApplied.current = true;
+          setReasonCode(first.reason_code);
+          setItemCodes(defaultItemTicks(loadedCatalogue, first.reason_code));
+        }
       }
     }
     const slaRes = await fetch(`/api/portal/applications/${id}/sla`);
@@ -183,16 +203,42 @@ export function ApplicationReview({ id }: { id: string }) {
       transitions?: CaseTransitionView[];
     };
     setTransitions(auditBody.transitions ?? []);
+    const evidenceRes = await fetch(`/api/portal/applications/${id}/evidence`);
+    if (evidenceRes.ok) {
+      const evidenceBody = (await evidenceRes.json().catch(() => ({}))) as {
+        items?: EvidenceListItem[];
+      };
+      setEvidence(evidenceBody.items ?? []);
+    } else {
+      setEvidence([]);
+    }
+    setEvidenceLoaded(true);
+    const ruleRes = await fetch(`/api/portal/applications/${id}/rule-outcome`);
+    setRuleOutcome(
+      ruleRes.ok ? ((await ruleRes.json().catch(() => null)) as RuleOutcomePayload) : null,
+    );
   }, [id]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    void fetch('/api/portal/session')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { roles?: unknown } | null) => {
+        setSessionRoles(
+          Array.isArray(body?.roles)
+            ? body.roles.filter((r): r is string => typeof r === 'string')
+            : [],
+        );
+      })
+      .catch(() => setSessionRoles([]));
+  }, []);
+
   function onReasonChange(next: string) {
     setReasonCode(next);
-    const reason = catalogue?.reasons.find((r) => r.reason_code === next);
-    if (reason) setItemCodes([...reason.default_item_codes]);
+    if (catalogue) setItemCodes(defaultItemTicks(catalogue, next));
   }
 
   function toggleItem(code: string) {
@@ -202,6 +248,10 @@ export function ApplicationReview({ id }: { id: string }) {
   }
 
   async function act(action: 'APPROVE' | 'REJECT' | 'ISSUE' | 'FORWARD') {
+    if (action === 'REJECT' && (!rejectReason || !rejectConfirmed)) {
+      setError('Choose a rejection reason and confirm before rejecting');
+      return;
+    }
     setError('');
     setInfo('');
     setBusy(true);
@@ -212,6 +262,7 @@ export function ApplicationReview({ id }: { id: string }) {
         body: JSON.stringify({
           action,
           ...(task?.task_id ? { task_id: task.task_id } : {}),
+          ...(action === 'REJECT' ? { reason_code: rejectReason, confirmed: rejectConfirmed } : {}),
         }),
       });
       const body = (await res.json()) as {
@@ -232,7 +283,10 @@ export function ApplicationReview({ id }: { id: string }) {
         return;
       }
       if (action === 'REJECT') {
-        setInfo('Rejected. Your decision is recorded on the case as a human decision.');
+        setRejecting(false);
+        setRejectConfirmed(false);
+        setInfo('Rejected. Your decision and reason are recorded on the case as a human decision.');
+        await load();
         return;
       }
       const decision =
@@ -254,8 +308,11 @@ export function ApplicationReview({ id }: { id: string }) {
   async function raiseDeficiency() {
     setError('');
     setInfo('');
-    if (!reasonCode || itemCodes.length < 1) {
-      setError('Choose a reason and at least one document to request');
+    const built = catalogue
+      ? buildRaisePayload({ catalogue, reasonCode, ticked: itemCodes, note: noteToCitizen })
+      : null;
+    if (!built || !built.ok) {
+      setError(built?.message ?? 'Choose a reason and at least one document to request');
       return;
     }
     setBusy(true);
@@ -263,11 +320,7 @@ export function ApplicationReview({ id }: { id: string }) {
       const res = await fetch(`/api/portal/applications/${id}/deficiencies`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          action: 'RAISE',
-          reason_code: reasonCode,
-          item_codes: itemCodes,
-        }),
+        body: JSON.stringify(built.payload),
       });
       const body = (await res.json()) as {
         message?: string;
@@ -281,6 +334,7 @@ export function ApplicationReview({ id }: { id: string }) {
       }
       if (body.application) setApp(body.application);
       setRaising(false);
+      setNoteToCitizen('');
       setInfo(
         'Deficiency raised. The case is now DEFICIENCY_RAISED / ACTION_REQUIRED for the citizen.',
       );
@@ -331,22 +385,30 @@ export function ApplicationReview({ id }: { id: string }) {
   }
   if (!app) return null;
 
-  const deskRole = task?.assignment.role_code;
-  const actions: DeskAction[] = deskRole ? deskActionsForRole(deskRole) : ['APPROVE', 'REJECT'];
+  const taskRoleCode = task?.assignment.role_code ?? null;
+  const actions = deskActionsForView({ taskRoleCode, sessionRoles });
+  const roleAllowsRaise = deskCanRaiseDeficiency({ taskRoleCode, sessionRoles });
   const openNotice = deficiencies.find((d) => d.status === 'OPEN');
   const responseNotice = deficiencies.find((d) => d.status === 'RESPONSE_RECEIVED');
   const decideBlock = decideBlockedByOpenDeficiency(deficiencies);
   const pinCue = pinIntegrityCue(app);
   const breachSummary = slaBreachSummary(slaClocks);
   const auditDepth = auditTrailDepth(transitions);
-  const canRaise = CAN_RAISE.includes(app.platform_state) && !openNotice && !raising && catalogue;
+  const canRaise =
+    CAN_RAISE.includes(app.platform_state) &&
+    !openNotice &&
+    !raising &&
+    !rejecting &&
+    roleAllowsRaise &&
+    Boolean(catalogue);
   const canDecide =
     (app.status === 'SUBMITTED' ||
       ['SUBMITTED', 'RECEIVED', 'UNDER_SCRUTINY', 'DECISION_PENDING', 'CITIZEN_RESPONSE'].includes(
         app.platform_state,
       )) &&
     !decideBlock.blocked &&
-    !raising;
+    !raising &&
+    !rejecting;
 
   return (
     <div className="sf-section">
@@ -355,28 +417,18 @@ export function ApplicationReview({ id }: { id: string }) {
         subtitle="Decide this case from your assigned desk"
         footer={
           canDecide ? (
-            <div className="sf-actions">
-              {actions.includes('FORWARD') ? (
-                <Button disabled={busy} onClick={() => void act('FORWARD')}>
-                  Forward for approval
-                </Button>
-              ) : null}
-              {actions.includes('APPROVE') ? (
-                <Button disabled={busy} onClick={() => void act('APPROVE')}>
-                  Approve
-                </Button>
-              ) : null}
-              {actions.includes('REJECT') ? (
-                <Button variant="outline-danger" disabled={busy} onClick={() => void act('REJECT')}>
-                  Reject
-                </Button>
-              ) : null}
-              {canRaise ? (
-                <Button variant="outline-primary" disabled={busy} onClick={() => setRaising(true)}>
-                  Raise deficiency
-                </Button>
-              ) : null}
-            </div>
+            <DecisionActions
+              actions={actions}
+              canRaise={canRaise}
+              busy={busy}
+              onForward={() => void act('FORWARD')}
+              onApprove={() => void act('APPROVE')}
+              onReject={() => {
+                setError('');
+                setRejecting(true);
+              }}
+              onRaise={() => setRaising(true)}
+            />
           ) : AWAITING_ISSUE.includes(app.platform_state) ? (
             <div className="sf-actions">
               <Button variant="outline-primary" disabled={busy} onClick={() => void act('ISSUE')}>
@@ -384,11 +436,15 @@ export function ApplicationReview({ id }: { id: string }) {
               </Button>
             </div>
           ) : canRaise ? (
-            <div className="sf-actions">
-              <Button variant="outline-primary" disabled={busy} onClick={() => setRaising(true)}>
-                Raise deficiency
-              </Button>
-            </div>
+            <DecisionActions
+              actions={[]}
+              canRaise
+              busy={busy}
+              onForward={() => undefined}
+              onApprove={() => undefined}
+              onReject={() => undefined}
+              onRaise={() => setRaising(true)}
+            />
           ) : null
         }
       >
@@ -507,6 +563,7 @@ export function ApplicationReview({ id }: { id: string }) {
         {app.rejection_reason ? (
           <Alert variant="error" title="Rejection">
             {app.rejection_reason}
+            {app.rejection_reason_code ? ` (${app.rejection_reason_code})` : ''}
           </Alert>
         ) : null}
         {info ? (
@@ -521,52 +578,42 @@ export function ApplicationReview({ id }: { id: string }) {
         ) : null}
       </Card>
 
-      {raising && catalogue ? (
-        <Card
-          title="Raise deficiency"
-          subtitle="Request more evidence using sample lab catalogue codes"
-          footer={
-            <div className="sf-actions">
-              <Button disabled={busy} onClick={() => void raiseDeficiency()}>
-                Send request to citizen
-              </Button>
-              <Button variant="outline-neutral" disabled={busy} onClick={() => setRaising(false)}>
-                Cancel
-              </Button>
-            </div>
-          }
-        >
-          <Select
-            label="Reason"
-            value={reasonCode}
-            onChange={(e) => onReasonChange(e.target.value)}
-            options={catalogue.reasons.map((r) => ({
-              value: r.reason_code,
-              label: r.label,
-            }))}
-          />
-          <fieldset className="sf-section">
-            <legend className="ux4g-label-m-strong">Documents to request</legend>
-            <div className="sf-section">
-              {catalogue.item_codes.map((item) => (
-                <Checkbox
-                  key={item.item_code}
-                  label={item.label}
-                  checked={itemCodes.includes(item.item_code)}
-                  onChange={() => toggleItem(item.item_code)}
-                />
-              ))}
-            </div>
-          </fieldset>
-          <TextInput
-            label="Instruction reference (published)"
-            value={
-              catalogue.reasons.find((r) => r.reason_code === reasonCode)?.instruction_ref ?? ''
-            }
-            readOnly
-          />
-        </Card>
+      {rejecting ? (
+        <RejectConfirm
+          reasonCode={rejectReason}
+          confirmed={rejectConfirmed}
+          busy={busy}
+          onReasonChange={setRejectReason}
+          onConfirmChange={setRejectConfirmed}
+          onSubmit={() => void act('REJECT')}
+          onCancel={() => {
+            setRejecting(false);
+            setRejectConfirmed(false);
+            setRejectReason('');
+          }}
+        />
       ) : null}
+
+      {raising && catalogue ? (
+        <RaiseDeficiencyForm
+          catalogue={catalogue}
+          reasonCode={reasonCode}
+          itemCodes={itemCodes}
+          note={noteToCitizen}
+          busy={busy}
+          onReasonChange={onReasonChange}
+          onToggleItem={toggleItem}
+          onNoteChange={setNoteToCitizen}
+          onSubmit={() => void raiseDeficiency()}
+          onCancel={() => setRaising(false)}
+        />
+      ) : null}
+
+      <SubmittedAnswers answers={app.answers} />
+
+      <RuleOutcomeCard outcome={ruleOutcome} />
+
+      <EvidenceViewer items={evidence} loaded={evidenceLoaded} />
 
       {app.pins ? (
         <Card
@@ -647,6 +694,11 @@ export function ApplicationReview({ id }: { id: string }) {
                   <p className="ux4g-body-s-default">
                     Requested: {d.items.map((i) => itemLabel(catalogue, i.item_code)).join(', ')}
                   </p>
+                  {officerNoteFromInstructionRef(d.instruction_ref) ? (
+                    <p className="ux4g-body-s-default">
+                      Note sent to citizen: {officerNoteFromInstructionRef(d.instruction_ref)}
+                    </p>
+                  ) : null}
                   <dl className="sf-dl">
                     {steps.map((step) =>
                       step.at || step.key === 'opened' ? (
@@ -768,7 +820,7 @@ export function ApplicationReview({ id }: { id: string }) {
 
       <Card
         title="Case audit trail"
-        subtitle={`${auditDepth.total} events · deficiency loop ${auditDepth.deficiency_loop_events} · actor ids withheld · sample lab`}
+        subtitle={`${auditDepth.total} events · deficiency loops ${auditDepth.deficiency_loops} · actor ids withheld · sample lab`}
       >
         {transitions.length === 0 ? (
           <p className="ux4g-body-m-default">No transitions loaded for this case yet.</p>

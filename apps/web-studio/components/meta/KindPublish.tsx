@@ -1,13 +1,20 @@
 'use client';
 
-import { Alert, Button, Checkbox, TextInput } from '@serviceform/ui-ux4g';
+import {
+  Alert,
+  ErrorAlert,
+  Button,
+  Checkbox,
+  TextInput,
+  type PlainFailure,
+} from '@serviceform/ui-ux4g';
 import { shortHash } from '@serviceform/studio-designers';
 import Link from 'next/link';
 import { useState } from 'react';
 import { rememberDraft } from '../../lib/recent-drafts';
 import {
   bindingsApi,
-  explain,
+  describeFailure,
   metadataApi,
   orderedPins,
   publicationApi,
@@ -59,6 +66,7 @@ export function KindPublish({
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [failure, setFailure] = useState<PlainFailure | null>(null);
   const [ack, setAck] = useState(false);
   const [baseId, setBaseId] = useState('');
   const [base, setBase] = useState<Binding | null>(null);
@@ -78,10 +86,11 @@ export function KindPublish({
   async function run<T>(label: string, fn: () => Promise<ApiResult<T>>): Promise<T | null> {
     setBusy(label);
     setError('');
+    setFailure(null);
     const res = await fn();
     setBusy(null);
     if (!res.ok) {
-      setError(explain(res.error));
+      setFailure(describeFailure(res.error, label));
       return null;
     }
     return res.body;
@@ -117,6 +126,7 @@ export function KindPublish({
   }
 
   async function loadBase() {
+    setFailure(null);
     if (!UUID_RE.test(baseId.trim())) {
       setError(
         `Enter the id of the TenantServiceBinding this ${kindLabel} version should replace.`,
@@ -173,10 +183,11 @@ export function KindPublish({
         </Alert>
       ) : null}
       {error ? (
-        <Alert variant="error" title="Platform response">
+        <Alert variant="error" title="Check this first">
           {error}
         </Alert>
       ) : null}
+      {failure ? <ErrorAlert failure={failure} /> : null}
       <ol className="sf-designer-publish-steps">
         <PublishStep index={1} title="Save draft (CMP-033)" state={s1}>
           <p className="ux4g-body-s-default">
@@ -252,6 +263,7 @@ export function KindPublish({
             <TextInput
               id={`${kind.toLowerCase()}-publish-base`}
               label="TenantServiceBinding id to update"
+              hint="The id of the live service binding this version replaces. Studio shows it when a binding is proposed. A searchable picker is planned (design note B1)."
               value={baseId}
               disabled={!frozen}
               onChange={(e) => setBaseId(e.target.value)}

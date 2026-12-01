@@ -10619,6 +10619,22 @@ fieldset.ux4g-radio > legend {
   border-top-color: var(--ux4g-color-primary-600);
 }
 
+.sf-evidence-frame {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--ux4g-size-384);
+  border: var(--ux4g-border-width-sm) solid var(--ux4g-border-color-neutral-subtle);
+  border-radius: var(--ux4g-radius-xl);
+  background: var(--ux4g-bg-neutral-elevated);
+}
+
+img.sf-evidence-frame {
+  min-height: 0;
+  height: auto;
+  object-fit: contain;
+}
+
 .sf-detail-grid {
   display: grid;
   gap: var(--ux4g-gap-6);
@@ -11677,6 +11693,7 @@ fieldset.ux4g-radio > legend {
 
 .sf-designer-field {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ux4g-gap-2);
   align-items: center;
   padding: var(--ux4g-gap-3);
@@ -11690,7 +11707,8 @@ fieldset.ux4g-radio > legend {
 }
 
 .sf-designer-field .sf-designer-field-main {
-  flex: 1 1 auto;
+  flex: 1 1 var(--ux4g-size-160);
+  min-width: var(--ux4g-size-128);
 }
 
 .sf-designer-selected {
@@ -11726,11 +11744,13 @@ fieldset.ux4g-radio > legend {
 }
 
 .sf-designer-field-label {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .sf-designer-field-actions {
   flex: 0 0 auto;
+  margin-inline-start: auto;
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--ux4g-gap-1);

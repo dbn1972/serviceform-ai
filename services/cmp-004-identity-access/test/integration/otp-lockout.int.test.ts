@@ -1,7 +1,8 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SimulatedOtpAdapter } from '../../src/adapters/otp.js';
 import { simulatedBinding } from '../../src/bindings.js';
+import { OTP_RESEND_AFTER_MS } from '../../src/commands.js';
 import { buildApp, closeHarness, OTP_ID, PEPPER, setupHarness, type Harness } from './helpers.js';
 
 let h: Harness;
@@ -13,7 +14,19 @@ afterAll(async () => {
   await closeHarness(h);
 });
 
+/** Age prior challenges so A10 resend_after does not block intentional re-challenge. */
+async function clearResendWindow(channel: string): Promise<void> {
+  const channelHash = createHmac('sha256', PEPPER).update(`channel:${channel}`).digest('hex');
+  await h.admin.query(
+    `UPDATE sf_identity.citizen_otp_challenge
+        SET created_at = now() - ($2::text || ' milliseconds')::interval
+      WHERE channel_hash = $1`,
+    [channelHash, String(OTP_RESEND_AFTER_MS + 1_000)],
+  );
+}
+
 async function challenge(app: Awaited<ReturnType<typeof buildApp>>['app'], channel: string) {
+  await clearResendWindow(channel);
   const res = await app.inject({
     method: 'POST',
     url: '/v1/identity/citizen/otp/challenges',
@@ -95,6 +108,7 @@ describe('CMP-004 OTP failure state is durable on PostgreSQL', () => {
   it('concurrent challenge requests for one number leave exactly one pending (SEC F-06)', async () => {
     const { app } = await buildApp(h);
     const channel = '+10000000025';
+    await clearResendWindow(channel);
     const responses = await Promise.all(
       Array.from({ length: 12 }, () =>
         app.inject({
@@ -105,8 +119,15 @@ describe('CMP-004 OTP failure state is durable on PostgreSQL', () => {
         }),
       ),
     );
-    expect(responses.every((r) => r.statusCode === 200)).toBe(true);
-    const ids = responses.map((r) => (r.json() as { challenge_id: string }).challenge_id);
+    const ok = responses.filter((r) => r.statusCode === 200);
+    const throttled = responses.filter((r) => r.statusCode === 429);
+    // A10: at most one challenge wins the resend window; the rest are 429.
+    expect(ok.length).toBeGreaterThanOrEqual(1);
+    expect(ok.length + throttled.length).toBe(12);
+    expect(
+      throttled.every((r) => (r.json() as { error_code: string }).error_code === 'SF-RATE-001'),
+    ).toBe(true);
+    const ids = ok.map((r) => (r.json() as { challenge_id: string }).challenge_id);
     const pending = await h.admin.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM sf_identity.citizen_otp_challenge
         WHERE challenge_id = ANY($1::uuid[]) AND status = 'PENDING'`,

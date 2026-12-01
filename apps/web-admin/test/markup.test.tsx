@@ -103,4 +103,14 @@ describe('web-admin discovery / analytics UX4G controls', () => {
     expect(html).not.toContain('CERTIFIED=false');
     expect(html).not.toContain('CMP-045');
   });
+
+  it('bindings page blocks empty-pin draft creation and points to Studio (C9, UAT A12)', () => {
+    const html = renderToStaticMarkup(<BindingsPage />);
+    expect(html).not.toContain('Create draft binding');
+    expect(html).not.toContain('Binding key');
+    expect(html).toContain('Draft bindings are not created on this page');
+    expect(html).toContain('Propose for');
+    expect(html).toContain('Studio');
+    expect(html).toContain('for="binding_id"');
+  });
 });

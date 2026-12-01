@@ -230,9 +230,9 @@ export function AssistedApplyShell() {
               label="Citizen account id"
               value={appliedFor}
               onChange={(e) => setAppliedFor(e.target.value)}
-              placeholder="Citizen subject UUID"
+              placeholder="Citizen account id"
               autoComplete="off"
-              hint="You remain signed in as the operator. Do not paste a citizen session token."
+              hint="The citizen account id from their profile. You remain signed in as the operator; never paste a citizen session token. Lookup by mobile number is planned (design note A17)."
             />
           </div>
         </Card>

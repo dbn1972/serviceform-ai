@@ -328,6 +328,7 @@ describe('Ux4gFormStepper', () => {
     expect(html).toContain('sf-stepper-item sf-stepper-done');
     expect(html).toContain('aria-current="step"');
     expect(html).toContain(', step 1 of 4, Completed');
+    expect(html).toMatch(/<button[^>]*aria-label="[^"]*, step 1 of 4, completed"/);
     expect(html).toContain(', step 2 of 4, Current step');
     expect(html).toContain(', step 4 of 4, Not started');
     expect(html.match(/disabled=""/g)?.length).toBe(1);

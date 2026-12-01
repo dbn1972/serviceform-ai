@@ -70,6 +70,13 @@ const ROLES = [
   // SF-56: CMP-020/021 SAMPLE_LAB DUMMY fee>0 + SIMULATED payment (REAL owner-held)
   { login: 'sf_lab_cmp020', member: 'sf_cmp020_rw', env: 'DATABASE_URL_CMP020' },
   { login: 'sf_lab_cmp021', member: 'sf_cmp021_rw', env: 'DATABASE_URL_CMP021' },
+  // A5: in-process stand-in for the CMP-038 relay. sf_outbox_publisher ONLY (never sf_app/_rw);
+  // reads/marks outbox rows, owns no domain table.
+  {
+    login: 'sf_lab_outbox_drain',
+    grants: ['sf_outbox_publisher'],
+    env: 'DATABASE_URL_OUTBOX_DRAIN',
+  },
 ];
 
 function previous() {
@@ -144,12 +151,14 @@ try {
       [role.login, password],
     );
     await admin.query(String(built.rows[0].s));
-    const grant = await admin.query('SELECT format($1::text, $2::text, $3::text) AS s', [
-      'GRANT sf_app, %I TO %I',
-      role.member,
-      role.login,
-    ]);
-    await admin.query(String(grant.rows[0].s));
+    for (const granted of role.grants ?? ['sf_app', role.member]) {
+      const grant = await admin.query('SELECT format($1::text, $2::text, $3::text) AS s', [
+        'GRANT %I TO %I',
+        granted,
+        role.login,
+      ]);
+      await admin.query(String(grant.rows[0].s));
+    }
     const url = new URL(base.href);
     url.username = role.login;
     url.password = password;
@@ -160,10 +169,14 @@ try {
 }
 
 mkdirSync(dirname(outFile), { recursive: true });
+/** Quote values so paths with spaces survive `source` in platform-lab.sh (A19e). */
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
 writeFileSync(
   outFile,
   `${Object.entries(out)
-    .map(([k, v]) => `${k}=${v}`)
+    .map(([k, v]) => `${k}=${shellQuote(v)}`)
     .join('\n')}\n`,
   { mode: 0o600 },
 );

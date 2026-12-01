@@ -68,7 +68,14 @@ export interface LabUploadService {
     idem: { key: string; endpoint: string; fingerprint: string },
   ) => Promise<{ status: number; body: unknown }>;
   processScanRequest: (envelope: EventEnvelope<object>) => Promise<string>;
-  getDocument: (ctx: RequestContext, documentId: string) => Promise<{ status: string }>;
+  getDocument: (
+    ctx: RequestContext,
+    documentId: string,
+  ) => Promise<{ status: string; content_type?: string | null }>;
+  issueAccess: (
+    ctx: RequestContext,
+    documentId: string,
+  ) => Promise<{ document_id: string; access: { url: string } }>;
 }
 
 export interface UploadPolicyFixture {
@@ -318,6 +325,48 @@ export async function registerLabDocumentUploadSimulators(
       .header('cache-control', 'no-store')
       .send({ simulation: true, accepted: true, byte_size: bytes.byteLength });
   });
+
+  /**
+   * UAT A6: SIMULATED storage read for the officer evidence viewer. Access is issued through
+   * CMP-013 `issueAccess` (OPA DOCUMENT_ACCESS, RLS, audit row, technically-accepted only); this
+   * route only resolves the resulting simulated URL to bytes. Real storage returns a presigned
+   * https URL that the BFF fetches instead. Never mounts outside LOCAL/CI.
+   */
+  app.get<{ Params: { documentId: string } }>(
+    '/v1/simulated/document-reads/:documentId',
+    async (request, reply) => {
+      const ctx = await opts.resolveContext(request);
+      if (!ctx) {
+        return reply
+          .code(401)
+          .send(errorBody('SF-AUTH-001', 'Authentication required', request.id));
+      }
+      const documentId = request.params.documentId;
+      if (!UUID.test(documentId) || !ctx.tenant_id) {
+        return reply.code(404).send(errorBody('SF-SYS-002', 'Document not found', request.id));
+      }
+      try {
+        const view = await opts.service.getDocument(ctx, documentId);
+        const issued = await opts.service.issueAccess(ctx, documentId);
+        const key = new URL(issued.access.url).searchParams.get('key');
+        const bytes = key ? await opts.storage.readForScan(ctx.tenant_id, key) : null;
+        if (!bytes || !view.content_type) {
+          return reply.code(404).send(errorBody('SF-SYS-002', 'Document not found', request.id));
+        }
+        return reply
+          .header('content-type', view.content_type)
+          .header('cache-control', 'private, no-store')
+          .header('x-content-type-options', 'nosniff')
+          .send(Buffer.from(bytes));
+      } catch (err) {
+        const e = err as { statusCode?: unknown; code?: unknown } | null;
+        const status = typeof e?.statusCode === 'number' ? e.statusCode : 500;
+        const code = typeof e?.code === 'string' ? e.code : 'SF-SYS-001';
+        const safeStatus = status === 403 || status === 404 || status === 422 ? status : 404;
+        return reply.code(safeStatus).send(errorBody(code, 'Document not available', request.id));
+      }
+    },
+  );
 
   app.post<{ Params: { documentId: string } }>(
     '/v1/simulated/document-scans/:documentId',

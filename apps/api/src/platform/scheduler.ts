@@ -464,7 +464,14 @@ export function registerLabSchedulerRoutes(
     resolveContext: ContextResolver;
   },
 ): void {
-  app.get('/v1/lab/appointments/catalogue', async (_req, reply) => {
+  app.get('/v1/lab/appointments/catalogue', async (request, reply) => {
+    const ctx = (await opts.resolveContext(request)) as TenantCtx | null;
+    if (!ctx?.actor?.id) {
+      return reply
+        .code(401)
+        .header('cache-control', 'no-store')
+        .send({ error_code: 'SF-AUTH-001', message: 'Session required' });
+    }
     return reply.header('cache-control', 'no-store').send({
       source: 'SAMPLE_LAB',
       g6_issued: false,
@@ -478,7 +485,14 @@ export function registerLabSchedulerRoutes(
     });
   });
 
-  app.get('/v1/lab/appointments/wait-bindings', async (_req, reply) => {
+  app.get('/v1/lab/appointments/wait-bindings', async (request, reply) => {
+    const ctx = (await opts.resolveContext(request)) as TenantCtx | null;
+    if (!ctx?.actor?.id) {
+      return reply
+        .code(401)
+        .header('cache-control', 'no-store')
+        .send({ error_code: 'SF-AUTH-001', message: 'Session required' });
+    }
     return reply.header('cache-control', 'no-store').send({
       source: 'SAMPLE_LAB',
       g6_issued: false,
@@ -490,14 +504,28 @@ export function registerLabSchedulerRoutes(
   });
 
   app.get('/v1/lab/appointments/mine', async (request, reply) => {
-    const ctx = (await opts.resolveContext(request)) as TenantCtx;
+    const ctx = (await opts.resolveContext(request)) as TenantCtx | null;
+    if (!ctx?.actor?.id) {
+      return reply
+        .code(401)
+        .header('cache-control', 'no-store')
+        .send({ error_code: 'SF-AUTH-001', message: 'Session required' });
+    }
     const q = request.query as { participant_ref?: string; limit?: string };
     let participantRef =
       typeof q.participant_ref === 'string' && q.participant_ref.length > 0
         ? q.participant_ref
         : '';
-    if (!participantRef && ctx.actor?.type === 'CITIZEN' && typeof ctx.actor.id === 'string') {
-      participantRef = `participant:citizen:${ctx.actor.id}`;
+    // Citizens may only list their own bookings — never honour a spoofed participant_ref.
+    if (ctx.actor.type === 'CITIZEN') {
+      const own = `participant:citizen:${ctx.actor.id}`;
+      if (participantRef && participantRef !== own) {
+        return reply.code(403).header('cache-control', 'no-store').send({
+          error_code: 'SF-AUTH-002',
+          message: 'Citizens may only list their own appointments',
+        });
+      }
+      participantRef = own;
     }
     if (!participantRef) {
       return reply
@@ -509,7 +537,20 @@ export function registerLabSchedulerRoutes(
     return reply.code(result.status).header('cache-control', 'no-store').send(result.body);
   });
 
-  app.post('/v1/lab/appointments/ensure', async (_req, reply) => {
+  app.post('/v1/lab/appointments/ensure', async (request, reply) => {
+    const ctx = (await opts.resolveContext(request)) as TenantCtx | null;
+    if (!ctx?.actor?.id) {
+      return reply
+        .code(401)
+        .header('cache-control', 'no-store')
+        .send({ error_code: 'SF-AUTH-001', message: 'Session required' });
+    }
+    if (ctx.actor.type === 'CITIZEN') {
+      return reply
+        .code(403)
+        .header('cache-control', 'no-store')
+        .send({ error_code: 'SF-AUTH-002', message: 'Insufficient authorization' });
+    }
     try {
       const result = await opts.seeder.ensureCatalogueSeeded();
       return reply.header('cache-control', 'no-store').send({

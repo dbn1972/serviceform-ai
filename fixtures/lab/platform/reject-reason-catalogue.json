@@ -1,0 +1,35 @@
+{
+  "_note": "SAMPLE_LAB reject-reason catalogue (UAT A7). Codes and labels are lab configuration only — NOT statute and NOT owner-approved. Owner must confirm the list and the appeal window: docs/decisions/C3-reject-reason-appeal.md. Mirrors packages/m10-sample-lab/src/reject-reason-catalogue.ts.",
+  "environment_label": "SAMPLE_LAB",
+  "catalogue_id": "IND-SOC-002",
+  "statute": false,
+  "reasons": [
+    {
+      "reason_code": "EVIDENCE_NOT_ACCEPTABLE",
+      "label": "Supporting evidence could not be accepted"
+    },
+    {
+      "reason_code": "RESIDENCE_NOT_ESTABLISHED",
+      "label": "Residence could not be established from the details given"
+    },
+    {
+      "reason_code": "DETAILS_MISMATCH",
+      "label": "Application details do not match the evidence"
+    },
+    {
+      "reason_code": "DEFICIENCY_NOT_RESOLVED",
+      "label": "Requested evidence was not provided after a deficiency notice"
+    },
+    {
+      "reason_code": "DUPLICATE_APPLICATION",
+      "label": "Duplicate of another application"
+    }
+  ],
+  "legacy_reason_codes": ["OFFICER_REJECTED"],
+  "appeal": {
+    "configured": false,
+    "component": "CMP-028",
+    "window_days": null,
+    "owner_decision_ref": "docs/decisions/C3-reject-reason-appeal.md"
+  }
+}

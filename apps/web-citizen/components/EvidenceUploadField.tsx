@@ -2,6 +2,7 @@
 
 import { Button, Icon } from '@serviceform/ui-ux4g';
 import { useId, useRef, useState, type DragEvent } from 'react';
+import { UNREADABLE_FILE_MESSAGE } from '../lib/portal/upload-messages';
 import { FormAlert } from './FormFeedback';
 
 export type EvidenceUploadValue = {
@@ -88,7 +89,7 @@ export function EvidenceUploadField({
       };
       if (!res.ok || !json.document?.document_id) {
         onChange(null);
-        setError(json.message ?? 'We could not upload this file. Try a clean PDF, PNG or JPEG.');
+        setError(json.message ?? UNREADABLE_FILE_MESSAGE);
         return;
       }
       onChange({

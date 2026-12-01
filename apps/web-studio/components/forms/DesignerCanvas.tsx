@@ -11,7 +11,7 @@ import {
   type DesignIssue,
   type VisibilityRule,
 } from '@serviceform/studio-designers/forms';
-import { useState, type DragEvent, type KeyboardEvent } from 'react';
+import { useId, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { PALETTE_MIME } from './DesignerPalette';
 
 export type Selection =
@@ -92,6 +92,11 @@ export function DesignerCanvas({
   readOnly: boolean;
   handlers: CanvasHandlers;
 }) {
+  // Step ids are generated in the browser and differ between server and client renders, so DOM
+  // ids use React's stable useId plus the step position instead (hydration-safe aria-labelledby).
+  const domPrefix = useId();
+  const tabDomId = (index: number) => `${domPrefix}-step-tab-${index}`;
+  const panelDomId = `${domPrefix}-step-panel`;
   const [dropAt, setDropAt] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const step = form.steps[stepIndex];
@@ -262,7 +267,7 @@ export function DesignerCanvas({
             const n = form.steps.length;
             const next = (stepIndex + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
             onStepIndex(next);
-            document.getElementById(`step-tab-${form.steps[next]?.id ?? ''}`)?.focus();
+            document.getElementById(tabDomId(next))?.focus();
           }}
         >
           {form.steps.map((s, i) => {
@@ -272,9 +277,9 @@ export function DesignerCanvas({
                 key={s.id}
                 type="button"
                 role="tab"
-                id={`step-tab-${s.id}`}
+                id={tabDomId(i)}
                 aria-selected={i === stepIndex}
-                aria-controls="designer-step-panel"
+                aria-controls={panelDomId}
                 tabIndex={i === stepIndex ? 0 : -1}
                 className={[
                   'sf-designer-step',
@@ -328,9 +333,9 @@ export function DesignerCanvas({
 
       {step ? (
         <div
-          id="designer-step-panel"
+          id={panelDomId}
           role="tabpanel"
-          aria-labelledby={`step-tab-${step.id}`}
+          aria-labelledby={tabDomId(stepIndex)}
           className="sf-designer-step-panel"
         >
           <button

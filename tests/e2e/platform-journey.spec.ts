@@ -10,6 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomInt } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { uploadEvidenceOnWizard, uploadEvidenceViaApi } from './helpers/evidence-upload';
+import { officerCompleteMultiDeskApproval } from './helpers/officer-desk';
 
 const CITIZEN = 'http://127.0.0.1:3000';
 const OFFICER = 'http://127.0.0.1:3001';
@@ -83,19 +84,6 @@ async function officerSignIn(page: Page, path = '/applications'): Promise<void> 
   await open(page, `${OFFICER}/login?next=${encodeURIComponent(path)}`);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(`${OFFICER}${path}`);
-}
-
-/** SAMPLE_LAB multi-desk: scrutiny HUMAN_TASK → Forward, then approving desk → Approve. */
-async function officerCompleteMultiDeskApproval(page: Page): Promise<void> {
-  const forward = page.getByRole('button', { name: 'Forward for approval' });
-  const approve = page.getByRole('button', { name: 'Approve' });
-  await expect(forward.or(approve)).toBeVisible({ timeout: 60_000 });
-  if (await forward.isVisible()) {
-    await forward.click();
-    await expect(page.getByText(/Forwarded to the approving desk/i)).toBeVisible();
-    await expect(approve).toBeVisible({ timeout: 60_000 });
-  }
-  await approve.click();
 }
 
 async function expectNoAxeViolations(page: Page): Promise<void> {
@@ -291,7 +279,12 @@ test.describe('application journey on CMP-015 (RLS + OPA citizen-owner)', () => 
     });
     expect(await res.json()).toMatchObject({
       source: 'PLATFORM',
-      application: { id, platform_state: 'SUBMITTED', applicant_name: 'SAMPLE Platform Citizen' },
+      application: {
+        id,
+        // A5 LabCaseProgression: zero-fee SUBMIT → MARK_RECEIVED → ENTER_SCRUTINY
+        platform_state: 'UNDER_SCRUTINY',
+        applicant_name: 'SAMPLE Platform Citizen',
+      },
     });
     await open(page, `${CITIZEN}/certificates`);
     await expect(page.getByText(`Ref ${id.slice(0, 8).toUpperCase()}`)).toBeVisible();
@@ -550,7 +543,7 @@ test.describe('officer decision on CMP-015 (CMP-004 officer session, HUMAN decis
     await officerSignIn(officer);
     await expect(officer.getByText(`Ref ${id.slice(0, 8)}…`)).toBeVisible();
     await open(officer, `${OFFICER}/applications/${id}`);
-    await expect(officer.getByText('SAMPLE Decision Citizen')).toBeVisible();
+    await expect(officer.getByText('SAMPLE Decision Citizen').first()).toBeVisible();
     await officerCompleteMultiDeskApproval(officer);
     await expect(officer.getByText(/recorded on the case as a human decision/i)).toBeVisible();
     await expect(officer.getByText(/published to DigiLocker \(SIMULATED\)/i)).toBeVisible();

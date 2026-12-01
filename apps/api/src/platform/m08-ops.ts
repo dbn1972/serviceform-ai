@@ -25,7 +25,7 @@ import {
   type ServiceDiscoveryService,
 } from '@serviceform/cmp-006-service-discovery';
 import type { RequestContext } from '@serviceform/contracts';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import {
   assertOpenSearchMirrorAllowed,
@@ -463,16 +463,51 @@ export function deriveSearchFacetMetrics(
   return metrics;
 }
 
-class LabQueueSummaryPort implements SummaryPort {
+/** Live open HUMAN_TASK count for one desk (A5). `desk` is an opaque code, never a person. */
+export interface LabOpenTaskCount {
+  desk: string;
+  value: number;
+}
+
+const DESK_CODE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+
+/**
+ * Replaces the fixture OPEN_TASKS rows with live counts when a provider is bound. A provider
+ * failure (or an empty/invalid answer) keeps the fixture rows so Ops never goes blank (A5).
+ */
+export class LabQueueSummaryPort implements SummaryPort {
   constructor(
     private readonly sample: LabOpsSample | undefined,
     private readonly docs: readonly LabSearchDocumentSeed[],
     private readonly clock: () => Date = () => new Date(),
+    private readonly openTaskCounts?: () => Promise<readonly LabOpenTaskCount[]>,
   ) {}
-  fetchSummary(): Promise<PortSample> {
+  async fetchSummary(): Promise<PortSample> {
     const metrics: PortSample['metrics'] = [];
+    let live: PortSample['metrics'] | null = null;
+    if (this.openTaskCounts) {
+      try {
+        const counts = await this.openTaskCounts();
+        const valid = counts.filter(
+          (c) => DESK_CODE.test(c.desk) && Number.isInteger(c.value) && c.value >= 0,
+        );
+        if (valid.length > 0) {
+          live = valid.map((c) => ({
+            metric_code: 'OPEN_TASKS',
+            value: c.value,
+            dimensions: { desk: c.desk },
+          }));
+        }
+      } catch {
+        live = null;
+      }
+    }
+    if (live) {
+      for (const m of live) metrics.push(m);
+    }
     if (this.sample) {
       for (const m of this.sample.metrics) {
+        if (live && m.metric_code === 'OPEN_TASKS') continue;
         metrics.push({
           metric_code: m.metric_code,
           value: m.value,
@@ -483,11 +518,11 @@ class LabQueueSummaryPort implements SummaryPort {
     for (const m of deriveSearchFacetMetrics(this.docs)) {
       metrics.push(m);
     }
-    return Promise.resolve({
+    return {
       status: this.sample?.status ?? 'OK',
       source_observed_at: this.clock().toISOString(),
       metrics,
-    });
+    };
   }
 }
 
@@ -733,6 +768,8 @@ export function composeLabM08(params: {
   tenantId: string;
   clock?: () => Date;
   environment?: DeploymentEnvironment;
+  /** A5: optional live per-desk open-task counts for QUEUE_SUMMARY (fixture fallback when absent). */
+  openTaskCounts?: () => Promise<readonly LabOpenTaskCount[]>;
 }): {
   search: SearchQueryService;
   analytics: AnalyticsService;
@@ -780,7 +817,12 @@ export function composeLabM08(params: {
       continue;
     }
     if (code === 'QUEUE_SUMMARY') {
-      ports[code] = new LabQueueSummaryPort(sample, params.catalogue.search_documents, clock);
+      ports[code] = new LabQueueSummaryPort(
+        sample,
+        params.catalogue.search_documents,
+        clock,
+        params.openTaskCounts,
+      );
       continue;
     }
     if (sample) ports[code] = new LabFixtureSummaryPort(sample, clock);
@@ -830,9 +872,24 @@ export function registerLabM08Routes(
     seeder: LabM08Seeder;
     opensearchMirror: LabOpenSearchMirror | null;
     tenantId: string;
+    resolveContext: (request: FastifyRequest) => Promise<{ actor?: { id?: string } } | null>;
   },
 ): void {
-  app.get('/v1/lab/m08/catalogue', async (_req, reply) => {
+  const requireSession = async (req: FastifyRequest, reply: FastifyReply) => {
+    // Lab routes must resolve a tenant context before any work (A9).
+    const ctx = await opts.resolveContext(req);
+    if (!ctx?.actor?.id) {
+      return reply
+        .code(401)
+        .header('cache-control', 'no-store')
+        .send({ error_code: 'SF-AUTH-001', message: 'Session required' });
+    }
+    return null;
+  };
+
+  app.get('/v1/lab/m08/catalogue', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     return reply.header('cache-control', 'no-store').send({
       source: 'SAMPLE_LAB',
       g6_issued: false,
@@ -845,7 +902,9 @@ export function registerLabM08Routes(
     });
   });
 
-  app.post('/v1/lab/m08/ensure', async (_req, reply) => {
+  app.post('/v1/lab/m08/ensure', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     try {
       const result = await opts.seeder.ensureCatalogueSeeded();
       return reply.header('cache-control', 'no-store').send({
@@ -864,7 +923,9 @@ export function registerLabM08Routes(
     }
   });
 
-  app.get('/v1/lab/m08/opensearch', async (_req, reply) => {
+  app.get('/v1/lab/m08/opensearch', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     if (!opts.opensearchMirror) {
       return reply.code(503).header('cache-control', 'no-store').send({
         error_code: 'SF-SYS-003',
@@ -881,7 +942,9 @@ export function registerLabM08Routes(
     });
   });
 
-  app.post('/v1/lab/m08/opensearch/sync', async (_req, reply) => {
+  app.post('/v1/lab/m08/opensearch/sync', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     if (!opts.opensearchMirror) {
       return reply.code(503).header('cache-control', 'no-store').send({
         error_code: 'SF-SYS-003',
@@ -901,6 +964,8 @@ export function registerLabM08Routes(
   });
 
   app.post('/v1/lab/m08/opensearch/query', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     if (!opts.opensearchMirror) {
       return reply.code(503).header('cache-control', 'no-store').send({
         error_code: 'SF-SYS-003',

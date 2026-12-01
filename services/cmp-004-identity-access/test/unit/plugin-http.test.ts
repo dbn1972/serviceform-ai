@@ -69,6 +69,7 @@ describe('CMP-004 HTTP and domain (memory)', () => {
   let store: MemoryIdentityStore;
   let otp: SimulatedOtpAdapter;
   let dispatched = 0;
+  let nowMs = Date.parse('2026-10-04T12:00:00.000Z');
 
   beforeAll(async () => {
     store = emptyIdentityStore();
@@ -104,7 +105,7 @@ describe('CMP-004 HTTP and domain (memory)', () => {
       ),
       authorizer: new ContractAuthorizer(),
       audit: { append: async () => undefined },
-      clock: () => new Date('2026-10-04T12:00:00.000Z'),
+      clock: () => new Date(nowMs),
       testRunId: 'unit-run',
     });
     const directory = new MemoryDirectory(store);
@@ -161,12 +162,15 @@ describe('CMP-004 HTTP and domain (memory)', () => {
       payload: { authorization_code: 'sim-code-ok' },
     });
     expect(link.statusCode).toBe(200);
+    // A10: resend_after is enforced server-side — advance past the gap before re-challenge.
+    nowMs += 31_000;
     const recovery = await app.inject({
       method: 'POST',
       url: '/v1/identity/citizen/otp/challenges',
       payload: { channel: '+10000000001' },
       headers: { 'idempotency-key': randomUUID() },
     });
+    expect(recovery.statusCode).toBe(200);
     const recBody = recovery.json() as { challenge_id: string };
     const recCode = otp.createChallenge({
       challengeId: recBody.challenge_id,

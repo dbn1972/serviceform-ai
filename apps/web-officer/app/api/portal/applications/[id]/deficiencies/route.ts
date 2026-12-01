@@ -1,4 +1,9 @@
-import { SAMPLE_LAB_DEFICIENCY_CATALOGUE } from '@serviceform/m10-sample-lab/deficiency-catalogue';
+import {
+  OFFICER_NOTE_MAX_BYTES,
+  SAMPLE_LAB_DEFICIENCY_CATALOGUE,
+  instructionRefWithOfficerNote,
+  officerNoteWithinLimit,
+} from '@serviceform/m10-sample-lab/deficiency-catalogue';
 import {
   advanceToScrutiny,
   closeDeficiency,
@@ -68,6 +73,7 @@ export async function POST(request: Request, ctx: Ctx) {
     action?: unknown;
     reason_code?: unknown;
     item_codes?: unknown;
+    note?: unknown;
     deficiency_id?: unknown;
     close_reason_code?: unknown;
   } | null;
@@ -122,10 +128,34 @@ export async function POST(request: Request, ctx: Ctx) {
       message: 'reason_code must be a published catalogue code',
     });
   }
-  const requested =
-    Array.isArray(body.item_codes) && body.item_codes.length > 0
-      ? body.item_codes.filter((c): c is string => typeof c === 'string')
-      : reason.default_item_codes;
+  if (body.item_codes !== undefined) {
+    if (
+      !Array.isArray(body.item_codes) ||
+      body.item_codes.length < 1 ||
+      body.item_codes.some((c) => typeof c !== 'string')
+    ) {
+      return json(400, {
+        error_code: 'SF-SYS-003',
+        message: 'item_codes must list at least one requested document',
+      });
+    }
+  }
+  // Payload equals the officer's visible ticks; defaults apply only when the field is omitted.
+  const requested: string[] =
+    body.item_codes === undefined ? reason.default_item_codes : (body.item_codes as string[]);
+  if (body.note !== undefined && body.note !== null) {
+    if (typeof body.note !== 'string' || !officerNoteWithinLimit(body.note)) {
+      return json(400, {
+        error_code: 'SF-SYS-003',
+        message: `note must be plain text of at most ${OFFICER_NOTE_MAX_BYTES} bytes`,
+      });
+    }
+    // eslint-disable-next-line no-control-regex
+    if (/[\u0000-\u001f\u007f]/.test(body.note)) {
+      return json(400, { error_code: 'SF-SYS-003', message: 'note must be plain text' });
+    }
+  }
+  const note = typeof body.note === 'string' ? body.note : undefined;
   const allowed = new Set(catalogue.item_codes.map((i) => i.item_code));
   if (requested.length < 1 || requested.some((c) => !allowed.has(c))) {
     return json(400, {
@@ -140,7 +170,7 @@ export async function POST(request: Request, ctx: Ctx) {
   const opened = await openDeficiency(officer, scrutiny.app, {
     reason_code: reason.reason_code,
     notice_code: reason.notice_code,
-    instruction_ref: reason.instruction_ref,
+    instruction_ref: instructionRefWithOfficerNote(reason.instruction_ref, note),
     item_codes: requested,
   });
   if (!opened.ok) return relay(opened.res);

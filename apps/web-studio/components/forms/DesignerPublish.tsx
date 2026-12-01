@@ -1,6 +1,14 @@
 'use client';
 
-import { Alert, Button, Checkbox, Icon, TextInput } from '@serviceform/ui-ux4g';
+import {
+  Alert,
+  ErrorAlert,
+  Button,
+  Checkbox,
+  Icon,
+  TextInput,
+  type PlainFailure,
+} from '@serviceform/ui-ux4g';
 import { shortHash } from '@serviceform/studio-designers';
 import type { CompiledForm } from '@serviceform/studio-designers/forms';
 import Link from 'next/link';
@@ -8,7 +16,7 @@ import { useState, type ReactNode } from 'react';
 import { rememberDraft } from '../../lib/recent-drafts';
 import {
   bindingsApi,
-  explain,
+  describeFailure,
   formsApi,
   metadataApi,
   orderedPins,
@@ -86,6 +94,7 @@ export function DesignerPublish({
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [failure, setFailure] = useState<PlainFailure | null>(null);
   const [ack, setAck] = useState(false);
   const [interpretation, setInterpretation] = useState<Interpretation | null>(null);
   const [baseId, setBaseId] = useState('');
@@ -101,10 +110,11 @@ export function DesignerPublish({
   async function run<T>(label: string, fn: () => Promise<ApiResult<T>>): Promise<T | null> {
     setBusy(label);
     setError('');
+    setFailure(null);
     const res = await fn();
     setBusy(null);
     if (!res.ok) {
-      setError(explain(res.error));
+      setFailure(describeFailure(res.error, label));
       return null;
     }
     return res.body;
@@ -161,6 +171,7 @@ export function DesignerPublish({
   }
 
   async function loadBase() {
+    setFailure(null);
     if (!UUID_RE.test(baseId.trim())) {
       setError('Enter the id of the TenantServiceBinding this form version should replace.');
       return;
@@ -229,10 +240,11 @@ export function DesignerPublish({
         </Alert>
       ) : null}
       {error ? (
-        <Alert variant="error" title="Platform response">
+        <Alert variant="error" title="Check this first">
           {error}
         </Alert>
       ) : null}
+      {failure ? <ErrorAlert failure={failure} /> : null}
 
       <ol className="sf-designer-publish-steps">
         <PublishStep index={1} title="Save draft (CMP-033)" state={step1}>
@@ -351,6 +363,7 @@ export function DesignerPublish({
             <TextInput
               id="publish-base"
               label="TenantServiceBinding id to update"
+              hint="The id of the live service binding this version replaces. Studio shows it when a binding is proposed. A searchable picker is planned (design note B1)."
               value={baseId}
               disabled={!frozen}
               onChange={(e) => setBaseId(e.target.value)}

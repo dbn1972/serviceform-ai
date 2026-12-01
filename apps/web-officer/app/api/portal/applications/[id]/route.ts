@@ -2,6 +2,7 @@ import {
   decide,
   issuanceApplies,
   readIssuance,
+  readRejection,
   readWorkingData,
   requestIssuance,
   toWorkbenchApplication,
@@ -9,6 +10,7 @@ import {
   type PlatformApplication,
 } from '../../../../../lib/portal/cases';
 import { claimTask, listAvailableTasks } from '../../../../../lib/portal/tasks';
+import { validateRejectRequest } from '../../../../../lib/portal/reject-view';
 import {
   currentOfficer,
   isUuid,
@@ -53,6 +55,7 @@ export async function GET(request: Request, ctx: Ctx) {
       app,
       await readWorkingData(officer, id),
       await readIssuance(officer, app),
+      await readRejection(officer, app),
     ),
     task,
     source: 'PLATFORM',
@@ -61,6 +64,7 @@ export async function GET(request: Request, ctx: Ctx) {
 
 /**
  * Human decision on CMP-015 (`APPROVE` | `REJECT` | `FORWARD`) and optional CMP-017 claim.
+ * REJECT requires `confirmed: true` and a published-catalogue `reason_code` (UAT A7).
  * FORWARD is the scrutiny-desk outcome that leaves the case at DECISION_PENDING for the approving
  * desk. After APPROVE the platform issues and publishes (SIMULATED); `ISSUE` retries that.
  */
@@ -76,6 +80,8 @@ export async function POST(request: Request, ctx: Ctx) {
   const body = (await request.json().catch(() => null)) as {
     action?: unknown;
     task_id?: unknown;
+    reason_code?: unknown;
+    confirmed?: unknown;
   } | null;
   const action = body?.action;
   if (action !== 'APPROVE' && action !== 'REJECT' && action !== 'ISSUE' && action !== 'FORWARD') {
@@ -83,6 +89,15 @@ export async function POST(request: Request, ctx: Ctx) {
       error_code: 'SF-SYS-003',
       message: 'action must be APPROVE, REJECT, FORWARD or ISSUE',
     });
+  }
+  let rejectReasonCode: string | undefined;
+  if (action === 'REJECT') {
+    const reject = validateRejectRequest({
+      reason_code: body?.reason_code,
+      confirmed: body?.confirmed,
+    });
+    if (!reject.ok) return json(400, { error_code: 'SF-SYS-003', message: reject.message });
+    rejectReasonCode = reject.reason_code;
   }
   const { res, app } = await load(officer.token, id);
   if (res.status !== 200 || !app) return relay(res);
@@ -98,7 +113,7 @@ export async function POST(request: Request, ctx: Ctx) {
       return json(409, { error_code: 'SF-APP-001', message: 'This case has no recorded approval' });
     }
   } else {
-    const outcome = await decide(officer, app, action);
+    const outcome = await decide(officer, app, action, rejectReasonCode);
     if (!outcome.ok) return relay(outcome.res);
     decided = outcome.app;
   }
@@ -123,7 +138,12 @@ export async function POST(request: Request, ctx: Ctx) {
     if (latest.res.status === 200 && latest.app) decided = latest.app;
   }
   return json(200, {
-    application: toWorkbenchApplication(decided, await readWorkingData(officer, id), issuance),
+    application: toWorkbenchApplication(
+      decided,
+      await readWorkingData(officer, id),
+      issuance,
+      await readRejection(officer, decided),
+    ),
     task: await openTaskForApplication(officer, id),
     source: 'PLATFORM',
   });

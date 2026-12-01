@@ -4,6 +4,7 @@ import type {
   WorkflowAdvanceSignal,
 } from '@serviceform/cmp-015-application-case';
 import { assertSimulatorEnvironment } from './simulators.js';
+import { commandTransitionFromStateChanged, type StateChangedEnvelope } from './outbox-drain.js';
 import {
   studioWorkflowAuthorizer,
   type PdpLike as StudioPdpLike,
@@ -394,6 +395,8 @@ export class LabWorkflowBridge implements WorkflowAdvancePort {
       cellId: string;
       workloadActorId: string;
       logger?: WorkflowLogger;
+      /** CMP-016 inbox probe (consumer group cmp-016.case-transitions) for outbox replay. */
+      alreadyApplied?: (tenantId: string, eventId: string) => Promise<boolean>;
     },
   ) {}
 
@@ -466,6 +469,38 @@ export class LabWorkflowBridge implements WorkflowAdvancePort {
     }
     return undefined;
   }
+
+  /**
+   * Outbox replay (SAMPLE_LAB in-process drain): delivers a committed `ApplicationStateChanged`
+   * event the post-commit signal missed. Idempotent: an event CMP-016 already applied (inbox row)
+   * is not signalled again, and a workflow that is no longer RUNNING has nothing to advance.
+   */
+  async advanceFromOutbox(
+    envelope: StateChangedEnvelope,
+  ): Promise<'DELIVERED' | 'ALREADY_APPLIED' | 'INSTANCE_NOT_RUNNING'> {
+    if (await this.deps.alreadyApplied?.(envelope.tenant_id, envelope.event_id)) {
+      return 'ALREADY_APPLIED';
+    }
+    const record = commandTransitionFromStateChanged(envelope, (eventId) =>
+      nameUuid(envelope.tenant_id, `case-transition:${eventId}`),
+    ) as { application_id: string; pin_set: { workflow_version_id: string } };
+    const ctx = this.ctx(envelope.tenant_id, envelope.correlation_id);
+    const deliver = () =>
+      this.deps.service().onCaseTransitionCommitted(ctx, record, envelope.event_id);
+    try {
+      try {
+        await deliver();
+      } catch (err) {
+        if (!isCmp016(err, 'SF-SYS-002')) throw err;
+        await this.ensureStarted(ctx, record.application_id, record.pin_set.workflow_version_id);
+        await deliver();
+      }
+    } catch (err) {
+      if (isCmp016(err, 'SF-WF-001', 'INSTANCE_NOT_RUNNING')) return 'INSTANCE_NOT_RUNNING';
+      throw err;
+    }
+    return 'DELIVERED';
+  }
 }
 
 /** Ports the canonical lab graph never reaches; reaching one faults the instance (fail closed). */
@@ -490,6 +525,47 @@ export interface LabWorkflow {
   /** Connects Temporal, seeds the pinned published versions and starts the worker. */
   start(): Promise<void>;
   close(): Promise<void>;
+}
+
+interface InboxPoolLike {
+  connect(): Promise<{
+    query(text: string, params?: unknown[]): Promise<{ rows: unknown[] }>;
+    release(): void;
+  }>;
+}
+
+/** Tenant-scoped read of CMP-016's own inbox (same pool/role CMP-016 itself uses). */
+async function cmp016InboxHas(
+  pool: InboxPoolLike,
+  cellId: string,
+  tenantId: string,
+  eventId: string,
+): Promise<boolean> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT set_config($1, $2, true), set_config($3, $4, true)', [
+      'app.tenant_id',
+      tenantId,
+      'app.cell_id',
+      cellId,
+    ]);
+    const res = await client.query(
+      'SELECT 1 FROM sf_workflow.inbox_event WHERE consumer_group = $1 AND event_id = $2',
+      ['cmp-016.case-transitions', eventId],
+    );
+    await client.query('COMMIT');
+    return res.rows.length > 0;
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      /* connection already broken; release below */
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 const NO_RUNTIME_PUBLICATION: WorkflowServiceDepsLike['approvals'] = {
@@ -560,6 +636,8 @@ export function composeLabWorkflow(params: {
     cellId: params.cellId,
     workloadActorId: fixture.workload.actor_id,
     ...(params.logger ? { logger: params.logger } : {}),
+    alreadyApplied: (tenantId, eventId) =>
+      cmp016InboxHas(params.pool as InboxPoolLike, params.cellId, tenantId, eventId),
   });
 
   // Drafts never touch Temporal: the Studio API's service refuses any Temporal call.

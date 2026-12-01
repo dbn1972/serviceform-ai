@@ -219,3 +219,58 @@ test_cmp004_officer_session_not_citizen_owned if {
 	])
 	eval(inp, officer_session_role).allow == false
 }
+
+# A2 — citizen appointment slots (published) and owned bookings
+appointment_owner_input := {
+	"subject": {
+		"user_id": CITIZEN_A,
+		"actor_type": "CITIZEN",
+		"tenant_id": T1,
+		"roles": [],
+		"jurisdiction_ids": [],
+		"assurance": "OTP",
+	},
+	"resource": {
+		"resource_type": "Appointment",
+		"tenant_id": T1,
+		"classification": "TENANT_SCOPED",
+		"owner_id": CITIZEN_A,
+	},
+	"action": "APPOINTMENT_BOOK",
+	"environment": {"request_time": "2026-11-04T10:00:00Z"},
+}
+
+test_citizen_can_book_own_appointment if {
+	eval(appointment_owner_input, {}).allow == true
+}
+
+test_citizen_can_list_published_slots_without_owner if {
+	inp := {
+		"subject": {
+			"user_id": CITIZEN_A,
+			"actor_type": "CITIZEN",
+			"tenant_id": T1,
+			"roles": [],
+			"jurisdiction_ids": [],
+			"assurance": "OTP",
+		},
+		"resource": {
+			"resource_type": "AppointmentSlot",
+			"tenant_id": T1,
+			"classification": "TENANT_SCOPED",
+		},
+		"action": "APPOINTMENT_SLOT_LIST",
+		"environment": {"request_time": "2026-11-04T10:00:00Z"},
+	}
+	eval(inp, {}).allow == true
+}
+
+test_citizen_cannot_read_another_citizens_appointment if {
+	inp := json.patch(appointment_owner_input, [
+		{"op": "replace", "path": "/subject/user_id", "value": CITIZEN_B},
+		{"op": "replace", "path": "/action", "value": "APPOINTMENT_READ"},
+	])
+	d := eval(inp, {})
+	d.allow == false
+	d.reason_code == "ROLE_NOT_PERMITTED"
+}

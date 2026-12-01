@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -22,6 +23,8 @@ import type { M06PluginMounts } from '../composition/m06.js';
 import type { M07PluginMounts } from '../composition/m07.js';
 import type { Wave2PluginMounts } from '../composition/wave2.js';
 import type { ReadinessCheck } from '../plugins/health.js';
+import { assertRejectHasReasonCode } from './reject-reason.js';
+import { registerLabRuleAdvisoryRoutes, type RuleAdvisoryEvaluator } from './rule-advisory.js';
 import {
   placementContextResolver,
   type PrincipalPort,
@@ -66,6 +69,14 @@ import {
   type OtpAdapterLike,
 } from './simulators.js';
 import { createTenantUserDirectory, registerTenantUserAdminRoutes } from './tenant-users.js';
+import {
+  CASE_PROGRESSION_ACTOR_ID,
+  CASE_PROGRESSION_ROLE,
+  LabCaseProgression,
+  type CaseProgressionCases,
+} from './case-progression.js';
+import { createLabCaseSearchIndexer } from './case-search-index.js';
+import { LabOutboxDrain, type OutboxConsumer } from './outbox-drain.js';
 import {
   assertTemporalAddress,
   assertTemporalNamespace,
@@ -234,6 +245,15 @@ export interface PlatformLabEnv {
   DATABASE_URL_CMP045?: string;
   DATABASE_URL_CMP046?: string;
   DATABASE_URL_CMP006?: string;
+  /**
+   * A5: optional login (member of sf_outbox_publisher only) for the LOCAL/CI in-process drain of
+   * the CMP-015 outbox. Absent -> no drain (the lab then relies on the synchronous signal only).
+   */
+  DATABASE_URL_OUTBOX_DRAIN?: string;
+  /** A5: `off` disables the outbox drain even when DATABASE_URL_OUTBOX_DRAIN is present. */
+  SF_LAB_OUTBOX_DRAIN?: string;
+  /** A5: `off` disables SYSTEM case progression (zero-fee receive/scrutiny, CLOSE after decision). */
+  SF_LAB_CASE_PROGRESSION?: string;
   /** SF-55: optional CMP-025 notification (journey SIM SMS). */
   DATABASE_URL_CMP025?: string;
   /** SF-55: optional CMP-026 messaging (official notices; fanout still CMP-025). */
@@ -296,6 +316,8 @@ export interface PlatformLab {
   registerSimulators(app: FastifyInstance): Promise<void>;
   /** CCR-M10-003 `/v1/applications/:id/issuance` (post-approval issuance + status projection). */
   registerIssuance(app: FastifyInstance): Promise<void>;
+  /** UAT A6 `/v1/applications/:id/rule-outcome` (advisory only; officer-only). */
+  registerRuleAdvisory(app: FastifyInstance): Promise<void>;
   /** SF-M10-C-2 CMP-016 Studio authoring routes (`/v1/workflow-graphs/*`, `/v1/workflow-drafts`). */
   registerStudioWorkflow(app: FastifyInstance): Promise<void>;
   /** SF-M10-C-3 CMP-008 Studio test bench (`/v1/rule-packs/test`, ZEN engine, nothing stored). */
@@ -346,6 +368,7 @@ export interface PlatformLab {
 class SequencedApplicationCaseService extends ApplicationCaseService {
   private slaLifecycle: LabSlaLifecycle | null = null;
   private journeyNotify: LabJourneyNotifyBridge | null = null;
+  private caseProgression: LabCaseProgression | null = null;
 
   constructor(
     deps: ConstructorParameters<typeof ApplicationCaseService>[0],
@@ -357,6 +380,11 @@ class SequencedApplicationCaseService extends ApplicationCaseService {
   /** Optional SF-53 SLA hooks — set after CMP-029 compose so draft construction stays unchanged. */
   bindSlaLifecycle(lifecycle: LabSlaLifecycle | null): void {
     this.slaLifecycle = lifecycle;
+  }
+
+  /** A5: SYSTEM clerical transitions after SUBMIT / RECORD_REJECTED / RECORD_ISSUED. */
+  bindCaseProgression(progression: LabCaseProgression | null): void {
+    this.caseProgression = progression;
   }
 
   /** Optional SF-55 journey notify — set after CMP-025 compose. */
@@ -385,6 +413,7 @@ class SequencedApplicationCaseService extends ApplicationCaseService {
     rawBody: unknown,
     rawKey: unknown,
   ) {
+    assertRejectHasReasonCode(rawBody);
     const result = await super.executeCommand(rawCtx, rawApplicationId, rawBody, rawKey);
     if (result.status !== 200) return result;
     const application = (result.body as { application?: { application_id?: string } } | undefined)
@@ -414,6 +443,11 @@ class SequencedApplicationCaseService extends ApplicationCaseService {
     const notify = this.journeyNotify;
     if (notify && journeyTriggerForCommand(command)) {
       void notify.notifyAfterDecision(applicationId, command as string);
+    }
+    const progression = this.caseProgression;
+    const tenantId = (rawCtx as { tenant_id?: unknown } | null)?.tenant_id;
+    if (progression && typeof tenantId === 'string') {
+      await progression.afterCommand(tenantId, applicationId, command);
     }
     return result;
   }
@@ -829,6 +863,9 @@ export async function buildPlatformLab(
     ...(env.DATABASE_URL_CMP006
       ? { cmp006: new pg.Pool({ connectionString: env.DATABASE_URL_CMP006, max: 4 }) }
       : {}),
+    ...(env.DATABASE_URL_OUTBOX_DRAIN && env.SF_LAB_OUTBOX_DRAIN !== 'off'
+      ? { outboxDrain: new pg.Pool({ connectionString: env.DATABASE_URL_OUTBOX_DRAIN, max: 2 }) }
+      : {}),
   } as {
     cmp004: pg.Pool;
     cmp009: pg.Pool;
@@ -859,6 +896,7 @@ export async function buildPlatformLab(
     cmp045?: pg.Pool;
     cmp046?: pg.Pool;
     cmp006?: pg.Pool;
+    outboxDrain?: pg.Pool;
   };
   const opa = new OpaPdpClient({
     opaUrl: required(env, 'SF_OPA_URL'),
@@ -969,6 +1007,7 @@ export async function buildPlatformLab(
     getWorkingData(ctx: unknown, id: unknown): Promise<{ status: number; body: unknown }>;
   };
   const applicationCaseRef: { current?: CaseReader } = {};
+  const ruleAdvisoryRef: { current?: RuleAdvisoryEvaluator } = {};
   const officersFixture = readJson<{
     officers: LabOfficer[];
     lab_assignment?: unknown;
@@ -1032,6 +1071,7 @@ export async function buildPlatformLab(
         return { rule_version_id: ruleVersionId, inputs: data };
       },
     });
+    ruleAdvisoryRef.current = rules;
     return { ...base, humanTasks, rules };
   })();
   const workflow = composeLabWorkflow({
@@ -1064,6 +1104,34 @@ export async function buildPlatformLab(
     workflow.bridge,
   );
   applicationCaseRef.current = applicationCase as unknown as CaseReader;
+
+  if (env.SF_LAB_CASE_PROGRESSION !== 'off') {
+    const payingBindings = new Set(
+      loadFeeCatalogue(dir)
+        .policies.filter((p) => p.amount_minor > 0)
+        .map((p) => p.tenant_service_binding_id),
+    );
+    applicationCase.bindCaseProgression(
+      new LabCaseProgression({
+        cases: applicationCase as unknown as CaseProgressionCases,
+        feeRequired: (bindingId) => bindingId !== null && payingBindings.has(bindingId),
+        systemCtx: (tenantId) => {
+          const correlation_id = randomUUID();
+          return {
+            tenant_id: tenantId,
+            cell_id: placement.cell_id,
+            actor: { type: 'SYSTEM', id: CASE_PROGRESSION_ACTOR_ID },
+            roles: [CASE_PROGRESSION_ROLE],
+            jurisdiction_ids: [],
+            auth_assurance: 'WORKLOAD_IDENTITY',
+            correlation_id,
+            trace_id: correlation_id.replace(/-/g, ''),
+          };
+        },
+        ...(opts.logger ? { logger: opts.logger } : {}),
+      }),
+    );
+  }
 
   const cmp009 = await loadComponent<Cmp009Module>(
     '@serviceform/cmp-009-dynamic-forms',
@@ -1413,6 +1481,29 @@ export async function buildPlatformLab(
     });
   }
 
+  // A5: LOCAL/CI in-process stand-in for the CMP-038 relay (no Kafka in the lab host).
+  let outboxDrain: LabOutboxDrain | null = null;
+  if (pools.outboxDrain) {
+    const consumers: OutboxConsumer[] = [
+      { name: 'CMP016', handle: (envelope) => workflow.bridge.advanceFromOutbox(envelope) },
+    ];
+    if (m08Mount && m08Catalogue) {
+      consumers.push(
+        createLabCaseSearchIndexer({
+          store: m08Mount.searchStore,
+          indexerActorId: m08Catalogue.workload.actor_id,
+          environment,
+        }),
+      );
+    }
+    outboxDrain = new LabOutboxDrain({
+      pool: pools.outboxDrain,
+      consumers,
+      environment,
+      ...(opts.logger ? { logger: opts.logger } : {}),
+    });
+  }
+
   // SF-60: SAMPLE_LAB TSB eng seal catalogue (always available; CMP-052 pool optional).
   const tsbSealCatalogue: LabTsbSealCatalogue = loadTsbSealCatalogue(dir);
   const tsbSealStore = createLabTsbSealStore();
@@ -1688,6 +1779,12 @@ export async function buildPlatformLab(
     },
     registerIssuance: (app) =>
       registerLabIssuanceRoutes(app, { environment, coordinator, resolveContext }),
+    registerRuleAdvisory: (app) =>
+      registerLabRuleAdvisoryRoutes(app, {
+        cases: () => applicationCaseRef.current,
+        evaluator: () => ruleAdvisoryRef.current,
+        resolveContext,
+      }),
     registerStudioRules: (app) =>
       registerStudioRulesRoutes(app, {
         api: studioRules,
@@ -1777,6 +1874,8 @@ export async function buildPlatformLab(
               seeder: m08Mount.seeder,
               opensearchMirror: m08Mount.opensearchMirror,
               tenantId: placement.tenant_id,
+              resolveContext: async (request) =>
+                (await resolveContext(request)) as { actor?: { id?: string } } | null,
             });
           },
         }
@@ -1831,6 +1930,7 @@ export async function buildPlatformLab(
       await privacy.publish();
       if (documentUpload) await documentUpload.seedPolicy();
       await workflow.start();
+      outboxDrain?.start();
       // SF-53: seed CMP-029 calendar/policy fail-soft so a seed fault never blocks lab readiness.
       if (slaLifecycle) {
         try {
@@ -1865,6 +1965,7 @@ export async function buildPlatformLab(
       }
     },
     async close() {
+      await outboxDrain?.stop();
       await workflow.close();
       await privacy.close();
       await Promise.all(Object.values(pools).map((p) => p.end()));

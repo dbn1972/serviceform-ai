@@ -66,7 +66,9 @@ export function OpenDraft({
         </div>
       ) : (
         <p className="ux4g-body-s-default">
-          Drafts you save are listed here (ids only, kept in this browser).
+          Drafts you save on this computer are listed here. Drafts saved by colleagues are not
+          listed yet: ask them for the draft id. A shared team list is planned (design note
+          b-studio-drafts).
         </p>
       )}
     </div>

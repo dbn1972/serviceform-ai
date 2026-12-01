@@ -2,8 +2,10 @@ import {
   toPortalApplication,
   type PlatformApplication,
 } from '../../../../../lib/portal/applications';
+import { indicativeSummary } from '../../../../../lib/portal/indicative';
+import { offeredForm } from '../../../../../lib/portal/forms';
 import { catalogueIdForCase } from '../../../../../lib/portal/catalogue-resolve';
-import { readIssuance, readWorkingData } from '../../../../../lib/portal/cases';
+import { readIssuance, readRejection, readWorkingData } from '../../../../../lib/portal/cases';
 import { currentCitizen, isUuid, json, platform, relay } from '../../../../../lib/portal/platform';
 
 export const runtime = 'nodejs';
@@ -25,12 +27,17 @@ export async function GET(request: Request, ctx: Ctx) {
     return json(404, { error_code: 'SF-SYS-002', message: 'We could not find this application.' });
   }
   if (res.status !== 200 || !app) return relay(res);
+  const data = await readWorkingData(citizen, id);
+  const catalogueId = catalogueIdForCase(app);
+  const checks = offeredForm(catalogueId)?.template.indicative_checks ?? [];
   return json(200, {
     application: toPortalApplication(
       app,
-      await readWorkingData(citizen, id),
+      data,
       await readIssuance(citizen, app),
-      catalogueIdForCase(app),
+      catalogueId,
+      await readRejection(citizen, app),
+      indicativeSummary(checks, data),
     ),
     source: 'PLATFORM',
     g6_issued: false,

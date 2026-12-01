@@ -1,125 +1,121 @@
 'use client';
 
-import { Alert, Button, TextInput } from '@serviceform/ui-ux4g';
+import { Alert, Button, ErrorAlert, TextInput, type PlainFailure } from '@serviceform/ui-ux4g';
 import { useState } from 'react';
+
+import { failureFrom, unreachableFailure } from '../lib/failure';
 
 /** SAMPLE_LAB Residence placement binding used by eng seal prove (SF-60). */
 const LAB_SEAL_BINDING_ID = '0d15ba00-0002-4000-8000-0d15ba0000d2';
 
+const BINDING_CONTEXT = {
+  action: 'work with this service binding',
+  subject: 'service binding',
+  forbiddenNext:
+    'A binding can only be published by a checker who did not make the request. Sign in as a different checker on the Session page.',
+};
+
+/**
+ * Decision C9 (docs/decisions/C9-bindings-desk-vs-wizard.md): this desk no longer creates draft
+ * bindings. A binding must pin all twelve metadata versions by hash, which only the Studio
+ * publication path (and later the service wizard, B1) can supply. The desk keeps the checker-side
+ * steps that need only a binding id.
+ */
 export function BindingDesk() {
-  const [bindingKey, setBindingKey] = useState('generic.binding');
-  const [offeringRef, setOfferingRef] = useState('generic.offering');
-  const [bundleRef, setBundleRef] = useState('');
   const [bindingId, setBindingId] = useState('');
-  const [error, setError] = useState('');
+  const [failure, setFailure] = useState<PlainFailure | null>(null);
+  const [notice, setNotice] = useState('');
   const [status, setStatus] = useState('');
   const [labEngSealed, setLabEngSealed] = useState(false);
   const [sealNote, setSealNote] = useState('');
 
-  async function create() {
-    setError('');
-    const res = await fetch('/api/platform/tenant-service-bindings', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
-      body: JSON.stringify({
-        binding_key: bindingKey,
-        offering_ref: offeringRef,
-        metadata_bundle_ref: bundleRef,
-        pins: {},
-      }),
-    });
-    const body = (await res.json()) as {
-      error_code?: string;
-      binding_id?: string;
-      status?: string;
-    };
-    if (!res.ok) {
-      setError(body.error_code ?? 'SF-SYS-004');
-      return;
-    }
-    setBindingId(body.binding_id ?? '');
-    setStatus(body.status ?? 'DRAFT');
-  }
-
   async function publish() {
-    if (!bindingId) return;
-    const res = await fetch(`/api/platform/tenant-service-bindings/${bindingId}/publish`, {
-      method: 'POST',
-      headers: { 'Idempotency-Key': crypto.randomUUID() },
-    });
-    const body = (await res.json()) as { error_code?: string; status?: string };
-    if (!res.ok) {
-      setError(body.error_code ?? 'SF-SYS-004');
+    setFailure(null);
+    setNotice('');
+    if (!bindingId.trim()) {
+      setNotice(
+        'Enter the id of the binding to publish. Studio shows it after you propose a version.',
+      );
       return;
     }
-    setStatus(body.status ?? 'PUBLISHED');
+    try {
+      const res = await fetch(`/api/platform/tenant-service-bindings/${bindingId.trim()}/publish`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+      });
+      const body = (await res.json().catch(() => ({}))) as { error_code?: string; status?: string };
+      if (!res.ok) {
+        setFailure(failureFrom(res.status, body, BINDING_CONTEXT));
+        return;
+      }
+      setStatus(body.status ?? 'PUBLISHED');
+    } catch {
+      setFailure(unreachableFailure(BINDING_CONTEXT));
+    }
   }
 
   async function proveLabEngSeal() {
-    setError('');
+    setFailure(null);
+    setNotice('');
     setSealNote('');
-    const id = bindingId || LAB_SEAL_BINDING_ID;
-    const res = await fetch(`/api/lab/tsb-seal/${id}/prove`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ catalogue_id: 'IND-SOC-002' }),
-    });
-    const body = (await res.json()) as {
-      error_code?: string;
-      lab_eng_sealed?: boolean;
-      tsb_immutability_sealed?: boolean;
-      note?: string;
-    };
-    if (!res.ok) {
-      setError(body.error_code ?? 'SF-SYS-004');
-      setLabEngSealed(false);
-      return;
+    const id = bindingId.trim() || LAB_SEAL_BINDING_ID;
+    try {
+      const res = await fetch(`/api/lab/tsb-seal/${id}/prove`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ catalogue_id: 'IND-SOC-002' }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        error_code?: string;
+        lab_eng_sealed?: boolean;
+        note?: string;
+      };
+      if (!res.ok) {
+        setFailure(
+          failureFrom(res.status, body, {
+            action: 'prove the lab seal',
+            subject: 'service binding',
+          }),
+        );
+        setLabEngSealed(false);
+        return;
+      }
+      setLabEngSealed(body.lab_eng_sealed === true);
+      setSealNote(
+        body.note ?? 'Lab eng seal only. G6/production tsb_immutability_sealed remains false.',
+      );
+    } catch {
+      setFailure(unreachableFailure({ action: 'prove the lab seal' }));
     }
-    setLabEngSealed(body.lab_eng_sealed === true);
-    setSealNote(
-      body.note ?? 'Lab eng seal only. G6/production tsb_immutability_sealed remains false.',
-    );
   }
 
   return (
     <div>
+      <Alert variant="warning" title="Draft bindings are not created on this page">
+        A binding must pin every metadata version it uses (service, form, rules, evidence, fee,
+        workflow, SLA, access, credential, notification and authorization policy) by content hash.
+        This page cannot supply those pins, so it no longer offers to create an empty draft. Create
+        the binding from Studio: freeze your form, rules or workflow, then use Propose for
+        publication. The guided new-service wizard is planned (design note B1).
+      </Alert>
       <TextInput
-        id="binding_key"
-        name="binding_key"
-        label="Binding key"
-        value={bindingKey}
-        onChange={(e) => setBindingKey(e.target.value)}
+        id="binding_id"
+        name="binding_id"
+        label="Binding id"
+        hint="The id Studio shows after you propose a version. Used to publish it or prove the lab seal."
+        value={bindingId}
+        onChange={(e) => setBindingId(e.target.value)}
       />
-      <TextInput
-        id="offering_ref"
-        name="offering_ref"
-        label="Offering ref"
-        value={offeringRef}
-        onChange={(e) => setOfferingRef(e.target.value)}
-      />
-      <TextInput
-        id="bundle_ref"
-        name="bundle_ref"
-        label="Metadata bundle ref"
-        value={bundleRef}
-        onChange={(e) => setBundleRef(e.target.value)}
-      />
-      {error ? (
-        <Alert variant="error" title="Binding request failed">
-          {error}
+      {notice ? (
+        <Alert variant="warning" title="Check this first">
+          {notice}
         </Alert>
       ) : null}
+      {failure ? <ErrorAlert failure={failure} /> : null}
       {status ? (
         <Alert variant="info" title="TenantServiceBinding">
-          Status: {status}
-          {bindingId ? (
-            <>
-              {' '}
-              · id <code>{bindingId}</code>
-            </>
-          ) : null}
-          . Applications pin this exact version at draft create; silent repoint is forbidden
-          (Constitution #9).
+          Status: {status}. Applications pin this exact version at draft create; silent repoint is
+          forbidden (Constitution #9).
         </Alert>
       ) : null}
       {labEngSealed ? (
@@ -129,15 +125,11 @@ export function BindingDesk() {
         </Alert>
       ) : null}
       <Alert variant="warning" title="Maker-checker required">
-        Publish needs an APPROVED CMP-051 request from a different principal than the maker. Pins
-        are authored in Studio and frozen at publish; empty pins here only create a draft shell.
+        Publish needs an APPROVED CMP-051 request from a different principal than the maker.
         In-flight applications keep their pins — silent repoint is forbidden (Constitution #9). Lab
-        eng seal ≠ G6 tsb_immutability_sealed (remains false until owner SF-60).
+        eng seal ≠ G6 tsb_immutability_sealed, which stays false until owner SF-60.
       </Alert>
-      <Button onClick={() => void create()}>Create draft binding</Button>
-      <Button variant="outline-primary" onClick={() => void publish()}>
-        Publish (requires checker approval)
-      </Button>
+      <Button onClick={() => void publish()}>Publish (requires checker approval)</Button>
       <Button variant="outline-primary" onClick={() => void proveLabEngSeal()}>
         Prove lab eng seal
       </Button>

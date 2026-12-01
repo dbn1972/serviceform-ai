@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   assertAllowedUpload,
   isTechnicallyAccepted,
   sanitizeFileName,
   sha256Hex,
   toDeficiencyEvidence,
+  uploadEvidenceDocument,
+  UNREADABLE_FILE_MESSAGE,
   type DocumentView,
 } from '../lib/portal/documents';
 import { crossSiteRefusal } from '../lib/portal/platform';
@@ -78,4 +80,60 @@ describe('citizen document upload helpers (SF-49)', () => {
     const refused = crossSiteRefusal(plain, { allowMultipart: true });
     expect(refused?.status).toBe(415);
   });
+});
+
+describe('corrupt file message (UAT A19a)', () => {
+  const API = 'http://platform.test';
+  const citizen = {
+    token: 'T'.repeat(43),
+    citizen_id: '99999999-8888-4777-8666-555555555555',
+  } as never;
+  const bytes = new TextEncoder().encode('%PDF-1.7 corrupt');
+
+  async function upload(failAt: 'complete' | 'scan' | 'rejected') {
+    process.env['SF_API_BASE_URL'] = API;
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      const path = url.replace(API, '');
+      const ok = (status: number, body: Record<string, unknown>) =>
+        new Response(JSON.stringify(body), { status });
+      if (path === '/v1/documents/upload-sessions')
+        return ok(201, {
+          session_id: 's',
+          document_id: 'd'.repeat(8) + '-dddd-4ddd-8ddd-' + 'd'.repeat(12),
+          upload: { method: 'PUT', url: 'sim://u' },
+        });
+      if (path === '/v1/simulated/document-puts') return ok(200, {});
+      if (path.endsWith('/complete'))
+        return failAt === 'complete'
+          ? ok(422, { error_code: 'SF-EVD-002', message: 'Evidence expired or invalid' })
+          : ok(200, { status: 'SCAN_PENDING' });
+      if (path.startsWith('/v1/simulated/document-scans/'))
+        return failAt === 'scan'
+          ? ok(422, { error_code: 'SF-EVD-002', message: 'Evidence expired or invalid' })
+          : ok(200, {});
+      if (init.method === undefined || init.method === 'GET')
+        return ok(200, { document_id: 'x', status: 'REJECTED', technically_accepted: false });
+      return ok(404, {});
+    });
+    return uploadEvidenceDocument(citizen, {
+      bytes,
+      contentType: 'application/pdf',
+      fileName: 'bad.pdf',
+      idempotencyKey: 'k',
+    });
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(['complete', 'scan', 'rejected'] as const)(
+    '%s failure shows the plain sentence',
+    async (at) => {
+      const result = await upload(at);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.message).toBe(UNREADABLE_FILE_MESSAGE);
+        expect(result.message).not.toMatch(/expired/i);
+      }
+    },
+  );
 });

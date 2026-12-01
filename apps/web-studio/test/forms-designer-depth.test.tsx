@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { templateById } from '@serviceform/service-templates';
 import {
   addField,
@@ -200,6 +201,37 @@ describe('Studio forms designer depth: conditions', () => {
     expect(html).toContain('Shown when “Email” has an answer');
     expect(html).toContain('Digits only, 4 characters');
     expect(html).toContain('aria-label="Duplicate section Details"');
+  });
+});
+
+describe('Studio forms designer: hydration-safe step tab ids (UAT A19b)', () => {
+  it('derives step tab ids from useId and position, never from random step ids', () => {
+    const render = (form: ReturnType<typeof identityForm>) =>
+      renderToStaticMarkup(
+        <DesignerCanvas
+          form={form}
+          stepIndex={0}
+          onStepIndex={noop}
+          selection={{ kind: 'form' }}
+          issues={lintForm(form)}
+          readOnly={false}
+          handlers={canvasHandlers}
+        />,
+      );
+    const first = identityForm();
+    const second = identityForm();
+    second.steps = second.steps.map((st, i) => ({
+      ...st,
+      id: `step-random-${i}-${randomUUID()}`,
+    }));
+    const a = render(first);
+    const b = render(second);
+    const ids = (html: string) => [...html.matchAll(/ id="([^"]*step-tab-\d+)"/g)].map((m) => m[1]);
+    expect(ids(a).length).toBeGreaterThan(0);
+    expect(ids(a)).toEqual(ids(b));
+    expect(a).not.toContain('step-tab-step-');
+    const labelledBy = /role="tabpanel" aria-labelledby="([^"]+)"/.exec(a)?.[1];
+    expect(ids(a)).toContain(labelledBy);
   });
 });
 

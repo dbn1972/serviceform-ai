@@ -3,7 +3,8 @@ import { errorEntry } from '@serviceform/contracts';
 export class Cmp004Error extends Error {
   readonly code: string;
   readonly statusCode: number;
-  readonly details: { code: string; pointer?: string; message?: string }[] | undefined;
+  readonly details:
+    { code: string; pointer?: string; message?: string; retry_after_ms?: number }[] | undefined;
 
   constructor(
     code: string,

@@ -1,7 +1,16 @@
 'use client';
 
-import { Alert, Button, Card } from '@serviceform/ui-ux4g';
+import { Button, Card, ErrorAlert, type PlainFailure } from '@serviceform/ui-ux4g';
 import { useCallback, useEffect, useState } from 'react';
+
+import { failureFrom, unreachableFailure } from '../lib/failure';
+
+const ANALYTICS_CONTEXT = {
+  action: 'load metric definitions',
+  subject: 'metric definition',
+  forbiddenNext:
+    'Open Session and sign in as the tenant admin (TENANT_ADMIN_STUDIO), or ask a tenant admin to grant you analytics access.',
+};
 
 interface MetricDefinition {
   definition_id: string;
@@ -14,27 +23,29 @@ interface MetricDefinition {
 
 export function AnalyticsDesk() {
   const [defs, setDefs] = useState<MetricDefinition[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<PlainFailure | null>(null);
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
     await fetch('/api/platform/lab/m08/ensure', { method: 'POST' }).catch(() => undefined);
-    const res = await fetch('/api/platform/analytics/metric-definitions', { cache: 'no-store' });
-    if (res.status === 401) {
-      setError('Sign in as a tenant admin or ops analyst session.');
+    let res: Response;
+    try {
+      res = await fetch('/api/platform/analytics/metric-definitions', { cache: 'no-store' });
+    } catch {
+      setError(unreachableFailure(ANALYTICS_CONTEXT));
       setLoaded(true);
       return;
     }
-    const body = (await res.json()) as {
+    const body = (await res.json().catch(() => ({}))) as {
       definitions?: MetricDefinition[];
       items?: MetricDefinition[];
       error_code?: string;
       message?: string;
     };
     if (!res.ok) {
-      setError(body.message ?? body.error_code ?? 'Unable to load metric definitions');
+      setError(failureFrom(res.status, body, ANALYTICS_CONTEXT));
       setLoaded(true);
       return;
     }
@@ -61,11 +72,7 @@ export function AnalyticsDesk() {
         Published metric definitions only. Aggregates never carry person-level fields. Search
         indexing remains a SIMULATED lab mirror until a REAL connector is bound.
       </p>
-      {error ? (
-        <Alert variant="error" title="Analytics failed">
-          {error}
-        </Alert>
-      ) : null}
+      {error ? <ErrorAlert failure={error} /> : null}
       <div className="sf-actions">
         <Button variant="outline-primary" disabled={busy} onClick={() => void refresh()}>
           {busy ? 'Refreshing…' : 'Refresh definitions'}

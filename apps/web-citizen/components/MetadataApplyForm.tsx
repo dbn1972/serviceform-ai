@@ -48,6 +48,12 @@ import {
 } from 'react';
 import { citizenPolicyText } from '../lib/citizen-policy-text';
 import { markJustSubmitted } from '../lib/just-submitted';
+import {
+  INDICATIVE_NOT_A_DECISION,
+  evaluateIndicativeChecks,
+  indicativeTitle,
+} from '../lib/portal/indicative';
+import { findDuplicateApplication, type DuplicateWarning } from '../lib/portal/duplicates';
 import { EvidenceUploadField, fileKind, type EvidenceUploadValue } from './EvidenceUploadField';
 import { ErrorSummary, FormAlert, type FormAlertTone } from './FormFeedback';
 import { useCitizen } from './RequireCitizenSession';
@@ -159,6 +165,25 @@ async function savedUpload(data: FormData): Promise<EvidenceUploadValue | null> 
  * as a CMP-015 DRAFT on every step, so the citizen can leave and resume from My applications.
  */
 export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
+  const [duplicate, setDuplicate] = useState<DuplicateWarning | null>(null);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      try {
+        const res = await fetch('/api/portal/applications', { cache: 'no-store' });
+        if (!res.ok) return;
+        const body = (await res.json()) as {
+          applications?: { id: string; catalogue_id: string; status: string }[];
+        };
+        if (live) setDuplicate(findDuplicateApplication(body.applications ?? [], catalogueId));
+      } catch {
+        // A failed lookup only hides an advisory warning; it never blocks the applicant.
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [catalogueId]);
   const router = useRouter();
   const citizen = useCitizen();
   const [loaded, setLoaded] = useState<FormResponse | null>(null);
@@ -428,10 +453,7 @@ export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
   const isLast = stepIndex === steps.length - 1;
   const reviewIndex = steps.findIndex((s) => s.review);
   const hasEvidence = Boolean(schema.properties?.['evidence_file_name']);
-  const checks = loaded.service.indicative_checks.map((c) => {
-    const value = getAt(data, c.pointer);
-    return { ...c, value, pass: typeof value === 'number' && value >= c.minimum };
-  });
+  const checks = evaluateIndicativeChecks(loaded.service.indicative_checks, data);
   const policy = loaded.service.policy;
 
   function payloadOf(current: FormData): FormData {
@@ -805,6 +827,17 @@ export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
         onFocus={keepFocusClear}
         aria-labelledby="sf-step-heading"
       >
+        {duplicate ? (
+          <FormAlert
+            tone="warning"
+            title={duplicate.title}
+            action={duplicate.action}
+            testId="duplicate-warning"
+          >
+            {duplicate.message}
+          </FormAlert>
+        ) : null}
+
         {notice ? (
           <div ref={noticeRef} tabIndex={-1} data-testid="apply-notice">
             <FormAlert tone={notice.tone} title={notice.title} action={notice.action}>
@@ -855,10 +888,9 @@ export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
                   <FormAlert
                     key={c.pointer}
                     tone={c.pass ? 'success' : 'warning'}
-                    title={c.pass ? 'Indicative check: met' : 'Indicative check: not met'}
+                    title={indicativeTitle(c.pass)}
                   >
-                    {c.label}. You entered {String(c.value ?? '—')}. This is not a decision: the
-                    officer decides after verification.
+                    {c.label}. You entered {String(c.value ?? '—')}. {INDICATIVE_NOT_A_DECISION}
                   </FormAlert>
                 ))}
                 <Ux4gFormReview

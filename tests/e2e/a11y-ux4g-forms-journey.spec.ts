@@ -451,6 +451,14 @@ test.describe('officer queue and review of a submitted application', () => {
     await settle(page);
     expect(await audit(page, 'officer-review')).toEqual({});
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-    await tabTo(page, page.getByRole('button', { name: /Approve/i }).first(), 150);
+    // A13: scrutiny HUMAN_TASK shows Forward; approving desk shows Approve.
+    const deskAction = page.getByRole('button', { name: /Forward for approval|Approve/i }).first();
+    const deadline = Date.now() + 90_000;
+    while (Date.now() < deadline) {
+      if (await deskAction.isVisible().catch(() => false)) break;
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForTimeout(1_500);
+    }
+    await tabTo(page, deskAction, 150);
   });
 });

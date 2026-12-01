@@ -9,6 +9,7 @@
 import { randomInt } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { withEvidenceIfRequired } from './helpers/evidence-upload';
+import { officerCompleteMultiDeskApproval } from './helpers/officer-desk';
 
 const CITIZEN = 'http://127.0.0.1:3000';
 const OFFICER = 'http://127.0.0.1:3001';
@@ -72,19 +73,6 @@ async function officerSignIn(page: Page): Promise<void> {
   await expect(page).toHaveURL(`${OFFICER}/applications`);
 }
 
-/** SAMPLE_LAB multi-desk: scrutiny HUMAN_TASK → Forward, then approving desk → Approve. */
-async function officerCompleteMultiDeskApproval(page: Page): Promise<void> {
-  const forward = page.getByRole('button', { name: 'Forward for approval' });
-  const approve = page.getByRole('button', { name: 'Approve' });
-  await expect(forward.or(approve)).toBeVisible({ timeout: 60_000 });
-  if (await forward.isVisible()) {
-    await forward.click();
-    await expect(page.getByText(/Forwarded to the approving desk/i)).toBeVisible();
-    await expect(approve).toBeVisible({ timeout: 60_000 });
-  }
-  await approve.click();
-}
-
 async function cookieFor(page: Page, name: string): Promise<string> {
   const cookies = await page.context().cookies();
   const hit = cookies.find((c) => c.name === name);
@@ -124,9 +112,9 @@ async function completeSimPaymentIfRequired(
   expect(body.certified).toBe(false);
   expect(body.g6_issued).toBe(false);
   expect(['SUBMITTED', 'ACTION_REQUIRED']).toContain(body.application?.status);
-  expect(['RECEIVED', 'UNDER_SCRUTINY', 'DECISION_PENDING', 'SUBMITTED']).toContain(
-    body.application?.platform_state,
-  );
+  // CAPTURED → MARK_RECEIVED → ENTER_SCRUTINY (LabPaymentWorkflowSignalPort); RECEIVED alone
+  // left no HUMAN_TASK for IND-EDU-004.
+  expect(['UNDER_SCRUTINY', 'DECISION_PENDING']).toContain(body.application?.platform_state);
 }
 
 test.describe('SAMPLE_LAB certificate representatives — form load + submit API', () => {

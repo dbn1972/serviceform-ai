@@ -28,7 +28,7 @@ export const SAMPLE_LAB_PRIVACY_REQUEST_TYPES = [
     code: 'CONSENT_WITHDRAWAL',
     label: 'Withdraw consent',
     description:
-      'Request withdrawal of a granted purpose consent (orchestrated; not direct CMP-030 withdraw)',
+      'Ask to withdraw a consent you gave. The request is reviewed; it is not withdrawn instantly',
   },
   {
     code: 'RESTRICT',
@@ -43,17 +43,17 @@ export const SAMPLE_LAB_PRIVACY_SCOPE_TEMPLATES = [
   {
     owner_component: 'CMP-030',
     scope_ref: 'consent.purpose.SAMPLE_LAB_PROFILE_PREFILL',
-    label: 'Profile prefill consent (CMP-030)',
+    label: 'Consent to prefill your details',
   },
   {
     owner_component: 'CMP-005',
     scope_ref: 'profile.claims.synthetic',
-    label: 'Citizen profile claims (CMP-005)',
+    label: 'Your saved profile details',
   },
   {
     owner_component: 'CMP-015',
     scope_ref: 'application.case.owned',
-    label: 'Your applications (CMP-015)',
+    label: 'Your applications',
   },
 ] as const;
 
@@ -102,5 +102,27 @@ export function scopeTemplateLabel(ownerComponent: string, scopeRef: string): st
   const hit = SAMPLE_LAB_PRIVACY_SCOPE_TEMPLATES.find(
     (s) => s.owner_component === ownerComponent && s.scope_ref === scopeRef,
   );
-  return hit?.label ?? `${ownerComponent}:${scopeRef}`;
+  return hit?.label ?? 'Other personal data';
+}
+
+const RETENTION_KIND_LABELS: Record<string, string> = {
+  ApplicationCase: 'Your applications',
+  CitizenProfile: 'Your saved profile details',
+  Consent: 'Your consents',
+};
+
+const RETENTION_ELIGIBILITY_LABELS: Record<string, string> = {
+  ACTIVE_ONLY_UNTIL_OWNER_PERIOD:
+    'Kept while in use. It cannot be archived or deleted until the department sets a period.',
+};
+
+/** Plain-language retention row text; never shows internal resource kinds or enum codes. */
+export function retentionKindLabel(resourceKind: string): string {
+  return RETENTION_KIND_LABELS[resourceKind] ?? 'Other personal data';
+}
+
+export function retentionEligibilityLabel(eligibility: string): string {
+  return (
+    RETENTION_ELIGIBILITY_LABELS[eligibility] ?? 'Handled under the department retention rules.'
+  );
 }

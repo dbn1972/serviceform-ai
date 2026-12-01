@@ -75,6 +75,8 @@ export interface AuthzDecisionInput {
     resource_type: string;
     tenant_id: string | null;
     classification?: 'TENANT_SCOPED';
+    /** Required for citizen_owner_grants (OPA citizen.rego). */
+    owner_id?: string;
   };
   action: string;
   environment?: { trace_id?: string };

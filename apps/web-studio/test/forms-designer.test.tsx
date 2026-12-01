@@ -9,7 +9,7 @@ import { assertPlatformPath } from '../lib/bff';
 import { historyReducer, type History } from '../lib/designer-history';
 import { designerSource, nextMinor } from '../lib/designer-source';
 import { handleReadSession, SESSION_COOKIE } from '../lib/handlers';
-import { explain } from '../lib/studio-api';
+import { describeFailure, explain } from '../lib/studio-api';
 import { templateById } from '@serviceform/service-templates';
 
 const DOC = '0d15ba00-00c1-4000-8000-0d15ba0000c1';
@@ -139,4 +139,21 @@ describe('Studio BFF additions', () => {
       'The platform returned an error. (SF-X)',
     );
   });
+});
+
+describe('Studio publish failures in plain language (UAT A11)', () => {
+  it.each([
+    [400, 'SF-SYS-003', /did not accept/],
+    [403, 'SF-AUTH-002', /not allowed/],
+    [404, 'SF-APP-001', /No service binding with this id/],
+    [500, 'SF-SYS-004', /did not answer/],
+  ])(
+    'Load binding %i shows an actionable message and keeps the code in details',
+    (status, code, text) => {
+      const f = describeFailure({ status, code, details: [] }, 'base');
+      expect(`${f.title} ${f.reason}`).toMatch(text);
+      expect(`${f.title} ${f.reason} ${f.next}`).not.toContain(code);
+      expect(f.technical).toContain(`Error code: ${code}`);
+    },
+  );
 });
