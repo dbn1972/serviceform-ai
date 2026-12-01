@@ -14,7 +14,7 @@ services:
     # PG 18+ official image: PGDATA is /var/lib/postgresql/18/docker and VOLUME is
     # /var/lib/postgresql (not .../data). Major upgrade: recreate the named volume
     # (`docker compose ... down -v`) — do not reuse a PG 16 data directory.
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_USER: ${SF_LOCAL_PG_USER:?run scripts/dev/init-local-env.sh}
       POSTGRES_PASSWORD: ${SF_LOCAL_PG_PASSWORD:?run scripts/dev/init-local-env.sh}
