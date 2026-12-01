@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   labHumanTaskPort,
   labPrincipalScopePort,
   readLabAssignmentScope,
+  toCmp017Assignment,
 } from '../src/platform/tasks.js';
 
 const ORG = '0d15ba00-0a01-4000-8000-0d15ba000a01';
@@ -53,16 +54,42 @@ describe('SF-46 SAMPLE_LAB HumanTask bridge', () => {
     ).toEqual({});
   });
 
+  it('strips claim_mode before CMP-017 create (graph assignment keys)', () => {
+    expect(
+      toCmp017Assignment({
+        role_code: 'SAMPLE_LAB_SCRUTINY_OFFICER',
+        organisation_id: ORG,
+        jurisdiction_id: JUR,
+        claim_mode: 'CLAIM',
+        office_id: null,
+      }),
+    ).toEqual({
+      role_code: 'SAMPLE_LAB_SCRUTINY_OFFICER',
+      organisation_id: ORG,
+      jurisdiction_id: JUR,
+      office_id: null,
+    });
+  });
+
   it('create and cancelClose call CMP-017; missing active task on cancel is a no-op', async () => {
     const calls: string[] = [];
+    const createTask = vi.fn(
+      async (_ctx: unknown, body: { assignment?: Record<string, unknown> }) => {
+        calls.push('create');
+        expect(body.assignment).not.toHaveProperty('claim_mode');
+        expect(body.assignment).toMatchObject({
+          role_code: 'SAMPLE_LAB_SCRUTINY_OFFICER',
+          organisation_id: ORG,
+          jurisdiction_id: JUR,
+        });
+        return { status: 201, body: { task_id: 't1' } };
+      },
+    );
     const port = labHumanTaskPort({
       workloadRoles: ['SAMPLE_LAB_WORKFLOW_SEQUENCER'],
       refuse: (code) => new Error(code),
       service: () => ({
-        createTask: async () => {
-          calls.push('create');
-          return { status: 201, body: { task_id: 't1' } };
-        },
+        createTask,
         findActiveByNode: async () => {
           calls.push('find');
           return null;
@@ -87,6 +114,7 @@ describe('SF-46 SAMPLE_LAB HumanTask bridge', () => {
         role_code: 'SAMPLE_LAB_SCRUTINY_OFFICER',
         organisation_id: ORG,
         jurisdiction_id: JUR,
+        claim_mode: 'CLAIM',
       },
       idempotency_key: 'wf.app.WAIT_UNDER_SCRUTINY.1.create',
     });
@@ -96,5 +124,6 @@ describe('SF-46 SAMPLE_LAB HumanTask bridge', () => {
       idempotency_key: 'wf.app.WAIT_UNDER_SCRUTINY.1.close',
     });
     expect(calls).toEqual(['create', 'find']);
+    expect(createTask).toHaveBeenCalledOnce();
   });
 });

@@ -86,7 +86,8 @@ export function drainErrorCode(consumer: string, err: unknown): string {
     .replace(/[^A-Z0-9_]/g, '_');
   let out = '';
   for (let i = 0; i < raw.length && out.length < 64; i += 1) {
-    const ch = raw[i]!;
+    const ch = raw.charAt(i);
+    if (!ch) break;
     if (out.length === 0) {
       if (ch >= 'A' && ch <= 'Z') out += ch;
       continue;

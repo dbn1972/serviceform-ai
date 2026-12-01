@@ -97,6 +97,23 @@ function idem(key: string, endpoint: string) {
   return { key, endpoint, fingerprint: key };
 }
 
+/** CMP-017 ASSIGNMENT_KEYS only — drop graph-only fields such as claim_mode (CMP-016). */
+const CMP017_ASSIGNMENT_KEYS = [
+  'role_code',
+  'organisation_id',
+  'office_id',
+  'jurisdiction_id',
+  'service_scope_id',
+] as const;
+
+export function toCmp017Assignment(raw: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of CMP017_ASSIGNMENT_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(raw, key)) out[key] = raw[key];
+  }
+  return out;
+}
+
 /**
  * CMP-016 HumanTaskPort backed by CMP-017. Create uses TASK_CREATE (SYSTEM sequencer). Cancel-close
  * looks up the active task by application + node; already-terminal is a no-op (idempotent leave).
@@ -123,12 +140,14 @@ export function labHumanTaskPort(deps: {
   return {
     async create(ctx, request) {
       const rc = workflowToRequestContext(ctx, deps.workloadRoles);
+      // CMP-016 graph assignments may carry claim_mode; CMP-017 ASSIGNMENT_KEYS reject it.
+      const assignment = toCmp017Assignment(request.assignment);
       const res = await deps.service().createTask(
         rc,
         {
           application_id: request.application_id,
           workflow_node_id: request.workflow_node_id,
-          assignment: request.assignment,
+          assignment,
         },
         idem(request.idempotency_key, 'POST /v1/tasks'),
       );

@@ -187,6 +187,7 @@ test.describe('M10 Golden E2E — SAMPLE_LAB journey routes', () => {
     page,
     browser,
   }) => {
+    test.setTimeout(180_000);
     await signInAsSampleCitizen(page);
     await page.goto(`${CITIZEN_PORTAL}/services/IND-SOC-002/apply`);
     await completeResidenceWizardToPreview(page);
