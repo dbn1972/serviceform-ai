@@ -3,7 +3,7 @@ import {
   type PlatformApplication,
 } from '../../../../../lib/portal/applications';
 import { catalogueIdForCase } from '../../../../../lib/portal/catalogue-resolve';
-import { readIssuance, readWorkingData } from '../../../../../lib/portal/cases';
+import { readIssuance, readRejection, readWorkingData } from '../../../../../lib/portal/cases';
 import { currentCitizen, isUuid, json, platform, relay } from '../../../../../lib/portal/platform';
 
 export const runtime = 'nodejs';
@@ -31,6 +31,7 @@ export async function GET(request: Request, ctx: Ctx) {
       await readWorkingData(citizen, id),
       await readIssuance(citizen, app),
       catalogueIdForCase(app),
+      await readRejection(citizen, app),
     ),
     source: 'PLATFORM',
     g6_issued: false,

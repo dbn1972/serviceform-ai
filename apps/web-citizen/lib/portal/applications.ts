@@ -1,3 +1,7 @@
+import {
+  appealCtaAvailable,
+  type RecordedRejection,
+} from '@serviceform/m10-sample-lab/reject-reason-catalogue';
 /** CMP-015 legal states (SF-CON-APPLICATION-CASE-SM). */
 export type CaseState =
   | 'DRAFT'
@@ -75,6 +79,11 @@ export interface PortalApplication extends Partial<ResidenceForm> {
   eligibility: 'NOT_EVALUATED';
   digilocker: PortalDigiLocker;
   credential_id?: string;
+  /** Recorded REJECT reason (UAT A7), mapped from the CMP-015 transition's `reason_code`. */
+  rejection_reason?: string;
+  rejection_reason_code?: string;
+  /** True only when CMP-028 appeal is configured for this service (never assumed). */
+  appeal_available?: boolean;
 }
 
 export type DigiLockerStatus =
@@ -136,6 +145,7 @@ export function toPortalApplication(
   data: Partial<ResidenceForm> | Record<string, unknown> | null,
   issuance: IssuanceProjection | null = null,
   catalogueId = 'IND-SOC-002',
+  rejection: RecordedRejection | null = null,
 ): PortalApplication {
   const dl = issuance?.digilocker;
   return {
@@ -160,5 +170,12 @@ export function toPortalApplication(
         }
       : NOT_REQUESTED,
     ...(issuance?.credential ? { credential_id: issuance.credential.credential_id } : {}),
+    ...(rejection
+      ? {
+          rejection_reason: rejection.citizen_message,
+          rejection_reason_code: rejection.reason_code,
+          appeal_available: appealCtaAvailable(),
+        }
+      : {}),
   };
 }

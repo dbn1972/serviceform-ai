@@ -1,4 +1,8 @@
 import { issuanceApplies, type IssuanceProjection, type PlatformApplication } from './applications';
+import {
+  rejectionFromTransitions,
+  type RecordedRejection,
+} from '@serviceform/m10-sample-lab/reject-reason-catalogue';
 import { platform, type Citizen, type PlatformResponse } from './platform';
 
 export async function readWorkingData(
@@ -40,4 +44,21 @@ export async function readIssuance(
     token: citizen.token,
   });
   return res.status === 200 ? (res.body as unknown as IssuanceProjection) : null;
+}
+
+/**
+ * Recorded REJECT reason for the applicant's own case, read from CMP-015 transitions under the
+ * citizen's session (OPA owner grant). Null unless the case is rejected; any refusal reads as
+ * "no reason shown" rather than failing the page.
+ */
+export async function readRejection(
+  citizen: Citizen,
+  app: PlatformApplication,
+): Promise<RecordedRejection | null> {
+  if (app.state !== 'REJECTED' && app.state !== 'CLOSED') return null;
+  const res = await platform('GET', `/v1/applications/${app.application_id}/transitions`, {
+    token: citizen.token,
+  });
+  if (res.status !== 200 || !Array.isArray(res.body['transitions'])) return null;
+  return rejectionFromTransitions(res.body['transitions'] as Record<string, unknown>[]);
 }

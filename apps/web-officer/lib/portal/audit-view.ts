@@ -67,13 +67,17 @@ export function auditTrailDepth(transitions: readonly CaseTransitionView[]): {
   total: number;
   by_command: Record<string, number>;
   deficiency_loop_events: number;
+  /** Completed or open loops = RAISE_DEFICIENCY transitions only (response/close are not loops). */
+  deficiency_loops: number;
   has_human_decision: boolean;
 } {
   const by_command: Record<string, number> = {};
   let deficiency_loop_events = 0;
+  let deficiency_loops = 0;
   let has_human_decision = false;
   for (const t of transitions) {
     by_command[t.command] = (by_command[t.command] ?? 0) + 1;
+    if (t.command === 'RAISE_DEFICIENCY') deficiency_loops += 1;
     if (
       t.command === 'RAISE_DEFICIENCY' ||
       t.command === 'RECORD_CITIZEN_RESPONSE' ||
@@ -89,6 +93,7 @@ export function auditTrailDepth(transitions: readonly CaseTransitionView[]): {
     total: transitions.length,
     by_command,
     deficiency_loop_events,
+    deficiency_loops,
     has_human_decision,
   };
 }

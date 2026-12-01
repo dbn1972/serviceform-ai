@@ -228,3 +228,39 @@ export function crossSiteRefusal(request: Request): Response | null {
   }
   return null;
 }
+
+export interface PlatformBytes {
+  status: number;
+  bytes: Uint8Array | null;
+  contentType: string | null;
+}
+
+/** Binary GET to the platform (evidence viewer). Same auth/headers as `platform`; no body parse. */
+export async function platformBytes(
+  path: string,
+  opts: { token: string; from?: Request },
+): Promise<PlatformBytes> {
+  const headers: Record<string, string> = {
+    accept: '*/*',
+    'x-correlation-id': randomUUID(),
+    authorization: `Bearer ${opts.token}`,
+  };
+  const client = opts.from ? observedClientAddress(opts.from) : undefined;
+  if (client) headers['x-forwarded-for'] = client;
+  try {
+    const res = await fetch(`${apiBase()}${path}`, {
+      method: 'GET',
+      headers,
+      redirect: 'error',
+      cache: 'no-store',
+    });
+    if (res.status !== 200) return { status: res.status, bytes: null, contentType: null };
+    return {
+      status: 200,
+      bytes: new Uint8Array(await res.arrayBuffer()),
+      contentType: res.headers.get('content-type'),
+    };
+  } catch {
+    return { status: 503, bytes: null, contentType: null };
+  }
+}

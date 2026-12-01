@@ -1,5 +1,9 @@
 import { platform, type Officer, type PlatformResponse } from './platform';
 import type { CasePinGraph } from './pin-view';
+import {
+  rejectionFromTransitions,
+  type RecordedRejection,
+} from '@serviceform/m10-sample-lab/reject-reason-catalogue';
 
 export type { CasePinGraph } from './pin-view';
 export { orderedCasePins, PIN_DISPLAY_ORDER, PIN_LABELS } from './pin-view';
@@ -76,10 +80,13 @@ export function toWorkbenchApplication(
   app: PlatformApplication,
   data: Record<string, unknown> | null,
   issuance: IssuanceProjection | null = null,
+  rejection: RecordedRejection | null = null,
 ) {
   const catalogueId = catalogueIdForOfficerCase(app);
   return {
     ...(data ?? {}),
+    // Every submitted answer, unmodified, for the officer review screen (UAT A6).
+    answers: data ?? {},
     id: app.application_id,
     ...(catalogueId ? { catalogue_id: catalogueId } : {}),
     status: workbenchStatus(app.state, issuance),
@@ -95,7 +102,23 @@ export function toWorkbenchApplication(
     digilocker: issuance?.digilocker ?? { mode: 'SIMULATED', status: 'NOT_REQUESTED' },
     ...(issuance?.credential ? { credential_id: issuance.credential.credential_id } : {}),
     ...(issuance?.issuance_error ? { issuance_error: issuance.issuance_error } : {}),
+    ...(rejection
+      ? { rejection_reason_code: rejection.reason_code, rejection_reason: rejection.label }
+      : {}),
   };
+}
+
+/** Recorded REJECT reason from the CMP-015 transition trail; null unless the case is rejected. */
+export async function readRejection(
+  officer: Officer,
+  app: PlatformApplication,
+): Promise<RecordedRejection | null> {
+  if (app.state !== 'REJECTED' && app.state !== 'CLOSED') return null;
+  const res = await platform('GET', `/v1/applications/${app.application_id}/transitions`, {
+    token: officer.token,
+  });
+  if (res.status !== 200 || !Array.isArray(res.body['transitions'])) return null;
+  return rejectionFromTransitions(res.body['transitions'] as Record<string, unknown>[]);
 }
 
 export function issuanceApplies(state: string): boolean {
@@ -158,7 +181,18 @@ export async function decide(
   officer: Officer,
   start: PlatformApplication,
   action: DecisionAction,
+  /** Published reject-catalogue code; required for REJECT, stored on the case transition. */
+  rejectReasonCode?: string,
 ): Promise<{ ok: true; app: PlatformApplication } | { ok: false; res: PlatformResponse }> {
+  if (action === 'REJECT' && !rejectReasonCode) {
+    return {
+      ok: false,
+      res: {
+        status: 400,
+        body: { error_code: 'SF-SYS-003', message: 'A rejection reason is required' },
+      },
+    };
+  }
   let app = start;
   for (let guard = 0; guard < 4 && INTAKE_TO_DECISION[app.state]; guard += 1) {
     const step = await command(officer, app, {
@@ -194,7 +228,7 @@ export async function decide(
   return command(officer, app, {
     command: action === 'APPROVE' ? 'RECORD_APPROVED' : 'RECORD_REJECTED',
     decision: { decision_maker: 'HUMAN' },
-    ...(action === 'REJECT' ? { reason_code: 'OFFICER_REJECTED' } : {}),
+    ...(action === 'REJECT' ? { reason_code: rejectReasonCode } : {}),
   });
 }
 

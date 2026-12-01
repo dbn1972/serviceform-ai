@@ -1,10 +1,15 @@
 'use client';
 
 import { Icon, Button, Checkbox, TextInput } from '@serviceform/ui-ux4g';
-import { itemLabel, reasonLabel } from '@serviceform/m10-sample-lab/deficiency-catalogue';
+import {
+  itemLabel,
+  officerNoteFromInstructionRef,
+  reasonLabel,
+} from '@serviceform/m10-sample-lab/deficiency-catalogue';
 import { maskMobile } from '@serviceform/m10-sample-lab/identity-rules';
 import { useCallback, useEffect, useState } from 'react';
-import { GENDER_LABEL, applicationStatus, evidenceLabel, formatDate } from '../lib/ind-soc-002';
+import { caseTimeline } from '../lib/case-timeline';
+import { GENDER_LABEL, applicationStatus, evidenceLabel } from '../lib/ind-soc-002';
 import { forgetJustSubmitted, wasJustSubmitted } from '../lib/just-submitted';
 import { EvidenceUploadField, type EvidenceUploadValue } from './EvidenceUploadField';
 import { FormAlert } from './FormFeedback';
@@ -35,6 +40,8 @@ type App = {
   evidence_mime?: string;
   platform_state?: string;
   rejection_reason?: string;
+  rejection_reason_code?: string;
+  appeal_available?: boolean;
   credential_id?: string;
   digilocker: {
     mode: string;
@@ -53,63 +60,12 @@ type DeficiencyNotice = {
   items: { item_code: string; required: boolean; item_status: string }[];
 };
 
-type Step = { label: string; detail: string; done: boolean; current: boolean };
-
 const STATUS_ICON = {
   info: 'clock',
   success: 'check-circle',
   error: 'alert',
   neutral: 'document',
 } as const;
-
-function timeline(app: App): Step[] {
-  const actionRequired = app.status === 'ACTION_REQUIRED';
-  const paymentRequired = app.status === 'PAYMENT_REQUIRED';
-  const decided = ['APPROVED', 'ISSUED', 'REJECTED'].includes(app.status);
-  const issued = app.status === 'ISSUED';
-  const published = app.digilocker.status === 'PUBLISHED';
-  return [
-    { label: 'Submitted', detail: formatDate(app.created_at), done: true, current: false },
-    {
-      label: paymentRequired ? 'Fee payment' : 'Fee',
-      detail: paymentRequired
-        ? 'SAMPLE_LAB DUMMY fee due (SIMULATED)'
-        : decided || app.status === 'SUBMITTED' || actionRequired
-          ? 'Paid or not required'
-          : 'Pending',
-      done: !paymentRequired,
-      current: paymentRequired,
-    },
-    {
-      label: actionRequired
-        ? 'Action required'
-        : app.status === 'REJECTED'
-          ? 'Not approved'
-          : 'Officer decision',
-      detail: actionRequired
-        ? 'More information requested'
-        : decided
-          ? app.status === 'REJECTED'
-            ? 'Decision recorded'
-            : 'Approved'
-          : 'Under review',
-      done: decided,
-      current: app.status === 'SUBMITTED' || actionRequired,
-    },
-    {
-      label: 'Certificate issued',
-      detail: issued ? 'Credential ready' : 'Pending',
-      done: issued,
-      current: app.status === 'APPROVED',
-    },
-    {
-      label: 'Saved to DigiLocker',
-      detail: published ? 'SIMULATED publish' : 'After issue',
-      done: published,
-      current: issued && !published,
-    },
-  ];
-}
 
 export function CertificateDetail({ id }: { id: string }) {
   const [justSubmitted] = useState(() => wasJustSubmitted(id));
@@ -240,7 +196,7 @@ export function CertificateDetail({ id }: { id: string }) {
           </p>
         </div>
         <ol className="sf-timeline" aria-label="Application progress">
-          {timeline(app).map((step) => (
+          {caseTimeline(app).map((step) => (
             <li
               key={step.label}
               className={step.done ? 'sf-done' : undefined}
@@ -268,6 +224,13 @@ export function CertificateDetail({ id }: { id: string }) {
           <FormAlert tone="warning" title="Action needed — more information requested">
             {reasonLabel(openDeficiency.reason_code)}. Please provide the documents listed below and
             submit your response. Uploads are stored in the sample lab (technical accept only).
+            {officerNoteFromInstructionRef(openDeficiency.instruction_ref) ? (
+              <>
+                {' '}
+                Note from the office:{' '}
+                {officerNoteFromInstructionRef(openDeficiency.instruction_ref)}
+              </>
+            ) : null}
           </FormAlert>
         ) : null}
         {app.status === 'ACTION_REQUIRED' && !openDeficiency ? (
@@ -279,6 +242,7 @@ export function CertificateDetail({ id }: { id: string }) {
         {app.status === 'REJECTED' ? (
           <FormAlert tone="error" title="Application not approved">
             {app.rejection_reason ?? 'The officer recorded a decision on this application.'}
+            {app.appeal_available ? ' You can appeal this decision.' : null}
           </FormAlert>
         ) : null}
         {app.status === 'APPROVED' ? (

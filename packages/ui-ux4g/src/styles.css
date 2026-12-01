@@ -10619,6 +10619,22 @@ fieldset.ux4g-radio > legend {
   border-top-color: var(--ux4g-color-primary-600);
 }
 
+.sf-evidence-frame {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 24rem;
+  border: var(--ux4g-border-width-sm) solid var(--ux4g-border-color-neutral-subtle);
+  border-radius: var(--ux4g-radius-xl);
+  background: var(--ux4g-bg-neutral-elevated);
+}
+
+img.sf-evidence-frame {
+  min-height: 0;
+  height: auto;
+  object-fit: contain;
+}
+
 .sf-detail-grid {
   display: grid;
   gap: var(--ux4g-gap-6);

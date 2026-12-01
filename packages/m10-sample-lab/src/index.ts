@@ -6,10 +6,27 @@ export {
   SAMPLE_LAB_DEFICIENCY_CATALOGUE,
   itemLabel,
   reasonLabel,
+  OFFICER_NOTE_MAX_BYTES,
+  baseInstructionRef,
+  instructionRefWithOfficerNote,
+  officerNoteFromInstructionRef,
+  officerNoteWithinLimit,
   type DeficiencyCatalogue,
   type DeficiencyCatalogueItem,
   type DeficiencyCatalogueReason,
 } from './deficiency-catalogue';
+export {
+  SAMPLE_LAB_REJECT_REASON_CATALOGUE,
+  appealCtaAvailable,
+  isPublishedRejectReason,
+  rejectReasonCitizenMessage,
+  rejectReasonLabel,
+  rejectionFromTransitions,
+  type RecordedRejection,
+  type RejectAppealConfig,
+  type RejectReason,
+  type RejectReasonCatalogue,
+} from './reject-reason-catalogue';
 export {
   SAMPLE_LAB_GRIEVANCE_CATEGORIES,
   SAMPLE_LAB_GRIEVANCE_ESCALATION,

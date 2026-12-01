@@ -160,11 +160,20 @@ export class StudioRuleEvaluationPort implements RuleEvaluationPortLike {
   ): Promise<{ outcome: string }> {
     void request.rule_ref;
     void request.node_id;
-    const loaded = await this.deps.loadCase(
-      ctx.tenant_id,
-      request.application_id,
-      ctx.correlation_id,
-    );
+    const { outcome } = await this.evaluateAdvisory(ctx, request.application_id);
+    return { outcome };
+  }
+
+  /**
+   * UAT A6: advisory outcome + reason codes for the officer review screen. Same pinned pack and
+   * engine as `evaluate`; never a decision. The caller must already have authorised the officer's
+   * read of the case (OPA via CMP-015) because inputs load under the tenant SYSTEM workload.
+   */
+  async evaluateAdvisory(
+    ctx: { tenant_id: string; correlation_id: string },
+    applicationId: string,
+  ): Promise<AdvisoryRuleOutcome> {
+    const loaded = await this.deps.loadCase(ctx.tenant_id, applicationId, ctx.correlation_id);
     let pack: PublishedRulePackLike;
     try {
       pack = await this.deps.packs.resolve({
@@ -190,6 +199,31 @@ export class StudioRuleEvaluationPort implements RuleEvaluationPortLike {
     if (typeof outcome !== 'string' || !OUTCOME_RE.test(outcome)) {
       throw this.deps.refuse('RULE_OUTCOME_INVALID');
     }
-    return { outcome };
+    const reasonField =
+      typeof payload['reason_codes_field'] === 'string' ? payload['reason_codes_field'] : null;
+    return {
+      outcome,
+      reason_codes: reasonField ? readReasonCodes(result.outputs[reasonField]) : [],
+      rule_pack_id: pack.pack_key,
+      rule_version_id: pack.version_id,
+      content_hash: pack.content_hash,
+      advisory: true,
+    };
   }
+}
+
+export interface AdvisoryRuleOutcome {
+  outcome: string;
+  reason_codes: string[];
+  rule_pack_id: string;
+  rule_version_id: string;
+  content_hash: string;
+  advisory: true;
+}
+
+/** Reason codes are opaque `UPPER_SNAKE` strings from the published pack; anything else is dropped. */
+export function readReasonCodes(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out = raw.filter((v): v is string => typeof v === 'string' && OUTCOME_RE.test(v));
+  return [...new Set(out)].sort();
 }

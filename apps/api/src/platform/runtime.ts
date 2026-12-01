@@ -23,6 +23,8 @@ import type { M06PluginMounts } from '../composition/m06.js';
 import type { M07PluginMounts } from '../composition/m07.js';
 import type { Wave2PluginMounts } from '../composition/wave2.js';
 import type { ReadinessCheck } from '../plugins/health.js';
+import { assertRejectHasReasonCode } from './reject-reason.js';
+import { registerLabRuleAdvisoryRoutes, type RuleAdvisoryEvaluator } from './rule-advisory.js';
 import {
   placementContextResolver,
   type PrincipalPort,
@@ -314,6 +316,8 @@ export interface PlatformLab {
   registerSimulators(app: FastifyInstance): Promise<void>;
   /** CCR-M10-003 `/v1/applications/:id/issuance` (post-approval issuance + status projection). */
   registerIssuance(app: FastifyInstance): Promise<void>;
+  /** UAT A6 `/v1/applications/:id/rule-outcome` (advisory only; officer-only). */
+  registerRuleAdvisory(app: FastifyInstance): Promise<void>;
   /** SF-M10-C-2 CMP-016 Studio authoring routes (`/v1/workflow-graphs/*`, `/v1/workflow-drafts`). */
   registerStudioWorkflow(app: FastifyInstance): Promise<void>;
   /** SF-M10-C-3 CMP-008 Studio test bench (`/v1/rule-packs/test`, ZEN engine, nothing stored). */
@@ -409,6 +413,7 @@ class SequencedApplicationCaseService extends ApplicationCaseService {
     rawBody: unknown,
     rawKey: unknown,
   ) {
+    assertRejectHasReasonCode(rawBody);
     const result = await super.executeCommand(rawCtx, rawApplicationId, rawBody, rawKey);
     if (result.status !== 200) return result;
     const application = (result.body as { application?: { application_id?: string } } | undefined)
@@ -1002,6 +1007,7 @@ export async function buildPlatformLab(
     getWorkingData(ctx: unknown, id: unknown): Promise<{ status: number; body: unknown }>;
   };
   const applicationCaseRef: { current?: CaseReader } = {};
+  const ruleAdvisoryRef: { current?: RuleAdvisoryEvaluator } = {};
   const officersFixture = readJson<{
     officers: LabOfficer[];
     lab_assignment?: unknown;
@@ -1065,6 +1071,7 @@ export async function buildPlatformLab(
         return { rule_version_id: ruleVersionId, inputs: data };
       },
     });
+    ruleAdvisoryRef.current = rules;
     return { ...base, humanTasks, rules };
   })();
   const workflow = composeLabWorkflow({
@@ -1772,6 +1779,12 @@ export async function buildPlatformLab(
     },
     registerIssuance: (app) =>
       registerLabIssuanceRoutes(app, { environment, coordinator, resolveContext }),
+    registerRuleAdvisory: (app) =>
+      registerLabRuleAdvisoryRoutes(app, {
+        cases: () => applicationCaseRef.current,
+        evaluator: () => ruleAdvisoryRef.current,
+        resolveContext,
+      }),
     registerStudioRules: (app) =>
       registerStudioRulesRoutes(app, {
         api: studioRules,
