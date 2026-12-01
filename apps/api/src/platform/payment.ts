@@ -8,8 +8,9 @@ import type {
 } from '@serviceform/contracts';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { assertSimulatorEnvironment } from './simulators.js';
+import { CASE_PROGRESSION_ACTOR_ID, CASE_PROGRESSION_ROLE } from './case-progression.js';
 import type { CaseServiceLike } from './issuance.js';
+import { assertSimulatorEnvironment } from './simulators.js';
 
 export interface AuthorizationPort {
   decide(input: AuthzDecisionInput): Promise<AuthzDecisionOutput>;
@@ -502,14 +503,17 @@ export class LabPaymentConnectorBindingPort implements ConnectorBindingPortLike 
 }
 
 /**
- * Post-commit INT-007: CAPTURED payment → CMP-015 MARK_RECEIVED → ENTER_SCRUTINY
- * (SYSTEM workload). Zero-fee SUBMIT chains the same two via LabCaseProgression; fee>0 must
- * reach WAIT_UNDER_SCRUTINY here so CMP-016 creates the scrutiny HUMAN_TASK (IND-EDU-004).
+ * Post-commit INT-007: CAPTURED payment → CMP-015 MARK_RECEIVED (payment workload) →
+ * ENTER_SCRUTINY (case-progression workload). SAMPLE_LAB_PAYMENT_WORKLOAD is OPA-limited to
+ * MARK_RECEIVED only; ENTER_SCRUTINY uses SAMPLE_LAB_CASE_PROGRESSION (same clerical role as
+ * zero-fee SUBMIT chaining) so IND-EDU-004 reaches WAIT_UNDER_SCRUTINY and gets a HUMAN_TASK.
  */
 export class LabPaymentWorkflowSignalPort {
   constructor(
     private readonly cases: CaseServiceLike,
-    private readonly systemCtx: () => RequestContext,
+    private readonly paymentCtx: () => RequestContext,
+    /** Clerical SYSTEM context with APPLICATION_ENTER_SCRUTINY (not the payment workload). */
+    private readonly progressionCtx: () => RequestContext,
   ) {}
 
   async signalPaymentVerified(params: {
@@ -519,16 +523,16 @@ export class LabPaymentWorkflowSignalPort {
     correlationId: string;
   }): Promise<void> {
     if (!params.applicationId) return;
-    const ctx = this.systemCtx();
-    if (ctx.tenant_id !== params.tenantId) return;
-    const appRes = await this.cases.getApplication(ctx, params.applicationId);
+    const payCtx = this.paymentCtx();
+    if (payCtx.tenant_id !== params.tenantId) return;
+    const appRes = await this.cases.getApplication(payCtx, params.applicationId);
     if (appRes.status !== 200) return;
     const app = (appRes.body as { application?: Record<string, unknown> })?.application;
     if (!app) return;
     const state = String(app['state'] ?? '');
     if (state !== 'PAYMENT_PENDING') return;
     const received = await this.cases.executeCommand(
-      ctx,
+      payCtx,
       params.applicationId,
       {
         command: 'MARK_RECEIVED',
@@ -540,8 +544,10 @@ export class LabPaymentWorkflowSignalPort {
     if (received.status !== 200) return;
     const after = (received.body as { application?: Record<string, unknown> })?.application;
     if (!after || String(after['state'] ?? '') !== 'RECEIVED') return;
+    const progressCtx = this.progressionCtx();
+    if (progressCtx.tenant_id !== params.tenantId) return;
     await this.cases.executeCommand(
-      ctx,
+      progressCtx,
       params.applicationId,
       {
         command: 'ENTER_SCRUTINY',
@@ -582,6 +588,19 @@ export function composeLabPayment(params: {
   assertSimulatorEnvironment(params.environment);
 
   const systemCtx = () => paymentWorkloadContext(params.catalogue, params.cellId, params.tenantId);
+  const progressionCtx = (): RequestContext => {
+    const correlation_id = randomUUID();
+    return {
+      tenant_id: params.tenantId,
+      cell_id: params.cellId,
+      actor: { type: 'SYSTEM', id: CASE_PROGRESSION_ACTOR_ID },
+      roles: [CASE_PROGRESSION_ROLE],
+      jurisdiction_ids: [],
+      auth_assurance: 'WORKLOAD_IDENTITY',
+      correlation_id,
+      trace_id: correlation_id.replace(/-/g, ''),
+    };
+  };
   const integrationCtx = () =>
     paymentIntegrationContext(params.catalogue, params.cellId, params.tenantId);
 
@@ -616,7 +635,7 @@ export function composeLabPayment(params: {
       params.environment,
     ),
     gateway,
-    workflowSignal: new LabPaymentWorkflowSignalPort(params.cases, systemCtx),
+    workflowSignal: new LabPaymentWorkflowSignalPort(params.cases, systemCtx, progressionCtx),
     runtimeEnvironment: params.environment,
   });
 

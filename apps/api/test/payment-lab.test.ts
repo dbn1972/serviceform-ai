@@ -2,6 +2,10 @@ import type { RequestContext } from '@serviceform/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthzDecisionInput, AuthzDecisionOutput } from '@serviceform/contracts';
 import {
+  CASE_PROGRESSION_ACTOR_ID,
+  CASE_PROGRESSION_ROLE,
+} from '../src/platform/case-progression.js';
+import {
   LAB_FEE_DEFAULTS,
   LAB_FEE_IND_EDU_004,
   LabFeePolicyPort,
@@ -143,7 +147,7 @@ describe('LabPaymentWorkflowSignalPort (IND-EDU-004 fee path)', () => {
   const TENANT = LAB_FEE_IND_EDU_004.tenant_id;
   const APP = 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1';
   const INTENT = 'p1p1p1p1-p1p1-4p1p-8p1p-p1p1p1p1p1p1';
-  const systemCtx = (): RequestContext => ({
+  const paymentCtx = (): RequestContext => ({
     tenant_id: TENANT,
     cell_id: 'cell-lab-1',
     actor: { type: 'SYSTEM', id: LAB_FEE_DEFAULTS.workload.payment_actor_id },
@@ -153,8 +157,18 @@ describe('LabPaymentWorkflowSignalPort (IND-EDU-004 fee path)', () => {
     correlation_id: 'c0c0c0c0-c0c0-40c0-80c0-c0c0c0c0c0c0',
     trace_id: 'c0c0c0c0c0c040c080c0c0c0c0c0c0c0',
   });
+  const progressionCtx = (): RequestContext => ({
+    tenant_id: TENANT,
+    cell_id: 'cell-lab-1',
+    actor: { type: 'SYSTEM', id: CASE_PROGRESSION_ACTOR_ID },
+    roles: [CASE_PROGRESSION_ROLE],
+    jurisdiction_ids: [],
+    auth_assurance: 'WORKLOAD_IDENTITY',
+    correlation_id: 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+    trace_id: 'd1d1d1d1d1d141d181d1d1d1d1d1d1d1',
+  });
 
-  it('chains MARK_RECEIVED then ENTER_SCRUTINY after CAPTURED payment', async () => {
+  it('MARK_RECEIVED as payment workload, ENTER_SCRUTINY as case-progression', async () => {
     const executeCommand = vi
       .fn()
       .mockResolvedValueOnce({
@@ -191,7 +205,7 @@ describe('LabPaymentWorkflowSignalPort (IND-EDU-004 fee path)', () => {
       executeCommand,
       listTransitions: vi.fn(),
     };
-    const port = new LabPaymentWorkflowSignalPort(cases, systemCtx);
+    const port = new LabPaymentWorkflowSignalPort(cases, paymentCtx, progressionCtx);
     await port.signalPaymentVerified({
       tenantId: TENANT,
       paymentIntentId: INTENT,
@@ -199,12 +213,20 @@ describe('LabPaymentWorkflowSignalPort (IND-EDU-004 fee path)', () => {
       correlationId: 'c0c0c0c0-c0c0-40c0-80c0-c0c0c0c0c0c0',
     });
     expect(executeCommand).toHaveBeenCalledTimes(2);
+    expect(executeCommand.mock.calls[0]?.[0]).toMatchObject({
+      actor: { id: LAB_FEE_DEFAULTS.workload.payment_actor_id },
+      roles: ['SAMPLE_LAB_PAYMENT_WORKLOAD'],
+    });
     expect(executeCommand.mock.calls[0]?.[2]).toMatchObject({
       command: 'MARK_RECEIVED',
       expected_state: 'PAYMENT_PENDING',
       expected_version: 4,
     });
     expect(executeCommand.mock.calls[0]?.[3]).toBe(`lab-pay-received:${INTENT}`);
+    expect(executeCommand.mock.calls[1]?.[0]).toMatchObject({
+      actor: { type: 'SYSTEM', id: CASE_PROGRESSION_ACTOR_ID },
+      roles: [CASE_PROGRESSION_ROLE],
+    });
     expect(executeCommand.mock.calls[1]?.[2]).toMatchObject({
       command: 'ENTER_SCRUTINY',
       expected_state: 'RECEIVED',
@@ -233,7 +255,8 @@ describe('LabPaymentWorkflowSignalPort (IND-EDU-004 fee path)', () => {
         executeCommand,
         listTransitions: vi.fn(),
       },
-      systemCtx,
+      paymentCtx,
+      progressionCtx,
     );
     await port.signalPaymentVerified({
       tenantId: TENANT,

@@ -375,7 +375,7 @@
         "all_services": true
       },
       "SAMPLE_LAB_CASE_PROGRESSION": {
-        "_note": "A5 SAMPLE_LAB host glue: SYSTEM workload for clerical CMP-015 transitions only (zero-fee MARK_RECEIVED + ENTER_SCRUTINY after SUBMIT; CLOSE after RECORD_REJECTED/RECORD_ISSUED). Cannot record a decision, issue a credential or invent fees.",
+        "_note": "A5 SAMPLE_LAB host glue: SYSTEM workload for clerical CMP-015 transitions only (zero-fee MARK_RECEIVED + ENTER_SCRUTINY after SUBMIT; fee>0 ENTER_SCRUTINY after payment MARK_RECEIVED; CLOSE after RECORD_REJECTED/RECORD_ISSUED). Cannot record a decision, issue a credential or invent fees.",
         "actions": [
           "APPLICATION_READ",
           "APPLICATION_MARK_RECEIVED",
