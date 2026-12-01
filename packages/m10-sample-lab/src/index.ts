@@ -140,6 +140,8 @@ export {
   isSampleLabPrivacyRequestType,
   privacyRequestTypeLabel,
   scopeTemplateLabel,
+  retentionKindLabel,
+  retentionEligibilityLabel,
 } from './privacy-catalogue';
 export type { SampleLabPrivacyRequestType } from './privacy-catalogue';
 export {

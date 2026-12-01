@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   SAMPLE_LAB_PRIVACY_REQUEST_TYPES,
   SAMPLE_LAB_PRIVACY_SCOPE_TEMPLATES,
+  retentionEligibilityLabel,
+  retentionKindLabel,
 } from '@serviceform/m10-sample-lab/privacy-catalogue';
 import { FormAlert } from './FormFeedback';
 
@@ -244,8 +246,8 @@ export function PrivacyCentre() {
             <ul className="sf-stack">
               {retention.entries.map((e) => (
                 <li key={`${e.owner_component}:${e.resource_kind}`} className="ux4g-body-m-default">
-                  {e.resource_kind.replaceAll('_', ' ')} · period{' '}
-                  {retentionPeriodLabel(e.period_ref_status)} · {e.eligibility}
+                  {retentionKindLabel(e.resource_kind)} · period{' '}
+                  {retentionPeriodLabel(e.period_ref_status)} · {retentionEligibilityLabel(e.eligibility)}
                 </li>
               ))}
             </ul>
@@ -311,7 +313,10 @@ export function PrivacyCentre() {
                   size="s"
                   onClick={() => setSelected(r)}
                 >
-                  {r.request_type_label} · {r.status_label} · scope {r.scope_count}
+                  {r.request_type_label} · {r.status_label}
+                  {r.scope_count > 0
+                    ? ` · ${r.scope_count} ${r.scope_count === 1 ? 'area' : 'areas'} of your data`
+                    : ''}
                 </Button>
               </li>
             ))}

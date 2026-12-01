@@ -6,6 +6,7 @@ import {
   officerNoteFromInstructionRef,
   reasonLabel,
 } from '@serviceform/m10-sample-lab/deficiency-catalogue';
+import { labelForCode } from '@serviceform/service-templates/code-labels';
 import { maskMobile } from '@serviceform/m10-sample-lab/identity-rules';
 import { useCallback, useEffect, useState } from 'react';
 import { caseTimeline } from '../lib/case-timeline';
@@ -376,7 +377,7 @@ export function CertificateDetail({ id }: { id: string }) {
               {addr
                 ? `${addr.house_no_or_name}, ${addr.locality}${
                     addr.post_office ? `, ${addr.post_office}` : ''
-                  }, ${addr.district}, ${addr.state_code} ${addr.pincode}`
+                  }, ${addr.district}, ${labelForCode(addr.state_code)} ${addr.pincode}`
                 : '—'}
             </dd>
             <dt>Duration</dt>

@@ -133,3 +133,13 @@ export function baseInstructionRef(instructionRef: string): string {
   const at = instructionRef.indexOf(OFFICER_NOTE_MARKER);
   return at < 0 ? instructionRef : instructionRef.slice(0, at);
 }
+
+const NOTICE_LABELS: Record<string, string> = {
+  CLARIFY_EVIDENCE: 'Standard notice: ask the citizen to clarify or replace the supporting document.',
+  CLARIFY_ADDRESS: 'Standard notice: ask the citizen to clarify the address details.',
+};
+
+/** Plain-language description of the published notice; the raw reference stays in technical details. */
+export function noticeLabel(noticeCode: string): string {
+  return NOTICE_LABELS[noticeCode] ?? 'Standard notice for this reason.';
+}

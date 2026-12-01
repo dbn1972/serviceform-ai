@@ -1,11 +1,12 @@
 import { Button, Card, Checkbox, Select, TextInput } from '@serviceform/ui-ux4g';
-import { OFFICER_NOTE_MAX_BYTES } from '@serviceform/m10-sample-lab/deficiency-catalogue';
+import { OFFICER_NOTE_MAX_BYTES, noticeLabel } from '@serviceform/m10-sample-lab/deficiency-catalogue';
 import { defaultItemTicks, type RaiseCatalogueView } from '../../lib/portal/deficiency-view';
 
 export interface RaiseCatalogue extends RaiseCatalogueView {
   reasons: {
     reason_code: string;
     label: string;
+    notice_code: string;
     instruction_ref: string;
     default_item_codes: string[];
   }[];
@@ -40,10 +41,11 @@ export function RaiseDeficiencyForm({
   onCancel: () => void;
 }) {
   const defaults = new Set(defaultItemTicks(catalogue, reasonCode));
+  const selectedReason = catalogue.reasons.find((r) => r.reason_code === reasonCode);
   return (
     <Card
       title="Raise deficiency"
-      subtitle="Request more evidence using sample lab catalogue codes"
+      subtitle="Ask the citizen for more evidence"
       footer={
         <div className="sf-actions">
           <Button disabled={busy} onClick={onSubmit}>
@@ -87,11 +89,17 @@ export function RaiseDeficiencyForm({
         onChange={(e) => onNoteChange(e.target.value)}
         hint={`Plain text, up to ${OFFICER_NOTE_MAX_BYTES} characters. The citizen sees this with the request. Do not include Aadhaar numbers or other sensitive data.`}
       />
-      <TextInput
-        label="Instruction reference (published)"
-        value={catalogue.reasons.find((r) => r.reason_code === reasonCode)?.instruction_ref ?? ''}
-        readOnly
-      />
+      {selectedReason ? (
+        <>
+          <p className="ux4g-body-s-default">{noticeLabel(selectedReason.notice_code)}</p>
+          <details>
+            <summary className="ux4g-text-link-m">Technical details</summary>
+            <p className="ux4g-body-s-default">
+              Published instruction reference: <code>{selectedReason.instruction_ref}</code>
+            </p>
+          </details>
+        </>
+      ) : null}
     </Card>
   );
 }

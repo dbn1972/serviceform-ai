@@ -1,3 +1,4 @@
+import { SAMPLE_LAB_CODE_LABELS, labelForCode } from './code-labels';
 import type { FormSchemaNode } from './types';
 import { SAMPLE_LAB_ENVIRONMENT, sampleLabDummyAllowed } from './sample-lab-dummy';
 
@@ -144,9 +145,16 @@ function cloneNode(node: FormSchemaNode): FormSchemaNode {
   return JSON.parse(JSON.stringify(node)) as FormSchemaNode;
 }
 
-function labelsFor(codes: readonly string[]): Record<string, string> {
+function labelsFor(
+  codes: readonly string[],
+  existing: Record<string, string> | undefined,
+): Record<string, string> {
   const labels: Record<string, string> = {};
-  for (const code of codes) labels[code] = code;
+  for (const code of codes) {
+    const own = existing?.[code];
+    labels[code] =
+      SAMPLE_LAB_CODE_LABELS[code] ?? (own && own !== code ? own : labelForCode(code));
+  }
   return labels;
 }
 
@@ -203,7 +211,7 @@ export function applyJurisdictionScopeToFormSchema(
     node.enum = codes;
     node['x-ux4g'] = {
       ...(node['x-ux4g'] ?? {}),
-      enum_labels: labelsFor(codes),
+      enum_labels: labelsFor(codes, node['x-ux4g']?.enum_labels),
       hint,
     };
     delete node.pattern;

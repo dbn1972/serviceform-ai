@@ -133,6 +133,16 @@ describe('RaiseDeficiencyForm component', () => {
     expect(html).toContain('Note to the citizen');
   });
 
+  it('shows a plain notice description and keeps the ref code under Technical details (A16)', () => {
+    const html = render(defaultItemTicks(catalogue, 'MISSING_PROOF'));
+    const visible = html.replace(/<details[\s\S]*<\/details>/, '');
+    expect(visible).toContain('Standard notice: ask the citizen to clarify or replace');
+    expect(visible).not.toContain(firstInstructionRef);
+    expect(visible).not.toContain('Instruction reference');
+    expect(html).toContain('Technical details');
+    expect(html).toContain(firstInstructionRef);
+  });
+
   it('renders an unticked default as unticked', () => {
     const html = render(['ELECTRICITY_BILL']);
     const boxes = html.match(/<input[^>]*type="checkbox"[^>]*>/g) ?? [];
