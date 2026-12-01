@@ -55,10 +55,10 @@ const APPROVING = 'SAMPLE_LAB_APPROVING_AUTHORITY';
 const CASE_OFFICER = 'SAMPLE_LAB_CASE_OFFICER';
 
 /**
- * UAT A13: prefer the open HUMAN_TASK role_code. Without a task, SAMPLE_LAB sessions still need a
- * desk path for the golden / multi-desk SIM journey (CASE_OFFICER combined desk, scrutiny-only
- * Forward, approving-only decide). Helpdesk / inspection / unknown roles get nothing — server OPA
- * remains the enforcement point.
+ * UAT A13: decision buttons come from the open HUMAN_TASK's role_code only. Without a desk task
+ * there is no implied authority, so the old APPROVE/REJECT fallback is gone: a session that holds
+ * only the scrutiny role may still FORWARD; anything else sees no decision actions. The server
+ * (OPA on CMP-015 + task claim) remains the enforcement point either way.
  */
 export function deskActionsForView(input: {
   taskRoleCode?: string | null;
@@ -66,14 +66,8 @@ export function deskActionsForView(input: {
 }): DeskAction[] {
   if (input.taskRoleCode) return deskActionsForRole(input.taskRoleCode);
   const roles = input.sessionRoles ?? [];
-  // Combined case desk (default SIM IdP officer) — Approve path used by golden DigiLocker SIM.
-  if (roles.includes(CASE_OFFICER)) return ['APPROVE', 'REJECT'];
-  if (roles.includes(SCRUTINY) && !roles.includes(APPROVING)) return ['FORWARD'];
-  if (roles.includes(APPROVING) && !roles.includes(SCRUTINY)) return ['APPROVE', 'REJECT'];
-  // Multi-desk officer without CASE_OFFICER: offer Forward first (scrutiny), then they can Approve.
-  if (roles.includes(SCRUTINY) && roles.includes(APPROVING))
-    return ['FORWARD', 'APPROVE', 'REJECT'];
-  return [];
+  const decides = roles.includes(APPROVING) || roles.includes(CASE_OFFICER);
+  return roles.includes(SCRUTINY) && !decides ? ['FORWARD'] : [];
 }
 
 /** Raise deficiency belongs to the scrutiny / case desks, never the approving desk. */

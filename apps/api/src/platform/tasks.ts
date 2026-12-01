@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { RequestContext } from '@serviceform/contracts';
 import type { WorkflowContextLike } from './workflow.js';
 
@@ -93,8 +93,13 @@ function workflowToRequestContext(
   };
 }
 
+/** CMP-017 idempotency_record CHECK requires `sha256:` + 64 hex (same as SLA / upload ports). */
+function sha256Fingerprint(material: string): string {
+  return `sha256:${createHash('sha256').update(material).digest('hex')}`;
+}
+
 function idem(key: string, endpoint: string) {
-  return { key, endpoint, fingerprint: key };
+  return { key, endpoint, fingerprint: sha256Fingerprint(`${endpoint}\n${key}`) };
 }
 
 /** CMP-017 ASSIGNMENT_KEYS only — drop graph-only fields such as claim_mode (CMP-016). */

@@ -74,7 +74,11 @@ describe('SF-46 SAMPLE_LAB HumanTask bridge', () => {
   it('create and cancelClose call CMP-017; missing active task on cancel is a no-op', async () => {
     const calls: string[] = [];
     const createTask = vi.fn(
-      async (_ctx: unknown, body: { assignment?: Record<string, unknown> }) => {
+      async (
+        _ctx: unknown,
+        body: { assignment?: Record<string, unknown> },
+        idem: { key: string; endpoint: string; fingerprint: string },
+      ) => {
         calls.push('create');
         expect(body.assignment).not.toHaveProperty('claim_mode');
         expect(body.assignment).toMatchObject({
@@ -82,6 +86,10 @@ describe('SF-46 SAMPLE_LAB HumanTask bridge', () => {
           organisation_id: ORG,
           jurisdiction_id: JUR,
         });
+        // CMP-017 idempotency_record CHECK: sha256: + 64 hex (not the raw key).
+        expect(idem.fingerprint).toMatch(/^sha256:[0-9a-f]{64}$/);
+        expect(idem.key).toBe('wf.app.WAIT_UNDER_SCRUTINY.1.create');
+        expect(idem.endpoint).toBe('POST /v1/tasks');
         return { status: 201, body: { task_id: 't1' } };
       },
     );

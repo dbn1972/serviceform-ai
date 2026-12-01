@@ -1,9 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * SAMPLE_LAB multi-desk: wait for Forward or Approve (HUMAN_TASK when present; otherwise
- * A13 session-role desk actions for CASE_OFFICER / combined SIM desks). Prefer Forward when
- * visible, then Approve — golden DigiLocker SIM stays on the combined Approve path.
+ * SAMPLE_LAB multi-desk: wait for the scrutiny HUMAN_TASK (A5 outbox drain / Temporal),
+ * Forward, then Approve on the approving desk. Reloads until a desk action appears —
+ * CREATE_HUMAN_TASK must succeed (CMP-017 sha256 fingerprint) so A13 can show Forward/Approve.
  */
 export async function officerCompleteMultiDeskApproval(page: Page): Promise<void> {
   const forward = page.getByRole('button', { name: 'Forward for approval' });
