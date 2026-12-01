@@ -106,11 +106,18 @@ export class AppointmentSchedulerService {
     resourceType: string,
     resourceId: string,
     actors: readonly ActorType[],
+    ownerId?: string,
   ): Promise<void> {
     this.assertNotInTx();
     this.assertActor(ctx, actors);
+    // Citizens need owner_id for OPA citizen_owner_grants; slots use published grants (no owner).
+    const resolvedOwner =
+      ownerId ??
+      (ctx.actor.type === 'CITIZEN' && resourceType === APPOINTMENT_RESOURCE_TYPE
+        ? ctx.actor.id
+        : undefined);
     try {
-      await authorize(this.deps.authorizer, authzInput(ctx, action, resourceType));
+      await authorize(this.deps.authorizer, authzInput(ctx, action, resourceType, resolvedOwner));
     } catch (err) {
       if (err instanceof Cmp056Error && err.code === 'SF-AUTH-002') {
         await this.auditOutcome(ctx, action, resourceType, resourceId, 'DENIED');
@@ -487,6 +494,13 @@ export class AppointmentSchedulerService {
     return result;
   }
 
+  private citizenOwnsAppointment(ctx: TenantContext, row: AppointmentRecord): boolean {
+    if (ctx.actor.type !== 'CITIZEN') return true;
+    if (row.created_by === ctx.actor.id) return true;
+    const citizenRef = `participant:citizen:${ctx.actor.id}`;
+    return row.participant_ref === citizenRef;
+  }
+
   async getAppointment(ctx: TenantContext, appointmentId: string): Promise<CommandResult> {
     await this.guard(ctx, ACTIONS.read, APPOINTMENT_RESOURCE_TYPE, appointmentId, BOOK_ACTORS);
     const now = this.deps.clock();
@@ -504,6 +518,9 @@ export class AppointmentSchedulerService {
       return found;
     });
     if (!row) throw new Cmp056Error('SF-SYS-002', detail('APPOINTMENT_NOT_FOUND'));
+    if (!this.citizenOwnsAppointment(ctx, row)) {
+      throw new Cmp056Error('SF-AUTH-002', detail('NOT_OWNER'));
+    }
     return { status: 200, body: appointmentView(row) };
   }
 
@@ -555,6 +572,9 @@ export class AppointmentSchedulerService {
     const result = await this.command(ctx, idem, async (tx, now) => {
       const current = await tx.getAppointment(appointmentId, true);
       if (!current) throw new Cmp056Error('SF-SYS-002', detail('APPOINTMENT_NOT_FOUND'));
+      if (!this.citizenOwnsAppointment(ctx, current)) {
+        throw new Cmp056Error('SF-AUTH-002', detail('NOT_OWNER'));
+      }
       if (current.appointment_version !== input.expected_version) {
         throw new Cmp056Error('SF-APP-001', detail('STALE_VERSION', '/expected_version'));
       }
@@ -677,6 +697,9 @@ export class AppointmentSchedulerService {
     const result = await this.command(ctx, idem, async (tx, now) => {
       const current = await tx.getAppointment(appointmentId, true);
       if (!current) throw new Cmp056Error('SF-SYS-002', detail('APPOINTMENT_NOT_FOUND'));
+      if (to === 'CANCELLED' && !this.citizenOwnsAppointment(ctx, current)) {
+        throw new Cmp056Error('SF-AUTH-002', detail('NOT_OWNER'));
+      }
       if (current.appointment_version !== input.expected_version) {
         throw new Cmp056Error('SF-APP-001', detail('STALE_VERSION', '/expected_version'));
       }

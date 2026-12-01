@@ -201,8 +201,19 @@ export function validateAgainstSchema(
     if (schema.pattern !== undefined && !matchesPattern(schema.pattern, data)) {
       issues.push({ code: 'PATTERN', pointer: pointer || '/' });
     }
-    if (schema.format === 'date' && !DATE_RE.test(data)) {
-      issues.push({ code: 'FORMAT_DATE', pointer: pointer || '/' });
+    if (schema.format === 'date') {
+      if (!DATE_RE.test(data)) {
+        issues.push({ code: 'FORMAT_DATE', pointer: pointer || '/' });
+      } else {
+        // Refuse future calendar dates only — age bounds come from published policy (C4).
+        const today = new Date();
+        const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+        const [y, m, d] = data.split('-').map((p) => Number(p));
+        const valueUtc = Date.UTC(y!, m! - 1, d!);
+        if (Number.isFinite(valueUtc) && valueUtc > todayUtc) {
+          issues.push({ code: 'DATE_IN_FUTURE', pointer: pointer || '/' });
+        }
+      }
     }
     if (schema.format === 'email' && !isEmailFormat(data)) {
       issues.push({ code: 'FORMAT_EMAIL', pointer: pointer || '/' });

@@ -37,10 +37,17 @@ interface AppointmentCard {
   wait_bindings: { binding_id: string; label: string; workflow_wait_node_id: string }[];
 }
 
+/** Portal list returns `id`; tolerate legacy `application_id` if a proxy remaps. */
 interface ApplicationOption {
-  application_id: string;
+  id?: string;
+  application_id?: string;
   catalogue_id?: string;
   status?: string;
+}
+
+function applicationOptionId(a: ApplicationOption): string | null {
+  const id = a.id ?? a.application_id;
+  return typeof id === 'string' && id.length > 0 ? id : null;
 }
 
 interface WaitBinding {
@@ -65,10 +72,16 @@ export function AppointmentBookingDesk() {
 
   const applicationOptions = useMemo(
     () =>
-      apps.map((a) => ({
-        value: a.application_id,
-        label: `${a.catalogue_id ?? 'Application'} · ${a.status ?? 'open'} · ${a.application_id.slice(0, 8)}…`,
-      })),
+      apps.flatMap((a) => {
+        const id = applicationOptionId(a);
+        if (!id) return [];
+        return [
+          {
+            value: id,
+            label: `${a.catalogue_id ?? 'Application'} · ${a.status ?? 'open'} · ${id.slice(0, 8)}…`,
+          },
+        ];
+      }),
     [apps],
   );
 

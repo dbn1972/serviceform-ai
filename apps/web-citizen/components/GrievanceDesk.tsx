@@ -19,10 +19,17 @@ interface PortalGrievance {
   can_request_escalation: boolean;
 }
 
+/** Portal list returns `id`; tolerate legacy `application_id` if a proxy remaps. */
 interface ApplicationOption {
-  application_id: string;
+  id?: string;
+  application_id?: string;
   catalogue_id?: string;
   status?: string;
+}
+
+function applicationOptionId(a: ApplicationOption): string | null {
+  const id = a.id ?? a.application_id;
+  return typeof id === 'string' && id.length > 0 ? id : null;
 }
 
 export function GrievanceDesk() {
@@ -41,14 +48,20 @@ export function GrievanceDesk() {
   );
   const applicationOptions = useMemo(
     () =>
-      apps.map((a) => ({
-        value: a.application_id,
-        label:
-          (a.catalogue_id ?? 'Application') +
-          ' · ' +
-          a.application_id.slice(0, 8) +
-          (a.status ? ` · ${a.status}` : ''),
-      })),
+      apps.flatMap((a) => {
+        const id = applicationOptionId(a);
+        if (!id) return [];
+        return [
+          {
+            value: id,
+            label:
+              (a.catalogue_id ?? 'Application') +
+              ' · ' +
+              id.slice(0, 8) +
+              (a.status ? ` · ${a.status}` : ''),
+          },
+        ];
+      }),
     [apps],
   );
 

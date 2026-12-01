@@ -25,7 +25,7 @@ import {
   type ServiceDiscoveryService,
 } from '@serviceform/cmp-006-service-discovery';
 import type { RequestContext } from '@serviceform/contracts';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import {
   assertOpenSearchMirrorAllowed,
@@ -872,9 +872,24 @@ export function registerLabM08Routes(
     seeder: LabM08Seeder;
     opensearchMirror: LabOpenSearchMirror | null;
     tenantId: string;
+    resolveContext: (request: FastifyRequest) => Promise<{ actor?: { id?: string } } | null>;
   },
 ): void {
-  app.get('/v1/lab/m08/catalogue', async (_req, reply) => {
+  const requireSession = async (req: FastifyRequest, reply: FastifyReply) => {
+    // Lab routes must resolve a tenant context before any work (A9).
+    const ctx = await opts.resolveContext(req);
+    if (!ctx?.actor?.id) {
+      return reply
+        .code(401)
+        .header('cache-control', 'no-store')
+        .send({ error_code: 'SF-AUTH-001', message: 'Session required' });
+    }
+    return null;
+  };
+
+  app.get('/v1/lab/m08/catalogue', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     return reply.header('cache-control', 'no-store').send({
       source: 'SAMPLE_LAB',
       g6_issued: false,
@@ -887,7 +902,9 @@ export function registerLabM08Routes(
     });
   });
 
-  app.post('/v1/lab/m08/ensure', async (_req, reply) => {
+  app.post('/v1/lab/m08/ensure', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     try {
       const result = await opts.seeder.ensureCatalogueSeeded();
       return reply.header('cache-control', 'no-store').send({
@@ -906,7 +923,9 @@ export function registerLabM08Routes(
     }
   });
 
-  app.get('/v1/lab/m08/opensearch', async (_req, reply) => {
+  app.get('/v1/lab/m08/opensearch', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     if (!opts.opensearchMirror) {
       return reply.code(503).header('cache-control', 'no-store').send({
         error_code: 'SF-SYS-003',
@@ -923,7 +942,9 @@ export function registerLabM08Routes(
     });
   });
 
-  app.post('/v1/lab/m08/opensearch/sync', async (_req, reply) => {
+  app.post('/v1/lab/m08/opensearch/sync', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     if (!opts.opensearchMirror) {
       return reply.code(503).header('cache-control', 'no-store').send({
         error_code: 'SF-SYS-003',
@@ -943,6 +964,8 @@ export function registerLabM08Routes(
   });
 
   app.post('/v1/lab/m08/opensearch/query', async (req, reply) => {
+    const denied = await requireSession(req, reply);
+    if (denied) return denied;
     if (!opts.opensearchMirror) {
       return reply.code(503).header('cache-control', 'no-store').send({
         error_code: 'SF-SYS-003',

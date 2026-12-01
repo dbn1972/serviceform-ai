@@ -28,6 +28,11 @@ const MAX_ATTEMPTS = 5;
  */
 export const CHANNEL_FAILED_ATTEMPT_BUDGET = 10;
 export const CHANNEL_BUDGET_WINDOW_MS = 15 * 60 * 1000;
+/** Minimum gap between OTP challenges for the same mobile (matches lab BFF resend_after). */
+export const OTP_RESEND_AFTER_MS = 30_000;
+/** Per-mobile challenge issuance cap inside a rolling hour (independent of IP rate limit). */
+export const CHANNEL_CHALLENGE_HOURLY_CAP = 10;
+export const CHANNEL_CHALLENGE_WINDOW_MS = 60 * 60 * 1000;
 
 export interface IdentityServiceOptions {
   pool: Pool;
@@ -73,6 +78,34 @@ export class IdentityService {
       );
       if (Number(failed.rows[0]?.n ?? 0) >= CHANNEL_FAILED_ATTEMPT_BUDGET) {
         throw new Cmp004Error('SF-RATE-001', { statusCode: 429 });
+      }
+      const recent = await c.query<{ created_at: Date | string }>(
+        `SELECT created_at FROM sf_identity.citizen_otp_challenge
+          WHERE channel_hash = $1
+          ORDER BY created_at DESC
+          LIMIT 1`,
+        [channelHash],
+      );
+      const lastCreated = recent.rows[0]?.created_at;
+      if (lastCreated) {
+        const lastMs = new Date(lastCreated).getTime();
+        if (Number.isFinite(lastMs) && now.getTime() - lastMs < OTP_RESEND_AFTER_MS) {
+          throw new Cmp004Error('SF-RATE-001', {
+            statusCode: 429,
+            details: [{ code: 'OTP_RESEND_TOO_SOON', retry_after_ms: OTP_RESEND_AFTER_MS }],
+          });
+        }
+      }
+      const hourly = await c.query<{ n: string | number }>(
+        `SELECT count(*)::int AS n FROM sf_identity.citizen_otp_challenge
+          WHERE channel_hash = $1 AND created_at > $2`,
+        [channelHash, new Date(now.getTime() - CHANNEL_CHALLENGE_WINDOW_MS).toISOString()],
+      );
+      if (Number(hourly.rows[0]?.n ?? 0) >= CHANNEL_CHALLENGE_HOURLY_CAP) {
+        throw new Cmp004Error('SF-RATE-001', {
+          statusCode: 429,
+          details: [{ code: 'OTP_CHANNEL_HOURLY_CAP' }],
+        });
       }
       let citizenId: string;
       const existing = await c.query<{ citizen_id: string; status: string }>(

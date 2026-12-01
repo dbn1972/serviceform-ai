@@ -793,10 +793,6 @@
       ],
       "assurance": ["OTP", "MFA"]
     },
-    "AppointmentSlot": {
-      "actions": ["APPOINTMENT_SLOT_LIST"],
-      "assurance": ["OTP", "MFA"]
-    },
     "PrivacyCentre": {
       "actions": ["PRIVACY_ME_READ"],
       "assurance": ["OTP", "MFA"]
@@ -817,6 +813,10 @@
     },
     "UploadPolicy": {
       "actions": ["UPLOAD_POLICY_READ"],
+      "assurance": ["OTP", "MFA"]
+    },
+    "AppointmentSlot": {
+      "actions": ["APPOINTMENT_SLOT_LIST"],
       "assurance": ["OTP", "MFA"]
     }
   }

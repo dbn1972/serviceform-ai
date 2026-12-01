@@ -169,10 +169,14 @@ try {
 }
 
 mkdirSync(dirname(outFile), { recursive: true });
+/** Quote values so paths with spaces survive `source` in platform-lab.sh (A19e). */
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
 writeFileSync(
   outFile,
   `${Object.entries(out)
-    .map(([k, v]) => `${k}=${v}`)
+    .map(([k, v]) => `${k}=${shellQuote(v)}`)
     .join('\n')}\n`,
   { mode: 0o600 },
 );

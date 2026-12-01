@@ -65,6 +65,21 @@ describe('JSON Schema runtime', () => {
     const attack = `!@!${'!'.repeat(200)}.`;
     expect(validateAgainstSchema(schema, { contact: attack })[0]?.code).toBe('FORMAT_EMAIL');
   });
+
+  it('refuses a future calendar date (A8) without inventing age bounds', () => {
+    const schema = parseJsonSchema({
+      type: 'object',
+      properties: { applicant_dob: { type: 'string', format: 'date' } },
+      required: ['applicant_dob'],
+    });
+    expect(validateAgainstSchema(schema, { applicant_dob: '1990-01-01' })).toEqual([]);
+    expect(validateAgainstSchema(schema, { applicant_dob: '2035-01-01' })[0]?.code).toBe(
+      'DATE_IN_FUTURE',
+    );
+    expect(validateAgainstSchema(schema, { applicant_dob: 'not-a-date' })[0]?.code).toBe(
+      'FORMAT_DATE',
+    );
+  });
 });
 
 describe('UI schema + conditional visibility + required fields', () => {

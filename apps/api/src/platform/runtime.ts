@@ -1874,6 +1874,8 @@ export async function buildPlatformLab(
               seeder: m08Mount.seeder,
               opensearchMirror: m08Mount.opensearchMirror,
               tenantId: placement.tenant_id,
+              resolveContext: async (request) =>
+                (await resolveContext(request)) as { actor?: { id?: string } } | null,
             });
           },
         }
