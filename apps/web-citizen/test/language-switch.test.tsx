@@ -9,8 +9,12 @@ describe('C6 language switch scaffolding', () => {
     expect(SAMPLE_LAB_LOCALIZATION_LAUNCH.locales[0]?.authoritative_for_disputes).toBe(true);
     const html = renderToStaticMarkup(<LanguageSwitch />);
     expect(html).toContain('data-testid="language-switch"');
+    expect(html).toContain('sf-language-switch');
+    expect(html).toContain('ux4g-label-s-default');
+    expect(html).toContain('ux4g-input-input');
     expect(html).toContain('English');
     expect(html).toContain('हिन्दी');
-    expect(html).toMatch(/no machine-translated/i);
+    expect(html).toMatch(/no machine-translated statute/);
+    expect(html).not.toContain('ux4g-helper-text');
   });
 });

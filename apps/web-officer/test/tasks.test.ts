@@ -20,11 +20,7 @@ describe('SAMPLE_LAB multi-desk helpers (SF-46)', () => {
   it('scrutiny desk forwards; approving desk approves; case desk forwards then decides (C2)', () => {
     expect(deskActionsForRole('SAMPLE_LAB_SCRUTINY_OFFICER')).toEqual(['FORWARD', 'REJECT']);
     expect(deskActionsForRole('SAMPLE_LAB_APPROVING_AUTHORITY')).toEqual(['APPROVE', 'REJECT']);
-    expect(deskActionsForRole('SAMPLE_LAB_CASE_OFFICER')).toEqual([
-      'FORWARD',
-      'APPROVE',
-      'REJECT',
-    ]);
+    expect(deskActionsForRole('SAMPLE_LAB_CASE_OFFICER')).toEqual(['FORWARD', 'APPROVE', 'REJECT']);
   });
 
   it('SF-50: deskHomeForRoles is role_code only (pairs with multi-desk filter)', () => {

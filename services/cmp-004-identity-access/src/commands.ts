@@ -98,19 +98,14 @@ export class IdentityService {
         if (Number.isFinite(lastMs) && now.getTime() - lastMs < this.limits.resendAfterMs) {
           throw new Cmp004Error('SF-RATE-001', {
             statusCode: 429,
-            details: [
-              { code: 'OTP_RESEND_TOO_SOON', retry_after_ms: this.limits.resendAfterMs },
-            ],
+            details: [{ code: 'OTP_RESEND_TOO_SOON', retry_after_ms: this.limits.resendAfterMs }],
           });
         }
       }
       const hourly = await c.query<{ n: string | number }>(
         `SELECT count(*)::int AS n FROM sf_identity.citizen_otp_challenge
           WHERE channel_hash = $1 AND created_at > $2`,
-        [
-          channelHash,
-          new Date(now.getTime() - this.limits.channelChallengeWindowMs).toISOString(),
-        ],
+        [channelHash, new Date(now.getTime() - this.limits.channelChallengeWindowMs).toISOString()],
       );
       if (Number(hourly.rows[0]?.n ?? 0) >= this.limits.channelChallengeHourlyCap) {
         throw new Cmp004Error('SF-RATE-001', {

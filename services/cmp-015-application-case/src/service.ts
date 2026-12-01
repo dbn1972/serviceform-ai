@@ -779,11 +779,7 @@ export class ApplicationCaseService {
       });
       await tx.insertOutbox(stateChanged, TOPIC_DOMAIN);
       const isDecision = DECISION_COMMANDS.has(plan.def.command) || kind !== null;
-      const auditClass = fourEyesOverride
-        ? 'OVERRIDE'
-        : isDecision
-          ? 'DECISION'
-          : 'WRITE';
+      const auditClass = fourEyesOverride ? 'OVERRIDE' : isDecision ? 'DECISION' : 'WRITE';
       await tx.insertOutbox(
         auditEnvelope(ctx, {
           action: `APPLICATION_${plan.def.command}`,

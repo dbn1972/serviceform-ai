@@ -65,9 +65,7 @@ export function resolveOtpProfile(
   return (env['SF_ENVIRONMENT'] ?? '').toUpperCase() === 'PRODUCTION' ? 'production' : 'lab';
 }
 
-export function resolveOtpLimits(
-  env: Record<string, string | undefined> = process.env,
-): OtpLimits {
+export function resolveOtpLimits(env: Record<string, string | undefined> = process.env): OtpLimits {
   const profile = resolveOtpProfile(env);
   const base = profile === 'production' ? { ...PRODUCTION_OTP_LIMITS } : { ...LAB_OTP_LIMITS };
   return {

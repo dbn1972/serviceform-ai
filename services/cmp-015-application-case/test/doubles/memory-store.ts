@@ -253,9 +253,7 @@ class MemoryTx implements CaseTx {
           c.tenant_id === this.session.tenantId &&
           (filter.applicantId === null || c.applicant_id === filter.applicantId) &&
           (filter.serviceId == null || c.service_id === filter.serviceId) &&
-          (states
-            ? states.has(c.state)
-            : filter.state === null || c.state === filter.state),
+          (states ? states.has(c.state) : filter.state === null || c.state === filter.state),
       )
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .slice(0, filter.limit)

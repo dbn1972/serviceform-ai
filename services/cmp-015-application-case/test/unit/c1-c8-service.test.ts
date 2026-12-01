@@ -173,7 +173,11 @@ describe('C8 duplicate SUBMIT (server-side + tenant-negative)', () => {
     const id2 = (second.body as { application: { application_id: string } }).application
       .application_id;
     await run(h.service, citizen(), id2, 'MARK_READY_TO_SUBMIT');
-    await expectError(run(h.service, citizen(), id2, 'SUBMIT'), 'SF-APP-002', 'DUPLICATE_IN_PROGRESS_BLOCKED');
+    await expectError(
+      run(h.service, citizen(), id2, 'SUBMIT'),
+      'SF-APP-002',
+      'DUPLICATE_IN_PROGRESS_BLOCKED',
+    );
   });
 
   it('tenant-negative: another citizen may still submit the same service', async () => {

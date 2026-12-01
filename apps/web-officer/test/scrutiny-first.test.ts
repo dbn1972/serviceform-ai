@@ -3,11 +3,7 @@ import { deskActionsForRole, stillWithScrutinyNotice } from '../lib/portal/desk'
 
 describe('C2 scrutiny-first desk behaviour', () => {
   it('case desk can forward then approve (no single-click skip of scrutiny)', () => {
-    expect(deskActionsForRole('SAMPLE_LAB_CASE_OFFICER')).toEqual([
-      'FORWARD',
-      'APPROVE',
-      'REJECT',
-    ]);
+    expect(deskActionsForRole('SAMPLE_LAB_CASE_OFFICER')).toEqual(['FORWARD', 'APPROVE', 'REJECT']);
   });
 
   it('shows a plain-language notice for the approving desk before DECISION_PENDING', () => {

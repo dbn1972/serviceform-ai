@@ -25,9 +25,10 @@ export const DEFAULT_IDENTITY_RATE_LIMIT_MAX = LAB_OTP_LIMITS.ipRateLimitMax;
 export const DEFAULT_IDENTITY_RATE_LIMIT_WINDOW_MS = LAB_OTP_LIMITS.ipRateLimitWindowMs;
 
 /** Resolve IP rate-limit pair from C5 lab/production profile (+ env overrides). */
-export function resolvedIdentityRateLimit(
-  env: Record<string, string | undefined> = process.env,
-): { max: number; windowMs: number } {
+export function resolvedIdentityRateLimit(env: Record<string, string | undefined> = process.env): {
+  max: number;
+  windowMs: number;
+} {
   const limits = resolveOtpLimits(env);
   return { max: limits.ipRateLimitMax, windowMs: limits.ipRateLimitWindowMs };
 }

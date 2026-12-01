@@ -1,8 +1,5 @@
 import { resolveFourEyesMode, type FourEyesMode } from './domain/four-eyes.js';
-import {
-  resolveDuplicatePolicy,
-  type DuplicatePolicy,
-} from './domain/duplicate-policy.js';
+import { resolveDuplicatePolicy, type DuplicatePolicy } from './domain/duplicate-policy.js';
 import { Cmp015Error, detail } from './errors.js';
 
 export const DEPLOYMENT_ENVIRONMENTS = [
