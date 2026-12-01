@@ -48,6 +48,11 @@ import {
 } from 'react';
 import { citizenPolicyText } from '../lib/citizen-policy-text';
 import { markJustSubmitted } from '../lib/just-submitted';
+import {
+  INDICATIVE_NOT_A_DECISION,
+  evaluateIndicativeChecks,
+  indicativeTitle,
+} from '../lib/portal/indicative';
 import { EvidenceUploadField, fileKind, type EvidenceUploadValue } from './EvidenceUploadField';
 import { ErrorSummary, FormAlert, type FormAlertTone } from './FormFeedback';
 import { useCitizen } from './RequireCitizenSession';
@@ -428,10 +433,7 @@ export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
   const isLast = stepIndex === steps.length - 1;
   const reviewIndex = steps.findIndex((s) => s.review);
   const hasEvidence = Boolean(schema.properties?.['evidence_file_name']);
-  const checks = loaded.service.indicative_checks.map((c) => {
-    const value = getAt(data, c.pointer);
-    return { ...c, value, pass: typeof value === 'number' && value >= c.minimum };
-  });
+  const checks = evaluateIndicativeChecks(loaded.service.indicative_checks, data);
   const policy = loaded.service.policy;
 
   function payloadOf(current: FormData): FormData {
@@ -855,10 +857,9 @@ export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
                   <FormAlert
                     key={c.pointer}
                     tone={c.pass ? 'success' : 'warning'}
-                    title={c.pass ? 'Indicative check: met' : 'Indicative check: not met'}
+                    title={indicativeTitle(c.pass)}
                   >
-                    {c.label}. You entered {String(c.value ?? '—')}. This is not a decision: the
-                    officer decides after verification.
+                    {c.label}. You entered {String(c.value ?? '—')}. {INDICATIVE_NOT_A_DECISION}
                   </FormAlert>
                 ))}
                 <Ux4gFormReview

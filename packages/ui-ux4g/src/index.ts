@@ -37,12 +37,14 @@ export {
   RadioGroup,
   Switch,
   Alert,
+  ErrorAlert,
   Card,
   TextLink,
   type RadioGroupProps,
   type RadioOption,
   type SwitchProps,
   type AlertProps,
+  type ErrorAlertProps,
   type AlertVariant,
   type CardProps,
   type TextLinkProps,
@@ -102,3 +104,9 @@ export {
 } from './json-forms/form-model';
 export { SF_UX4G_EXTENSIONS, type Ux4gExtension } from './extensions';
 export { UX4G_FIGMA_INVENTORY } from './figma-inventory';
+export {
+  plainFailure,
+  type FailureContext,
+  type FailureInput,
+  type PlainFailure,
+} from './plain-failure';

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { PlainFailure } from '../plain-failure';
 
 export type RadioOption = { value: string; label: ReactNode };
 
@@ -146,5 +147,31 @@ export function TextLink({ href, children }: TextLinkProps) {
     <a className="ux4g-text-link-m" href={href}>
       {children}
     </a>
+  );
+}
+
+export type ErrorAlertProps = {
+  failure: PlainFailure;
+};
+
+/** UX4G error alert in plain words; raw platform codes sit only under "Technical details". */
+export function ErrorAlert({ failure }: ErrorAlertProps) {
+  return (
+    <Alert variant="error" title={failure.title}>
+      <p className="ux4g-body-m-default">{failure.reason}</p>
+      <p className="ux4g-body-m-default">{failure.next}</p>
+      {failure.technical.length > 0 ? (
+        <details>
+          <summary className="ux4g-text-link-m">Technical details</summary>
+          <ul className="sf-list" aria-label="Technical details">
+            {failure.technical.map((line) => (
+              <li key={line}>
+                <code>{line}</code>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </Alert>
   );
 }

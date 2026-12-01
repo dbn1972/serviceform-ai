@@ -5,6 +5,8 @@
  * PostgreSQL RLS isolates and each component owns its state.
  */
 
+import { plainFailure, type PlainFailure } from '@serviceform/ui-ux4g';
+
 export interface ApiError {
   status: number;
   code: string;
@@ -278,4 +280,21 @@ export function explain(error: ApiError): string {
     .join('; ');
   const base = MESSAGES[error.code] ?? 'The platform returned an error.';
   return `${base} (${error.code}${detail ? ` · ${detail}` : ''})`;
+}
+
+const ACTIONS: Record<string, { action: string; subject?: string }> = {
+  save: { action: 'save the draft', subject: 'draft' },
+  validate: { action: 'validate the draft', subject: 'draft' },
+  freeze: { action: 'freeze this version', subject: 'draft' },
+  verify: { action: 'check the form on the runtime', subject: 'form version' },
+  emit: { action: 'prepare the workflow for publication', subject: 'workflow version' },
+  base: { action: 'load the service binding', subject: 'service binding' },
+  propose: { action: 'propose the binding for publication', subject: 'service binding' },
+  request: { action: 'open the publication request', subject: 'publication request' },
+};
+
+/** UX4G-alert content for a failed Studio call: plain words first, raw codes under details. */
+export function describeFailure(error: ApiError, label: string): PlainFailure {
+  const ctx = ACTIONS[label] ?? { action: 'complete this step' };
+  return plainFailure(error, ctx);
 }

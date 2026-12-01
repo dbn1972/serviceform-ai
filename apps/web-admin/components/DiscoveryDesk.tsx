@@ -1,9 +1,16 @@
 'use client';
 
-import { Alert, Button, Card, Select, TextInput } from '@serviceform/ui-ux4g';
+import { Button, Card, ErrorAlert, Select, TextInput, type PlainFailure } from '@serviceform/ui-ux4g';
 import { useState } from 'react';
 
-import { platformErrorMessage } from '../lib/platform-errors';
+import { failureFrom, unreachableFailure } from '../lib/failure';
+
+const DISCOVERY_CONTEXT = {
+  action: 'search the service catalogue',
+  subject: 'catalogue',
+  forbiddenNext:
+    'Open Session and sign in as the tenant admin (TENANT_ADMIN_STUDIO), or ask a tenant admin to grant you discovery access.',
+};
 
 interface DiscoveryResult {
   service_id: string;
@@ -24,7 +31,7 @@ export function DiscoveryDesk() {
   const [results, setResults] = useState<DiscoveryResult[]>([]);
   const [queryId, setQueryId] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<PlainFailure | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function runQuery() {
@@ -47,11 +54,7 @@ export function DiscoveryDesk() {
           pagination: { limit: 20, offset: 0 },
         }),
       });
-      if (res.status === 401) {
-        setError('Sign in as a tenant admin or ops analyst session.');
-        return;
-      }
-      const body = (await res.json()) as {
+      const body = (await res.json().catch(() => ({}))) as {
         query_id?: string;
         query?: { query_id?: string };
         results?: DiscoveryResult[];
@@ -60,12 +63,14 @@ export function DiscoveryDesk() {
         message?: string;
       };
       if (!res.ok) {
-        setError(platformErrorMessage(body, 'Discovery refused'));
+        setError(failureFrom(res.status, body, DISCOVERY_CONTEXT));
         return;
       }
       setQueryId(body.query_id ?? body.query?.query_id ?? null);
       setResults(body.results ?? body.items ?? []);
       setSearched(true);
+    } catch {
+      setError(unreachableFailure(DISCOVERY_CONTEXT));
     } finally {
       setBusy(false);
     }
@@ -77,11 +82,7 @@ export function DiscoveryDesk() {
         Browse published catalogue offers for a jurisdiction. Results are non-statutory availability
         hints — never eligibility or approval decisions.
       </p>
-      {error ? (
-        <Alert variant="error" title="Discovery failed">
-          {error}
-        </Alert>
-      ) : null}
+      {error ? <ErrorAlert failure={error} /> : null}
       <TextInput
         id="discovery-keywords"
         label="Keywords"

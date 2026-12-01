@@ -1,3 +1,4 @@
+import type { IndicativeSummary } from './indicative';
 import {
   appealCtaAvailable,
   type RecordedRejection,
@@ -77,6 +78,8 @@ export interface PortalApplication extends Partial<ResidenceForm> {
   submitted_at: string | null;
   source: 'PLATFORM';
   eligibility: 'NOT_EVALUATED';
+  /** Advisory check on the stored answers, same rule as the apply preview (UAT A15). */
+  indicative?: IndicativeSummary;
   digilocker: PortalDigiLocker;
   credential_id?: string;
   /** Recorded REJECT reason (UAT A7), mapped from the CMP-015 transition's `reason_code`. */
@@ -146,6 +149,7 @@ export function toPortalApplication(
   issuance: IssuanceProjection | null = null,
   catalogueId = 'IND-SOC-002',
   rejection: RecordedRejection | null = null,
+  indicative: IndicativeSummary | null = null,
 ): PortalApplication {
   const dl = issuance?.digilocker;
   return {
@@ -160,6 +164,7 @@ export function toPortalApplication(
     submitted_at: app.submitted_at,
     source: 'PLATFORM',
     eligibility: 'NOT_EVALUATED',
+    ...(indicative ? { indicative } : {}),
     digilocker: dl
       ? {
           mode: dl.mode,

@@ -1,9 +1,15 @@
 'use client';
 
-import { Alert, Button, Checkbox, Select, TextInput } from '@serviceform/ui-ux4g';
+import { Alert, Button, Checkbox, ErrorAlert, Select, TextInput, type PlainFailure } from '@serviceform/ui-ux4g';
 import { useCallback, useEffect, useState } from 'react';
 
-import { platformErrorMessage } from '../lib/platform-errors';
+import { failureFrom, unreachableFailure } from '../lib/failure';
+
+const USERS_CONTEXT = {
+  action: 'work with tenant users',
+  subject: 'user',
+  forbiddenNext: 'Open Session and sign in as the tenant admin (TENANT_ADMIN_STUDIO), or ask a tenant admin to grant you the role.',
+};
 
 interface TenantUser {
   user_id: string;
@@ -29,7 +35,7 @@ export function UsersDesk() {
   const [users, setUsers] = useState<TenantUser[]>([]);
   const [roles, setRoles] = useState<string[]>([]);
   const [adapter, setAdapter] = useState<AdapterMeta | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<PlainFailure | null>(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState('');
@@ -41,31 +47,39 @@ export function UsersDesk() {
   const [assignedRoles, setAssignedRoles] = useState<string[]>([]);
 
   const load = useCallback(async () => {
-    setError('');
-    const [metaRes, rolesRes, listRes] = await Promise.all([
-      fetch('/api/platform/admin/tenant-users/meta/adapter', { cache: 'no-store' }),
-      fetch('/api/platform/admin/tenant-users/meta/roles', { cache: 'no-store' }),
-      fetch('/api/platform/admin/tenant-users', { cache: 'no-store' }),
-    ]);
-    if (metaRes.status === 401 || rolesRes.status === 401 || listRes.status === 401) {
-      setError('Sign in as TENANT_ADMIN_STUDIO (Session).');
+    setError(null);
+    let metaRes: Response;
+    let rolesRes: Response;
+    let listRes: Response;
+    try {
+      [metaRes, rolesRes, listRes] = await Promise.all([
+        fetch('/api/platform/admin/tenant-users/meta/adapter', { cache: 'no-store' }),
+        fetch('/api/platform/admin/tenant-users/meta/roles', { cache: 'no-store' }),
+        fetch('/api/platform/admin/tenant-users', { cache: 'no-store' }),
+      ]);
+    } catch {
+      setError(unreachableFailure(USERS_CONTEXT));
       return;
     }
-    const meta = (await metaRes.json()) as AdapterMeta;
+    if (metaRes.status === 401 || rolesRes.status === 401 || listRes.status === 401) {
+      setError(failureFrom(401, {}, USERS_CONTEXT));
+      return;
+    }
+    const meta = (await metaRes.json().catch(() => ({}))) as AdapterMeta;
     if (!metaRes.ok) {
-      setError(platformErrorMessage(meta));
+      setError(failureFrom(metaRes.status, meta, USERS_CONTEXT));
       return;
     }
     setAdapter(meta);
-    const rolesBody = (await rolesRes.json()) as { roles?: string[]; error_code?: string };
+    const rolesBody = (await rolesRes.json().catch(() => ({}))) as { roles?: string[]; error_code?: string };
     if (!rolesRes.ok) {
-      setError(platformErrorMessage(rolesBody));
+      setError(failureFrom(rolesRes.status, rolesBody, USERS_CONTEXT));
       return;
     }
     setRoles(rolesBody.roles ?? []);
-    const listBody = (await listRes.json()) as { users?: TenantUser[]; error_code?: string };
+    const listBody = (await listRes.json().catch(() => ({}))) as { users?: TenantUser[]; error_code?: string };
     if (!listRes.ok) {
-      setError(platformErrorMessage(listBody));
+      setError(failureFrom(listRes.status, listBody, USERS_CONTEXT));
       return;
     }
     setUsers(listBody.users ?? []);
@@ -84,7 +98,7 @@ export function UsersDesk() {
     setAssignedRoles([...user.roles]);
     setRolePick(user.roles[0] ?? roles[0] ?? '');
     setStatus('');
-    setError('');
+    setError(null);
   }
 
   function resetForm() {
@@ -96,12 +110,12 @@ export function UsersDesk() {
     setAssignedRoles([]);
     setRolePick(roles[0] ?? '');
     setStatus('');
-    setError('');
+    setError(null);
   }
 
   async function createUser() {
     setBusy(true);
-    setError('');
+    setError(null);
     setStatus('');
     try {
       const res = await fetch('/api/platform/admin/tenant-users', {
@@ -115,9 +129,9 @@ export function UsersDesk() {
           roles: assignedRoles,
         }),
       });
-      const body = (await res.json()) as { error_code?: string; user?: TenantUser };
+      const body = (await res.json().catch(() => ({}))) as { error_code?: string; user?: TenantUser };
       if (!res.ok) {
-        setError(body.error_code ?? 'SF-SYS-003');
+        setError(failureFrom(res.status, body, USERS_CONTEXT));
         return;
       }
       setStatus(`Created user ${body.user?.user_id ?? ''}`);
@@ -131,7 +145,7 @@ export function UsersDesk() {
   async function updateUser() {
     if (!selectedId) return;
     setBusy(true);
-    setError('');
+    setError(null);
     setStatus('');
     try {
       const res = await fetch(`/api/platform/admin/tenant-users/${selectedId}`, {
@@ -143,9 +157,9 @@ export function UsersDesk() {
           enabled,
         }),
       });
-      const body = (await res.json()) as { error_code?: string; user?: TenantUser };
+      const body = (await res.json().catch(() => ({}))) as { error_code?: string; user?: TenantUser };
       if (!res.ok) {
-        setError(body.error_code ?? 'SF-SYS-003');
+        setError(failureFrom(res.status, body, USERS_CONTEXT));
         return;
       }
       setStatus(`Updated user ${selectedId}`);
@@ -159,7 +173,7 @@ export function UsersDesk() {
   async function saveRoles() {
     if (!selectedId) return;
     setBusy(true);
-    setError('');
+    setError(null);
     setStatus('');
     try {
       const res = await fetch(`/api/platform/admin/tenant-users/${selectedId}/roles`, {
@@ -167,9 +181,9 @@ export function UsersDesk() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ roles: assignedRoles }),
       });
-      const body = (await res.json()) as { error_code?: string; user?: TenantUser };
+      const body = (await res.json().catch(() => ({}))) as { error_code?: string; user?: TenantUser };
       if (!res.ok) {
-        setError(body.error_code ?? 'SF-SYS-003');
+        setError(failureFrom(res.status, body, USERS_CONTEXT));
         return;
       }
       setStatus(`Roles updated for ${selectedId}`);
@@ -207,11 +221,7 @@ export function UsersDesk() {
           {String(adapter.adr_0007_accepted === true)} · production_idp_claimed=false
         </Alert>
       ) : null}
-      {error ? (
-        <Alert variant="error" title="Users request failed">
-          {error}
-        </Alert>
-      ) : null}
+      {error ? <ErrorAlert failure={error} /> : null}
       {status ? (
         <Alert variant="success" title="Users">
           {status}

@@ -11,6 +11,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { caseTimeline } from '../lib/case-timeline';
 import { GENDER_LABEL, applicationStatus, evidenceLabel } from '../lib/ind-soc-002';
 import { forgetJustSubmitted, wasJustSubmitted } from '../lib/just-submitted';
+import {
+  INDICATIVE_NOT_A_DECISION,
+  indicativeTitle,
+  type IndicativeSummary,
+} from '../lib/portal/indicative';
 import { EvidenceUploadField, type EvidenceUploadValue } from './EvidenceUploadField';
 import { FormAlert } from './FormFeedback';
 import { PaymentStep } from './PaymentStep';
@@ -39,6 +44,7 @@ type App = {
   evidence_file_name?: string;
   evidence_mime?: string;
   platform_state?: string;
+  indicative?: IndicativeSummary;
   rejection_reason?: string;
   rejection_reason_code?: string;
   appeal_available?: boolean;
@@ -66,6 +72,25 @@ const STATUS_ICON = {
   error: 'alert',
   neutral: 'document',
 } as const;
+
+/** Same advisory check the apply preview showed, recomputed from the stored answers (UAT A15). */
+export function IndicativeResult({ summary }: { summary: IndicativeSummary | undefined }) {
+  if (!summary || summary.checks.length === 0) {
+    return <>No indicative check is defined for this service. An officer decides after verification.</>;
+  }
+  return (
+    <>
+      {summary.checks.map((c) => (
+        <span key={c.pointer} className="sf-stack" data-testid="indicative-result">
+          <strong>{indicativeTitle(c.pass)}</strong>
+          <span>
+            {c.label}. Your answer: {String(c.value ?? '—')}. {INDICATIVE_NOT_A_DECISION}
+          </span>
+        </span>
+      ))}
+    </>
+  );
+}
 
 export function CertificateDetail({ id }: { id: string }) {
   const [justSubmitted] = useState(() => wasJustSubmitted(id));
@@ -357,7 +382,9 @@ export function CertificateDetail({ id }: { id: string }) {
             <dt>Duration</dt>
             <dd>{app.residence_duration_months} months</dd>
             <dt>Eligibility</dt>
-            <dd>Not evaluated yet (rules engine not connected on this path)</dd>
+            <dd>
+              <IndicativeResult summary={app.indicative} />
+            </dd>
             <dt>Purpose</dt>
             <dd>{app.purpose_of_certificate ?? '—'}</dd>
           </dl>
