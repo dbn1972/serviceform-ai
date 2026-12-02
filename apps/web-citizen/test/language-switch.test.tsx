@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { isCitizenApplyPath } from '../components/CitizenNav';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { SAMPLE_LAB_LOCALIZATION_LAUNCH } from '@serviceform/m10-sample-lab/localization-launch';
 
@@ -16,5 +17,12 @@ describe('C6 language switch scaffolding', () => {
     expect(html).toContain('हिन्दी');
     expect(html).toMatch(/no machine-translated statute/);
     expect(html).not.toContain('ux4g-helper-text');
+  });
+
+  it('hides the switch on apply routes so phone sticky-bar geometry stays clear', () => {
+    expect(isCitizenApplyPath('/services/IND-SOC-002/apply')).toBe(true);
+    expect(isCitizenApplyPath('/services/IND-SOC-002/apply/')).toBe(true);
+    expect(isCitizenApplyPath('/services/IND-SOC-002')).toBe(false);
+    expect(isCitizenApplyPath('/')).toBe(false);
   });
 });
