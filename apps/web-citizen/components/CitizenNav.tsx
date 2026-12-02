@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { initials } from '../lib/auth-client';
 import { useCitizenSession } from '../lib/use-citizen-session';
+import { LanguageSwitch } from './LanguageSwitch';
 
 type NavLink = { href: string; label: string };
 
@@ -28,10 +29,16 @@ function currentFor(pathname: string, href: string): 'page' | 'location' | undef
   return href !== '/' && pathname.startsWith(`${href}/`) ? 'location' : undefined;
 }
 
+/** Apply wizard needs every phone viewport pixel above the sticky action bar (C6 / P8-2). */
+export function isCitizenApplyPath(pathname: string): boolean {
+  return /\/services\/[^/]+\/apply\/?$/.test(pathname);
+}
+
 export function CitizenNav() {
   const pathname = usePathname() ?? '/';
   const session = useCitizenSession();
   const [signingOut, setSigningOut] = useState(false);
+  const showLanguageSwitch = !isCitizenApplyPath(pathname);
   const links =
     session.status === 'signed-in'
       ? signedInLinks
@@ -52,6 +59,7 @@ export function CitizenNav() {
           ))}
         </ul>
       </nav>
+      {showLanguageSwitch ? <LanguageSwitch /> : null}
       {session.status === 'signed-in' ? (
         <div className="sf-account" data-testid="citizen-account">
           <span className="sf-account-avatar" aria-hidden="true">

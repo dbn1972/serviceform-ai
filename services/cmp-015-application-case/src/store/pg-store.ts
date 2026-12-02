@@ -117,7 +117,16 @@ const SQL = {
   insertRequest: `INSERT INTO sf_application_case.case_request_reference (${REQUEST_COLUMNS.join(',')}) VALUES (${placeholders(REQUEST_COLUMNS.length)})`,
   selectRequest: `SELECT ${REQUEST_COLUMNS.join(',')} FROM sf_application_case.case_request_reference WHERE request_id = $1`,
   listCases: `SELECT ${CASE_COLUMNS.join(',')} FROM sf_application_case.application_case
-     WHERE tenant_id = $1 AND ($2::uuid IS NULL OR applicant_id = $2::uuid) AND ($3::text IS NULL OR state = $3::text)
+     WHERE tenant_id = $1
+       AND ($2::uuid IS NULL OR applicant_id = $2::uuid)
+       AND (
+         CASE
+           WHEN $5::text[] IS NOT NULL THEN state = ANY ($5::text[])
+           WHEN $3::text IS NULL THEN true
+           ELSE state = $3::text
+         END
+       )
+       AND ($6::uuid IS NULL OR service_id = $6::uuid)
      ORDER BY created_at DESC, application_id LIMIT $4`,
   selectWorkingData: `SELECT ${WORKING_DATA_COLUMNS.join(',')} FROM sf_application_case.application_working_data WHERE tenant_id = $1 AND application_id = $2`,
   insertWorkingData: `INSERT INTO sf_application_case.application_working_data (${WORKING_DATA_COLUMNS.join(',')}) VALUES (${placeholders(WORKING_DATA_COLUMNS.length)})
@@ -450,11 +459,15 @@ class PgCaseTx implements CaseTx {
   }
 
   async listCases(filter: CaseListFilter): Promise<CaseRow[]> {
+    const states =
+      filter.states && filter.states.length > 0 ? ([...filter.states] as string[]) : null;
     const { rows } = await this.client.query(SQL.listCases, [
       this.tenantId,
       filter.applicantId,
       filter.state,
       filter.limit,
+      states,
+      filter.serviceId ?? null,
     ]);
     return rows.map(caseFromRow);
   }

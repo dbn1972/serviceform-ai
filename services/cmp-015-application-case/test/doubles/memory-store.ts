@@ -246,12 +246,14 @@ class MemoryTx implements CaseTx {
   }
 
   async listCases(filter: CaseListFilter): Promise<CaseRow[]> {
+    const states = filter.states && filter.states.length > 0 ? new Set(filter.states) : null;
     return [...this.s.cases.values()]
       .filter(
         (c) =>
           c.tenant_id === this.session.tenantId &&
           (filter.applicantId === null || c.applicant_id === filter.applicantId) &&
-          (filter.state === null || c.state === filter.state),
+          (filter.serviceId == null || c.service_id === filter.serviceId) &&
+          (states ? states.has(c.state) : filter.state === null || c.state === filter.state),
       )
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .slice(0, filter.limit)

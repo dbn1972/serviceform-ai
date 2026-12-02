@@ -16,10 +16,9 @@ const BINDING_CONTEXT = {
 };
 
 /**
- * Decision C9 (docs/decisions/C9-bindings-desk-vs-wizard.md): this desk no longer creates draft
- * bindings. A binding must pin all twelve metadata versions by hash, which only the Studio
- * publication path (and later the service wizard, B1) can supply. The desk keeps the checker-side
- * steps that need only a binding id.
+ * Decision C9 ACCEPTED (docs/decisions/C9-bindings-desk-vs-wizard.md, 2026-12-01 Asia/Calcutta):
+ * Admin desk = checker actions only (publish, seal, list). Create bindings only in Studio
+ * (wizard B1). Do not build twelve Admin pin pickers.
  */
 export function BindingDesk() {
   const [bindingId, setBindingId] = useState('');

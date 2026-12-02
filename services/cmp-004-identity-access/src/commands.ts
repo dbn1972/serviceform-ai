@@ -17,22 +17,22 @@ import {
   sha256Hex,
   tokenFingerprint,
 } from './hashing.js';
+import { LAB_OTP_LIMITS, resolveOtpLimits, type OtpLimits } from './otp-limits.js';
 
 const CHANNEL_RE = /^\+[1-9][0-9]{7,14}$/;
 const OTP_TTL_MS = 5 * 60 * 1000;
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
-const MAX_ATTEMPTS = 5;
-/**
- * Per-number failed-attempt budget across challenges: superseding or abandoning a challenge must
- * not reset the attacker's count. Applies to every number alike, so it discloses no registration.
- */
-export const CHANNEL_FAILED_ATTEMPT_BUDGET = 10;
-export const CHANNEL_BUDGET_WINDOW_MS = 15 * 60 * 1000;
-/** Minimum gap between OTP challenges for the same mobile (matches lab BFF resend_after). */
-export const OTP_RESEND_AFTER_MS = 30_000;
-/** Per-mobile challenge issuance cap inside a rolling hour (independent of IP rate limit). */
-export const CHANNEL_CHALLENGE_HOURLY_CAP = 10;
-export const CHANNEL_CHALLENGE_WINDOW_MS = 60 * 60 * 1000;
+
+/** @deprecated Prefer resolveOtpLimits() / IdentityService.limits — lab defaults retained for tests. */
+export const CHANNEL_FAILED_ATTEMPT_BUDGET = LAB_OTP_LIMITS.channelFailedAttemptBudget;
+/** @deprecated Prefer resolveOtpLimits(). */
+export const CHANNEL_BUDGET_WINDOW_MS = LAB_OTP_LIMITS.channelBudgetWindowMs;
+/** @deprecated Prefer resolveOtpLimits(). */
+export const OTP_RESEND_AFTER_MS = LAB_OTP_LIMITS.resendAfterMs;
+/** @deprecated Prefer resolveOtpLimits(). */
+export const CHANNEL_CHALLENGE_HOURLY_CAP = LAB_OTP_LIMITS.channelChallengeHourlyCap;
+/** @deprecated Prefer resolveOtpLimits(). */
+export const CHANNEL_CHALLENGE_WINDOW_MS = LAB_OTP_LIMITS.channelChallengeWindowMs;
 
 export interface IdentityServiceOptions {
   pool: Pool;
@@ -44,10 +44,16 @@ export interface IdentityServiceOptions {
   audit: AuditRecorder;
   clock: () => Date;
   testRunId: string;
+  /** C5 — lab vs production OTP caps (defaults from env / lab profile). */
+  otpLimits?: OtpLimits;
 }
 
 export class IdentityService {
-  constructor(private readonly opts: IdentityServiceOptions) {}
+  readonly limits: OtpLimits;
+
+  constructor(private readonly opts: IdentityServiceOptions) {
+    this.limits = opts.otpLimits ?? resolveOtpLimits();
+  }
 
   async requestCitizenOtp(
     ctx: RequestContext,
@@ -74,9 +80,9 @@ export class IdentityService {
       const failed = await c.query<{ n: string | number }>(
         `SELECT coalesce(sum(attempts), 0) AS n FROM sf_identity.citizen_otp_challenge
           WHERE channel_hash = $1 AND status <> 'VERIFIED' AND created_at > $2`,
-        [channelHash, new Date(now.getTime() - CHANNEL_BUDGET_WINDOW_MS).toISOString()],
+        [channelHash, new Date(now.getTime() - this.limits.channelBudgetWindowMs).toISOString()],
       );
-      if (Number(failed.rows[0]?.n ?? 0) >= CHANNEL_FAILED_ATTEMPT_BUDGET) {
+      if (Number(failed.rows[0]?.n ?? 0) >= this.limits.channelFailedAttemptBudget) {
         throw new Cmp004Error('SF-RATE-001', { statusCode: 429 });
       }
       const recent = await c.query<{ created_at: Date | string }>(
@@ -89,19 +95,19 @@ export class IdentityService {
       const lastCreated = recent.rows[0]?.created_at;
       if (lastCreated) {
         const lastMs = new Date(lastCreated).getTime();
-        if (Number.isFinite(lastMs) && now.getTime() - lastMs < OTP_RESEND_AFTER_MS) {
+        if (Number.isFinite(lastMs) && now.getTime() - lastMs < this.limits.resendAfterMs) {
           throw new Cmp004Error('SF-RATE-001', {
             statusCode: 429,
-            details: [{ code: 'OTP_RESEND_TOO_SOON', retry_after_ms: OTP_RESEND_AFTER_MS }],
+            details: [{ code: 'OTP_RESEND_TOO_SOON', retry_after_ms: this.limits.resendAfterMs }],
           });
         }
       }
       const hourly = await c.query<{ n: string | number }>(
         `SELECT count(*)::int AS n FROM sf_identity.citizen_otp_challenge
           WHERE channel_hash = $1 AND created_at > $2`,
-        [channelHash, new Date(now.getTime() - CHANNEL_CHALLENGE_WINDOW_MS).toISOString()],
+        [channelHash, new Date(now.getTime() - this.limits.channelChallengeWindowMs).toISOString()],
       );
-      if (Number(hourly.rows[0]?.n ?? 0) >= CHANNEL_CHALLENGE_HOURLY_CAP) {
+      if (Number(hourly.rows[0]?.n ?? 0) >= this.limits.channelChallengeHourlyCap) {
         throw new Cmp004Error('SF-RATE-001', {
           statusCode: 429,
           details: [{ code: 'OTP_CHANNEL_HOURLY_CAP' }],
@@ -139,7 +145,7 @@ export class IdentityService {
           citizenId,
           channelHash,
           codeHash,
-          MAX_ATTEMPTS,
+          this.limits.maxAttemptsPerChallenge,
           expires.toISOString(),
           JSON.stringify(generated.simulation),
           now.toISOString(),

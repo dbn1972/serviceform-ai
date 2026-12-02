@@ -1,29 +1,24 @@
-# C6 — Languages the citizen portal must support at launch (owner decision needed)
+# C6 — Languages the citizen portal must support at launch
 
-Status: **OPEN — owner decision required.** The portal is English only today (`<html lang="en">`).
-Related: UAT B10, CMP-053 Localization Service, CMP-054 UX4G layer, CMP-009 form labels, CMP-025 notifications.
+Status: **ACCEPTED** — Debabrata Nayak (owner), 1 December 2026 Asia/Calcutta.  
+Accepted: launch **English + Hindi**; third language = **tenant overlay**; English authoritative for disputes until legal says otherwise; maker-checker for translated eligibility text. **Do not machine-translate statute.**  
+Related: UAT B10, CMP-053, CMP-054, CMP-009, CMP-025.
 
-## What exists today
+## Decision record
 
-- CMP-053 Localization Service exists as a component; the citizen portal does not use it yet.
-- Form labels and help text live inside the published form version (immutable), in one language.
-- Notification templates and deficiency/reject wording are SAMPLE_LAB English text in
-  `packages/m10-sample-lab`.
-- UX4G ships localisation guidance; this repository has not adopted a language switch.
+| # | Decision |
+|---|----------|
+| C6-1 | Launch languages: English, Hindi. |
+| C6-2 | Additional languages via tenant overlay (state language). |
+| C6-3 | Eligibility / legal translations need maker-checker. |
+| C6-4 | English authoritative for disputes until legal says otherwise. |
+| C6-5–C6-6 | Extra scripts and notification language follow-ups remain open. |
 
-## Decisions the owner must make
+## Engineering shipped with this acceptance
 
-| # | Question | Notes |
-|---|----------|-------|
-| C6-1 | Which languages at launch? | List them. This repository does not assume Hindi, a state language, or any set. |
-| C6-2 | Is the set per tenant (state language differs by tenant) or national? | Affects how the switch is configured (tenant overlay vs platform default). |
-| C6-3 | Who writes and approves translations of service content, and does a translation need maker-checker like other metadata? | Translations of legal or eligibility text are policy-sensitive. |
-| C6-4 | Which language is authoritative if wording differs? | Needed for disputes. |
-| C6-5 | Are scripts beyond Latin and Devanagari needed (fonts, line breaking, right-to-left)? | UX4G token and font checks must cover each script. |
-| C6-6 | Do notifications and issued certificates follow the portal language or the citizen's stored preference? | Touches CMP-025 and CMP-022. |
+- CMP-053 metadata hooks: `packages/m10-sample-lab/src/localization-launch.ts`.
+- Citizen `LanguageSwitch` scaffolding (sets `html lang`, stores preference) — chrome only; no machine-translated statute strings.
 
-## Until the owner answers
+## Non-claims
 
-- Keep English as the only shipped language. Do not machine-translate government wording.
-- Design note B10 describes a switch that reads its language list from CMP-053 metadata, so the
-  answers above become configuration, not code.
+Not VERIFIED / CERTIFIED / G6. Not a complete localisation of forms or certificates.

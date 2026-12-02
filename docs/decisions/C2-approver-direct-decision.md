@@ -1,38 +1,24 @@
-# C2 — Can the approving desk decide from SUBMITTED? (owner decision needed)
+# C2 — Can the approving desk decide from SUBMITTED?
 
-Status: **OPEN — owner decision required.** Lab behaviour is unchanged by this note.
-Related: UAT C2 (blocks A5, A13), CMP-015 state machine, CMP-016 workflow, CMP-017 tasks.
+Status: **ACCEPTED** — Debabrata Nayak (owner), 1 December 2026 Asia/Calcutta.  
+Accepted option: **(a) Scrutiny must forward first** for certificate-style services. Approving queue shows plain-language **“still with scrutiny”**. Single-stage skip deferred to **C7 / ADR-0009** lifecycle profiles.  
+Related: UAT C2 (blocks A5, A13), CMP-015, CMP-016, CMP-017.
 
-## What the lab does today
+## Decision record
 
-- CMP-015 has one fixed state machine. The only path to a decision is
-  `SUBMITTED → RECEIVED → UNDER_SCRUTINY → DECISION_PENDING → APPROVED | REJECTED`
-  (`services/cmp-015-application-case/src/domain/model.ts`). There is **no** direct
-  `SUBMITTED → DECISION_PENDING` transition, so an approver cannot decide a case that scrutiny
-  has not forwarded, whatever the UI shows.
-- After UAT A13 the officer desk shows decision buttons only from the open HUMAN_TASK `role_code`:
-  an approving-desk task offers Approve/Reject, a scrutiny task offers Forward. A session with no
-  desk task gets no decision buttons instead of the old Approve/Reject fallback.
-- An approver who opens a case that has not reached the Approving desk therefore sees no decision
-  actions, and a direct API attempt is refused by CMP-015 (illegal transition) or OPA.
+| # | Decision |
+|---|----------|
+| C2-1 | Scrutiny always forwards before a human approve/reject on the certificate machine. |
+| C2-2 | Approving desk sees “This case is still with scrutiny…” when the case is not yet `DECISION_PENDING`. |
+| C2-3 | Per-service single-stage profiles wait on C7 ADR — **no back-door transitions** and no in-place CMP-015 edit. |
 
-## Decision the owner must make
+## Engineering shipped with this acceptance
 
-| # | Question | Options (not a recommendation) |
-|---|----------|--------------------------------|
-| C2-1 | Must scrutiny always forward a case before it can be decided? | (a) Yes, as today. (b) Some services may skip scrutiny (single-stage). (c) The approver may pull a case into scrutiny and decide. |
-| C2-2 | If (a): what should the approver see when a case is not yet theirs? | A plain "This case is still with scrutiny" notice, or hide the case from the approving queue. |
-| C2-3 | If (b): is it a per-service choice and who may configure it (Studio maker + checker)? | Per service metadata. |
+- Officer `decide(APPROVE|REJECT)` refuses unless `DECISION_PENDING`.
+- `FORWARD` still advances intake → `DECISION_PENDING`.
+- Combined SAMPLE_LAB case desk gains FORWARD so the golden path is forward-then-decide (C1 lab ALLOW covers same-person).
+- Review UI shows the scrutiny notice for the approving desk.
 
-## What each option needs
+## Non-claims
 
-- **(a)** Copy only: a plain-language notice on the review screen when the case has no task for the
-  signed-in desk. No contract change.
-- **(b)** A second lifecycle profile in CMP-015 (a published, versioned state machine per service).
-  That is design note B9 and needs an ADR before any code. The current machine must not be edited
-  in place for one service.
-- **(c)** New transitions and OPA rules; a stricter variant of (b). Also needs C1 answered.
-
-## Until the owner answers
-
-Keep scrutiny-first. Do not add a back door transition for one tenant or service.
+Not VERIFIED / CERTIFIED / G6. Not DigiLocker REAL.

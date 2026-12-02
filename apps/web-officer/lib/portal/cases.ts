@@ -168,11 +168,13 @@ export async function readWorkingData(officer: Officer, id: string) {
  * sequences WAIT/HUMAN_TASK nodes after each commit and creates/closes CMP-017 tasks from the
  * Studio graph assignment (role_code + org + jurisdiction). FORWARD stops at DECISION_PENDING
  * for the approving desk; APPROVE/REJECT record the final human decision (Constitution #20).
+ *
+ * C2: scrutiny must forward first — APPROVE/REJECT never auto-enter DECISION_PENDING.
  */
-const INTAKE_TO_DECISION: Record<string, string> = {
+const FORWARD_INTAKE: Record<string, string> = {
   SUBMITTED: 'MARK_RECEIVED',
   RECEIVED: 'ENTER_SCRUTINY',
-  // After citizen deficiency response, resume scrutiny before a human decision.
+  // After citizen deficiency response, resume scrutiny before a human forward.
   CITIZEN_RESPONSE: 'ENTER_SCRUTINY',
   UNDER_SCRUTINY: 'ENTER_DECISION_PENDING',
 };
@@ -183,6 +185,8 @@ export async function decide(
   action: DecisionAction,
   /** Published reject-catalogue code; required for REJECT, stored on the case transition. */
   rejectReasonCode?: string,
+  /** C1 logged override when the same officer also performed scrutiny (OVERRIDE mode). */
+  overrideReasonCode?: string,
 ): Promise<{ ok: true; app: PlatformApplication } | { ok: false; res: PlatformResponse }> {
   if (action === 'REJECT' && !rejectReasonCode) {
     return {
@@ -194,14 +198,14 @@ export async function decide(
     };
   }
   let app = start;
-  for (let guard = 0; guard < 4 && INTAKE_TO_DECISION[app.state]; guard += 1) {
-    const step = await command(officer, app, {
-      command: INTAKE_TO_DECISION[app.state] as string,
-    });
-    if (!step.ok) return step;
-    app = step.app;
-  }
   if (action === 'FORWARD') {
+    for (let guard = 0; guard < 4 && FORWARD_INTAKE[app.state]; guard += 1) {
+      const step = await command(officer, app, {
+        command: FORWARD_INTAKE[app.state] as string,
+      });
+      if (!step.ok) return step;
+      app = step.app;
+    }
     if (app.state !== 'DECISION_PENDING') {
       return {
         ok: false,
@@ -216,12 +220,16 @@ export async function decide(
     }
     return { ok: true, app };
   }
+  // C2: no back-door — approving actions require DECISION_PENDING already.
   if (app.state !== 'DECISION_PENDING') {
     return {
       ok: false,
       res: {
         status: 409,
-        body: { error_code: 'SF-APP-001', message: 'This case is not awaiting a decision' },
+        body: {
+          error_code: 'SF-APP-001',
+          message: 'This case is still with scrutiny and is not awaiting a decision',
+        },
       },
     };
   }
@@ -229,6 +237,7 @@ export async function decide(
     command: action === 'APPROVE' ? 'RECORD_APPROVED' : 'RECORD_REJECTED',
     decision: { decision_maker: 'HUMAN' },
     ...(action === 'REJECT' ? { reason_code: rejectReasonCode } : {}),
+    ...(overrideReasonCode ? { override_reason_code: overrideReasonCode } : {}),
   });
 }
 

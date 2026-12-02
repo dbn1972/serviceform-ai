@@ -1,6 +1,6 @@
 # B9 — Case lifecycle per service
 
-Status: PROPOSED. **Needs an ADR before any code.** Related: C7, C2, ADR-0003, CMP-015, CMP-016, CMP-052.
+Status: PROPOSED. **Needs an accepted ADR before any code.** Related: C7 (ACCEPTED 2026-12-01), C2, ADR-0003, ADR-0009 (PROPOSED), CMP-015, CMP-016, CMP-052.
 
 ## Today
 

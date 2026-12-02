@@ -734,6 +734,10 @@ export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    if (isLast && duplicate?.blocks_submit) {
+      showErrors({}, duplicate.message);
+      return;
+    }
     if (isLast) void submit();
     else next();
   }
@@ -829,7 +833,7 @@ export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
       >
         {duplicate ? (
           <FormAlert
-            tone="warning"
+            tone={duplicate.blocks_submit ? 'error' : 'warning'}
             title={duplicate.title}
             action={duplicate.action}
             testId="duplicate-warning"
@@ -973,7 +977,7 @@ export function MetadataApplyForm({ catalogueId }: { catalogueId: string }) {
                 Back
               </Button>
             ) : null}
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy || (isLast && Boolean(duplicate?.blocks_submit))}>
               {primary}
               {isLast ? null : <Icon name="arrow-right" size={18} />}
             </Button>

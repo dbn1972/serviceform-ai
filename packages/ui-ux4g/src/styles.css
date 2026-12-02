@@ -10120,6 +10120,19 @@ fieldset.ux4g-radio > legend {
   gap: var(--ux4g-gap-5) var(--ux4g-gap-8);
 }
 
+/* C6: single-line locale control — must not grow sticky header height. */
+.sf-language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ux4g-gap-3);
+  flex: 0 0 auto;
+}
+
+.sf-language-switch .ux4g-input-input {
+  width: auto;
+  min-width: var(--ux4g-size-96);
+}
+
 .sf-header-nav a[aria-current='location'] {
   color: var(--ux4g-text-brand-primary-default);
 }

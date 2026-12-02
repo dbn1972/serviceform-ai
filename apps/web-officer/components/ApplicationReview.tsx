@@ -3,7 +3,12 @@
 import { Alert, Button, Card } from '@serviceform/ui-ux4g';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { officerNoteFromInstructionRef } from '@serviceform/m10-sample-lab/deficiency-catalogue';
-import { DESK_LABELS, deskActionsForView, deskCanRaiseDeficiency } from '../lib/portal/desk';
+import {
+  DESK_LABELS,
+  deskActionsForView,
+  deskCanRaiseDeficiency,
+  stillWithScrutinyNotice,
+} from '../lib/portal/desk';
 import { DecisionActions } from './review/DecisionActions';
 import { EvidenceViewer, type EvidenceListItem } from './review/EvidenceViewer';
 import { RaiseDeficiencyForm } from './review/RaiseDeficiencyForm';
@@ -394,6 +399,11 @@ export function ApplicationReview({ id }: { id: string }) {
   const pinCue = pinIntegrityCue(app);
   const breachSummary = slaBreachSummary(slaClocks);
   const auditDepth = auditTrailDepth(transitions);
+  const scrutinyNotice = stillWithScrutinyNotice({
+    platformState: app.platform_state,
+    taskRoleCode,
+    sessionRoles,
+  });
   const canRaise =
     CAN_RAISE.includes(app.platform_state) &&
     !openNotice &&
@@ -401,14 +411,14 @@ export function ApplicationReview({ id }: { id: string }) {
     !rejecting &&
     roleAllowsRaise &&
     Boolean(catalogue);
+  // C2: approving actions only when DECISION_PENDING (or FORWARD from scrutiny desk).
   const canDecide =
-    (app.status === 'SUBMITTED' ||
-      ['SUBMITTED', 'RECEIVED', 'UNDER_SCRUTINY', 'DECISION_PENDING', 'CITIZEN_RESPONSE'].includes(
-        app.platform_state,
-      )) &&
     !decideBlock.blocked &&
     !raising &&
-    !rejecting;
+    !rejecting &&
+    (actions.includes('FORWARD') ||
+      (app.platform_state === 'DECISION_PENDING' &&
+        (actions.includes('APPROVE') || actions.includes('REJECT'))));
 
   return (
     <div className="sf-section">
@@ -453,6 +463,12 @@ export function ApplicationReview({ id }: { id: string }) {
           approval, the platform signs and issues the certificate and publishes it to DigiLocker
           using simulated connectors. This environment is not production-certified.
         </Alert>
+
+        {scrutinyNotice ? (
+          <Alert variant="info" title="Still with scrutiny">
+            {scrutinyNotice}
+          </Alert>
+        ) : null}
 
         {decideBlock.blocked ? (
           <Alert variant="error" title="Decide blocked — open deficiency">

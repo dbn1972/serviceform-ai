@@ -121,9 +121,23 @@ describe('A10 OTP resend throttle and production defaults', () => {
     await app.close();
   });
 
-  it('keeps a safe production default when SF_IDENTITY_RATE_LIMIT_MAX is absent', () => {
+  it('keeps a safe lab IP default when SF_IDENTITY_RATE_LIMIT_MAX is absent', () => {
     expect(DEFAULT_IDENTITY_RATE_LIMIT_MAX).toBe(60);
     expect(DEFAULT_IDENTITY_RATE_LIMIT_WINDOW_MS).toBe(60_000);
     expect(DEFAULT_IDENTITY_RATE_LIMIT_MAX).toBeLessThan(3000);
+  });
+});
+
+describe('C5 OTP limit profiles (lab vs production)', () => {
+  it('production profile matches owner-accepted caps', async () => {
+    const { PRODUCTION_OTP_LIMITS, resolveOtpLimits } = await import('../../src/otp-limits.js');
+    expect(PRODUCTION_OTP_LIMITS.resendAfterMs).toBe(60_000);
+    expect(PRODUCTION_OTP_LIMITS.channelFailedAttemptBudget).toBe(5);
+    expect(PRODUCTION_OTP_LIMITS.channelChallengeHourlyCap).toBe(10);
+    expect(PRODUCTION_OTP_LIMITS.ipRateLimitMax).toBe(60);
+    expect(PRODUCTION_OTP_LIMITS.ipRateLimitWindowMs).toBe(3_600_000);
+    expect(resolveOtpLimits({ SF_CMP004_OTP_PROFILE: 'production' }).profile).toBe('production');
+    expect(resolveOtpLimits({ SF_ENVIRONMENT: 'PRODUCTION' }).resendAfterMs).toBe(60_000);
+    expect(resolveOtpLimits({ SF_CMP004_OTP_PROFILE: 'lab' }).resendAfterMs).toBe(30_000);
   });
 });

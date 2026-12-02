@@ -15,5 +15,18 @@ export { SimulatedOtpAdapter } from './adapters/otp.js';
 export { SimulatedIdpAdapter, mintSimulatedIdpAssertion } from './adapters/idp.js';
 export { SimulatedDigiLockerIdentityAdapter } from './adapters/digilocker.js';
 export { simulatedBinding, assertBindingAllowed } from './bindings.js';
-export { identityRateLimitOptions } from './http/rate-limit.js';
+export {
+  identityRateLimitOptions,
+  resolvedIdentityRateLimit,
+  DEFAULT_IDENTITY_RATE_LIMIT_MAX,
+  DEFAULT_IDENTITY_RATE_LIMIT_WINDOW_MS,
+} from './http/rate-limit.js';
+export {
+  LAB_OTP_LIMITS,
+  PRODUCTION_OTP_LIMITS,
+  resolveOtpLimits,
+  resolveOtpProfile,
+  type OtpLimits,
+  type OtpLimitProfile,
+} from './otp-limits.js';
 export { dbSessionSettings } from '@serviceform/contracts';

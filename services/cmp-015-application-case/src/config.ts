@@ -1,3 +1,5 @@
+import { resolveFourEyesMode, type FourEyesMode } from './domain/four-eyes.js';
+import { resolveDuplicatePolicy, type DuplicatePolicy } from './domain/duplicate-policy.js';
 import { Cmp015Error, detail } from './errors.js';
 
 export const DEPLOYMENT_ENVIRONMENTS = [
@@ -22,15 +24,32 @@ const SIMULATION_ENVIRONMENTS: readonly DeploymentEnvironment[] = [
 
 export interface Cmp015Config {
   environment: DeploymentEnvironment;
+  /** C1 — platform default OVERRIDE; SAMPLE_LAB may ALLOW via overlay. */
+  fourEyesMode?: FourEyesMode;
+  /** C8 — warn on issued, block second in-progress by default. */
+  duplicatePolicy?: DuplicatePolicy;
 }
 
-export function loadConfig(env: Record<string, string | undefined> = process.env): Cmp015Config {
+/** Fully resolved runtime config (defaults filled by ApplicationCaseService). */
+export interface ResolvedCmp015Config {
+  environment: DeploymentEnvironment;
+  fourEyesMode: FourEyesMode;
+  duplicatePolicy: DuplicatePolicy;
+}
+
+export function loadConfig(
+  env: Record<string, string | undefined> = process.env,
+): ResolvedCmp015Config {
   const raw = env['SF_ENVIRONMENT'];
   const value = raw === undefined || raw.length === 0 ? 'LOCAL' : raw;
   if (!(DEPLOYMENT_ENVIRONMENTS as readonly string[]).includes(value)) {
     throw new Cmp015Error('SF-SYS-003', { details: detail('SF_ENVIRONMENT_INVALID') });
   }
-  return { environment: value as DeploymentEnvironment };
+  return {
+    environment: value as DeploymentEnvironment,
+    fourEyesMode: resolveFourEyesMode(env),
+    duplicatePolicy: resolveDuplicatePolicy(env),
+  };
 }
 
 /**

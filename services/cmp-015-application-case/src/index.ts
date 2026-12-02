@@ -22,8 +22,21 @@ export {
   loadConfig,
   assertPortAllowed,
   type Cmp015Config,
+  type ResolvedCmp015Config,
   type DeploymentEnvironment,
 } from './config.js';
+export {
+  evaluateFourEyes,
+  resolveFourEyesMode,
+  priorScrutinyActorId,
+  type FourEyesMode,
+} from './domain/four-eyes.js';
+export {
+  evaluateDuplicateSubmit,
+  resolveDuplicatePolicy,
+  PLATFORM_DEFAULT_DUPLICATE_POLICY,
+  type DuplicatePolicy,
+} from './domain/duplicate-policy.js';
 export { Cmp015Error, ERROR_CATALOGUE, mapPgError } from './errors.js';
 export {
   PgCaseStore,
