@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "serviceform://templates/certificate-packs/sample-lab-dummy/pilot-state/pilot-overlay.schema.json",
+  "title": "SAMPLE_LAB_DUMMY pilot-state overlay (keyed by LGD state code)",
+  "description": "Reusable SAMPLE_LAB sample parameters for one pilot LGD state. Clone for new states; edit fee/eligibility/evidence/SLA and allowed districts/municipalities. Not statute. Fail-closed outside SAMPLE_LAB. CERTIFIED=false · G6=false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["policy_kind", "lgd_state_code", "jurisdiction", "eligibility", "evidence", "fee", "service_time"],
+  "properties": {
+    "_comment": { "type": "string" },
+    "policy_kind": { "type": "string", "const": "SAMPLE_LAB_DUMMY" },
+    "lgd_state_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$",
+      "description": "LGD-like state code for this pilot overlay (never a place name in domain logic)."
+    },
+    "not_for_production": { "type": "boolean", "const": true },
+    "not_statutory": { "type": "boolean", "const": true },
+    "certified": { "type": "boolean", "const": false },
+    "g6": { "type": "boolean", "const": false },
+    "self_certified": { "type": "boolean", "const": false },
+    "honesty_stamp": { "type": "string", "minLength": 1 },
+    "jurisdiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pilot_state_or_jurisdiction", "allowed_states", "allowed_districts", "allowed_municipalities"],
+      "properties": {
+        "pilot_state_or_jurisdiction": { "type": "string", "minLength": 2 },
+        "issuing_authority_designation": { "type": "string" },
+        "allowed_states": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "uniqueItems": true
+        },
+        "allowed_districts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "uniqueItems": true
+        },
+        "allowed_municipalities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "legal_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "act_or_rules_citation": { "type": "string", "minLength": 1 },
+        "policy_source_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 1 },
+        "applicant_scope": { "type": "string" },
+        "rule_pack_ref": { "type": "string" },
+        "category_lists": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mandatory_documents_min", "mandatory_documents"],
+      "properties": {
+        "mandatory_documents_min": { "type": "integer", "minimum": 0 },
+        "mandatory_documents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["document_code", "label"],
+            "properties": {
+              "document_code": { "type": "string" },
+              "label": { "type": "string" }
+            }
+          }
+        },
+        "optional_documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["document_code", "label"],
+            "properties": {
+              "document_code": { "type": "string" },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "fee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "amount_minor_units"],
+      "properties": {
+        "currency": { "type": "string", "const": "INR" },
+        "amount_minor_units": { "type": "integer", "minimum": 0 },
+        "fee_schedule_ref": { "type": "string" }
+      }
+    },
+    "service_time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["processing_days_working", "clock_start_event"],
+      "properties": {
+        "processing_days_working": { "type": "integer", "minimum": 1 },
+        "clock_start_event": { "type": "string", "minLength": 1 },
+        "validity_period_days": { "type": ["integer", "string"] }
+      }
+    }
+  }
+}

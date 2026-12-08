@@ -9,6 +9,7 @@
  * Usage: node scripts/catalogue/generate-sample-lab-offers.mjs
  */
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,10 +61,54 @@ const CREDENTIAL_TEMPLATE = {
   service_version_id: '0d15ba00-0020-4000-8000-0d15ba000020',
 };
 
-const OVERLAY_JURISDICTION = {
-  allowed_states: ['LGD-S-01', 'LGD-S-02'],
-  allowed_districts: ['LGD-D-0101', 'LGD-D-0102'],
-  allowed_municipalities: ['LGD-U-010101', 'LGD-U-010102'],
+/** Pilot LGD-S-01 SAMPLE_LAB_DUMMY params (clone via clone-pilot-state-overlay.mjs for new states). */
+const PILOT_LGD = 'LGD-S-01';
+const OVERLAY_FROM_PILOT = {
+  jurisdiction_code: PILOT_LGD,
+  jurisdiction: {
+    pilot_state_or_jurisdiction: PILOT_LGD,
+    issuing_authority_designation: 'SAMPLE_LAB_DUMMY_ISSUING_AUTHORITY_LGD_S_01',
+    allowed_states: [PILOT_LGD],
+    allowed_districts: ['LGD-D-0101', 'LGD-D-0102'],
+    allowed_municipalities: ['LGD-U-010101', 'LGD-U-010102'],
+  },
+  fee: {
+    currency: 'INR',
+    amount_minor_units: 999,
+    fee_schedule_ref: 'SAMPLE_LAB_DUMMY_FEE_SCHEDULE_LGD_S_01',
+  },
+  eligibility: {
+    summary:
+      'SAMPLE_LAB_DUMMY pilot eligibility for LGD-S-01 — applicant claims continuous residence in an allowed district/municipality under this tenant overlay (synthetic; editable per tenant)',
+    applicant_scope: 'SAMPLE_LAB_DUMMY_APPLICANT_SCOPE_LGD_S_01',
+    rule_pack_ref: 'SAMPLE_LAB_DUMMY_RULES_LGD_S_01',
+    category_lists: [],
+  },
+  evidence: {
+    mandatory_documents_min: 1,
+    mandatory_documents: [
+      {
+        document_code: 'SAMPLE_LAB_DUMMY_EVIDENCE_ID_LGD_S_01',
+        label: 'SAMPLE_LAB_DUMMY pilot evidence — identity proof (LGD-S-01; configurable)',
+      },
+      {
+        document_code: 'SAMPLE_LAB_DUMMY_EVIDENCE_ADDRESS_LGD_S_01',
+        label:
+          'SAMPLE_LAB_DUMMY pilot evidence — address proof in allowed district (LGD-S-01; configurable)',
+      },
+    ],
+    optional_documents: [
+      {
+        document_code: 'SAMPLE_LAB_DUMMY_EVIDENCE_OPTIONAL_LGD_S_01',
+        label: 'SAMPLE_LAB_DUMMY optional supporting evidence (LGD-S-01)',
+      },
+    ],
+  },
+  service_time: {
+    processing_days_working: 15,
+    clock_start_event: 'APPLICATION_SUBMITTED',
+    validity_period_days: 'SAMPLE_LAB_DUMMY_UNSPECIFIED_LGD_S_01',
+  },
 };
 
 function stubVersionId(catalogueId) {
@@ -196,7 +241,7 @@ function main() {
 
   mkdirSync(OVERLAY_DIR, { recursive: true });
   for (const catalogueId of ids) {
-    if (catalogueId === 'IND-SOC-002') continue; // Residence has Odisha SAMPLE_LAB package
+    if (catalogueId === 'IND-SOC-002') continue; // Residence keeps separate PUBLISHED SAMPLE_LAB package
     writeFileSync(
       join(OVERLAY_DIR, `${catalogueId}.json`),
       `${JSON.stringify(
@@ -204,12 +249,22 @@ function main() {
           tenant_id: TENANT,
           catalogue_id: catalogueId,
           environment_label: 'SAMPLE_LAB',
-          jurisdiction: OVERLAY_JURISDICTION,
+          ...OVERLAY_FROM_PILOT,
         },
         null,
         2,
       )}\n`,
     );
+  }
+
+  // JSON.stringify indent-2 differs from Prettier (short arrays collapse) — format before commit/CI.
+  const prettier = spawnSync(
+    'pnpm',
+    ['exec', 'prettier', '--write', OVERLAY_DIR, ISSUANCE, IDS_OUT, PLACEMENT, BINDINGS],
+    { cwd: ROOT, encoding: 'utf8', stdio: 'inherit' },
+  );
+  if (prettier.status !== 0) {
+    throw new Error('prettier --write failed after SAMPLE_LAB lab-offer generation');
   }
 
   console.log(

@@ -1,0 +1,14 @@
+{
+  "_comment": "SAMPLE_LAB default pilot-state overlay source. Uses LGD state code only — no place names in domain logic. Values are SAMPLE_LAB_DUMMY / configurable sample parameters only — not statute, not for production, CERTIFIED=false, G6=false.",
+  "policy_kind": "SAMPLE_LAB_DUMMY",
+  "environment_label": "SAMPLE_LAB",
+  "not_for_production": true,
+  "not_statutory": true,
+  "certified": false,
+  "g6": false,
+  "self_certified": false,
+  "digilocker_mode": "SIMULATED",
+  "pilot_lgd_state_code": "LGD-S-01",
+  "overlay_ref": "LGD-S-01.json",
+  "clone_instructions": "Copy LGD-S-01.json to <NEW_LGD_STATE_CODE>.json (or run scripts/catalogue/clone-pilot-state-overlay.mjs), set jurisdiction.allowed_* to the new state's LGD codes, then edit fee / eligibility / evidence / service_time. No backend code required. Residence (IND-SOC-002) stays the sole PUBLISHED golden and keeps its separate SAMPLE_LAB package."
+}

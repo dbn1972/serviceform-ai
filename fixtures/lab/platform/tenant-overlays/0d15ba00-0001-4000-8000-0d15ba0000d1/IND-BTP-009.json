@@ -2,9 +2,47 @@
   "tenant_id": "0d15ba00-0001-4000-8000-0d15ba0000d1",
   "catalogue_id": "IND-BTP-009",
   "environment_label": "SAMPLE_LAB",
+  "jurisdiction_code": "LGD-S-01",
   "jurisdiction": {
-    "allowed_states": ["LGD-S-01", "LGD-S-02"],
+    "pilot_state_or_jurisdiction": "LGD-S-01",
+    "issuing_authority_designation": "SAMPLE_LAB_DUMMY_ISSUING_AUTHORITY_LGD_S_01",
+    "allowed_states": ["LGD-S-01"],
     "allowed_districts": ["LGD-D-0101", "LGD-D-0102"],
     "allowed_municipalities": ["LGD-U-010101", "LGD-U-010102"]
+  },
+  "fee": {
+    "currency": "INR",
+    "amount_minor_units": 999,
+    "fee_schedule_ref": "SAMPLE_LAB_DUMMY_FEE_SCHEDULE_LGD_S_01"
+  },
+  "eligibility": {
+    "summary": "SAMPLE_LAB_DUMMY pilot eligibility for LGD-S-01 — applicant claims continuous residence in an allowed district/municipality under this tenant overlay (synthetic; editable per tenant)",
+    "applicant_scope": "SAMPLE_LAB_DUMMY_APPLICANT_SCOPE_LGD_S_01",
+    "rule_pack_ref": "SAMPLE_LAB_DUMMY_RULES_LGD_S_01",
+    "category_lists": []
+  },
+  "evidence": {
+    "mandatory_documents_min": 1,
+    "mandatory_documents": [
+      {
+        "document_code": "SAMPLE_LAB_DUMMY_EVIDENCE_ID_LGD_S_01",
+        "label": "SAMPLE_LAB_DUMMY pilot evidence — identity proof (LGD-S-01; configurable)"
+      },
+      {
+        "document_code": "SAMPLE_LAB_DUMMY_EVIDENCE_ADDRESS_LGD_S_01",
+        "label": "SAMPLE_LAB_DUMMY pilot evidence — address proof in allowed district (LGD-S-01; configurable)"
+      }
+    ],
+    "optional_documents": [
+      {
+        "document_code": "SAMPLE_LAB_DUMMY_EVIDENCE_OPTIONAL_LGD_S_01",
+        "label": "SAMPLE_LAB_DUMMY optional supporting evidence (LGD-S-01)"
+      }
+    ]
+  },
+  "service_time": {
+    "processing_days_working": 15,
+    "clock_start_event": "APPLICATION_SUBMITTED",
+    "validity_period_days": "SAMPLE_LAB_DUMMY_UNSPECIFIED_LGD_S_01"
   }
 }

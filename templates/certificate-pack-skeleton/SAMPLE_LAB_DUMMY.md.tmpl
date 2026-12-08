@@ -9,12 +9,12 @@ inventing real government policy. **Replace before any non-lab / production use.
 
 | Slot | SAMPLE_LAB DUMMY value | Tenant-overridable |
 | --- | --- | --- |
-| Jurisdiction pilot | `SAMPLE_LAB_PILOT_CELL` | Yes |
+| Jurisdiction pilot | `LGD-S-01` (SAMPLE_LAB_DUMMY pilot LGD code; clone for new states) | Yes |
 | Legal basis | SAMPLE_LAB DUMMY citation (not an Act) | Yes |
-| Eligibility | Synthetic eligibility claim | Yes |
-| Evidence | `SAMPLE_LAB_DUMMY_EVIDENCE_ANY` | Yes |
-| Fee | ₹9.99 (999 paise) | Yes |
-| Service time | 15 working days | Yes |
+| Eligibility | SAMPLE_LAB_DUMMY pilot eligibility (LGD-S-01) | Yes |
+| Evidence | SAMPLE_LAB_DUMMY pilot evidence checklist (LGD-S-01) | Yes |
+| Fee | ₹9.99 (999 paise) · pilot LGD-S-01 | Yes |
+| Service time | 15 working days · pilot LGD-S-01 | Yes |
 | Credential / DigiLocker | `SAMPLE_LAB_DUMMY_{{CATALOGUE_ID_UNDERSCORE}}_*` · SIMULATED | Yes |
 | Notifications DLT | `SAMPLE_LAB_DLT_PE_ID` | Yes |
 | Assignment roles | `SAMPLE_LAB_CASE_OFFICER` | Yes |
@@ -26,8 +26,9 @@ Tenant / TSB overlay schema: `templates/certificate-packs/sample-lab-dummy/tenan
 ## Merge order
 
 1. Shared SAMPLE_LAB DUMMY defaults
-2. Per-catalogue-id `owner-config.json`
-3. CMP-052 TenantServiceBinding / jurisdiction overlay
+2. Pilot-state overlay (`sample-lab-dummy/pilot-state/LGD-S-01.json` — clone for new LGD states)
+3. Per-catalogue-id `owner-config.json`
+4. CMP-052 TenantServiceBinding / jurisdiction overlay
 
 ## Fail-closed
 
