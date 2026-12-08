@@ -135,9 +135,12 @@ test.describe('citizen service catalogue', () => {
     await expect(
       online.getByRole('link', { name: 'Apply now for Income Certificate (individual)' }),
     ).toBeVisible();
-    await expect(online.getByRole('link', { name: /Apply now for Trade Licence/ })).toBeVisible();
+    // Exact labels — Municipal / Renewal variants also match a broad Trade Licence regex.
     await expect(
-      online.getByRole('link', { name: /Apply now for Building Construction Permit/ }),
+      online.getByRole('link', { name: 'Apply now for Trade Licence', exact: true }),
+    ).toBeVisible();
+    await expect(
+      online.getByRole('link', { name: 'Apply now for Building Construction Permit', exact: true }),
     ).toBeVisible();
     // Template catalogue is the pack-depth set; every template is placement-bound in SAMPLE_LAB.
     await expect(page.getByRole('list', { name: 'Services not yet available' })).toHaveCount(0);

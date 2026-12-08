@@ -99,3 +99,9 @@ at 214 (158 Certificate + Birth + 55 Licence/Permit). SAMPLE_LAB_DUMMY only; CER
 3. `template-catalogue.spec.ts` — offered `toHaveCount(13)` received **214**.
 
 **Fix:** Update e2e for 214 placement-bound SAMPLE_LAB_DUMMY lab offers; unique Income apply aria-label; unbound registry id `IND-CIV-002` (+ `NOT-A-SERVICE`) remain 404. Residence sole PUBLISHED; DUMMY ≠ statute; CERTIFIED=false; G6=false.
+
+## CI rematch — Trade Licence Apply strict mode (tip `8f2c0a66`)
+
+**Failure:** `template-catalogue` — `/Apply now for Trade Licence/` matched 4 links (IND-BTP-001, IND-ULB-004, renewals).
+
+**Fix:** exact aria-labels for Trade Licence and Building Construction Permit.
