@@ -26,4 +26,4 @@ Runtime helper: `@serviceform/service-templates/sample-lab-dummy-resolve` → `r
 Clone helper: `clonePilotStateOverlay(...)` / `scripts/catalogue/clone-pilot-state-overlay.mjs`.
 **Fail-closed** when `environment_label !== SAMPLE_LAB`.
 
-Residence (`IND-SOC-002`) keeps its Odisha public-portal SAMPLE_LAB package — not these sample defaults.
+Residence (`IND-SOC-002`) keeps its separate PUBLISHED SAMPLE_LAB package — not these sample defaults.

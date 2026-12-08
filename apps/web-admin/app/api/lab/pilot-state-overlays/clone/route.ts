@@ -65,29 +65,35 @@ export async function POST(request: Request) {
   const slaDays =
     typeof raw['processing_days_working'] === 'number' ? raw['processing_days_working'] : undefined;
   try {
+    const districts = asStringArray(raw['allowed_districts']);
+    const municipalities = asStringArray(raw['allowed_municipalities']);
     const result = clonePilotStateOverlay({
-      fromLgdStateCode: from,
       toLgdStateCode: to,
-      allowedDistricts: asStringArray(raw['allowed_districts']),
-      allowedMunicipalities: asStringArray(raw['allowed_municipalities']),
-      applyTenantId: applyTenant,
       overwrite: raw['overwrite'] === true,
-      fee:
-        feePaise !== undefined
-          ? {
+      environmentLabel: 'SAMPLE_LAB',
+      ...(from ? { fromLgdStateCode: from } : {}),
+      ...(districts && districts.length > 0 ? { allowedDistricts: districts } : {}),
+      ...(municipalities && municipalities.length > 0
+        ? { allowedMunicipalities: municipalities }
+        : {}),
+      ...(applyTenant ? { applyTenantId: applyTenant } : {}),
+      ...(feePaise !== undefined
+        ? {
+            fee: {
               currency: 'INR',
               amount_minor_units: feePaise,
               fee_schedule_ref: `SAMPLE_LAB_DUMMY_FEE_SCHEDULE_${to.replace(/-/g, '_')}`,
-            }
-          : undefined,
-      service_time:
-        slaDays !== undefined
-          ? {
+            },
+          }
+        : {}),
+      ...(slaDays !== undefined
+        ? {
+            service_time: {
               processing_days_working: slaDays,
               clock_start_event: 'APPLICATION_SUBMITTED',
-            }
-          : undefined,
-      environmentLabel: 'SAMPLE_LAB',
+            },
+          }
+        : {}),
     });
     return json(200, {
       ...result,

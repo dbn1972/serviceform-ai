@@ -21,7 +21,7 @@ logic and without new backend code for each state.
 3. Per-catalogue-id `owner-config.json`
 4. Tenant / TSB overlay (`../tenant-overlay.schema.json`)
 
-Residence (`IND-SOC-002`) keeps its separate Odisha SAMPLE_LAB package and remains the only
+Residence (`IND-SOC-002`) keeps its separate PUBLISHED SAMPLE_LAB package and remains the only
 PUBLISHED golden. Other certificates stay DRAFT / SAMPLE_LAB_DUMMY.
 
 ## Clone a new state

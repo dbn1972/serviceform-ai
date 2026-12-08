@@ -128,7 +128,7 @@ export async function PUT(request: Request) {
     const jurisdiction_code =
       typeof raw['jurisdiction_code'] === 'string' && raw['jurisdiction_code'].trim()
         ? raw['jurisdiction_code'].trim().toUpperCase()
-        : allowed_states[0];
+        : (allowed_states[0] ?? SAMPLE_LAB_PILOT_LGD_STATE_CODE);
     const pilot_state_or_jurisdiction =
       typeof jur['pilot_state_or_jurisdiction'] === 'string' &&
       jur['pilot_state_or_jurisdiction'].trim()

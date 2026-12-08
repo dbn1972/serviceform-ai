@@ -255,6 +255,9 @@ export function clonePilotStateOverlay(
   }
 
   const rewritten = rewritePilotLabels(source, fromCode, toCode) as SampleLabPilotStateOverlay;
+  const legalBasis = input.legal_basis
+    ? deepMerge((rewritten.legal_basis ?? {}) as Record<string, unknown>, input.legal_basis)
+    : rewritten.legal_basis;
   const cloned: SampleLabPilotStateOverlay = {
     ...rewritten,
     policy_kind: SAMPLE_LAB_DUMMY_KIND,
@@ -282,9 +285,7 @@ export function clonePilotStateOverlay(
     service_time: input.service_time
       ? deepMerge(rewritten.service_time ?? {}, input.service_time)
       : rewritten.service_time,
-    legal_basis: input.legal_basis
-      ? deepMerge((rewritten.legal_basis ?? {}) as Record<string, unknown>, input.legal_basis)
-      : rewritten.legal_basis,
+    ...(legalBasis ? { legal_basis: legalBasis } : {}),
   };
 
   mkdirSync(PILOT_STATE_DIR, { recursive: true });
@@ -308,8 +309,10 @@ export function clonePilotStateOverlay(
         ? input.catalogueIds.map((id) => id.toUpperCase())
         : listTenantOverlayCatalogueIds(tenantId);
     for (const catalogueId of catalogueIds) {
-      if (catalogueId === 'IND-SOC-002') continue; // Residence keeps Odisha SAMPLE_LAB package
+      // Residence (IND-SOC-002) keeps its separate PUBLISHED SAMPLE_LAB package — do not stamp.
+      if (catalogueId === 'IND-SOC-002') continue;
       const policy = pilotOverlayPolicyFields(cloned);
+      const legal = policy['legal_basis'] as Record<string, unknown> | undefined;
       saveTenantOverlay({
         tenant_id: tenantId,
         catalogue_id: catalogueId,
@@ -320,7 +323,7 @@ export function clonePilotStateOverlay(
         eligibility: policy['eligibility'] as Record<string, unknown>,
         evidence: policy['evidence'] as Record<string, unknown>,
         service_time: policy['service_time'] as Record<string, unknown>,
-        legal_basis: policy['legal_basis'] as Record<string, unknown> | undefined,
+        ...(legal ? { legal_basis: legal } : {}),
       });
       tenant_overlays_written += 1;
     }

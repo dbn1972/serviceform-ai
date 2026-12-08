@@ -240,7 +240,7 @@ function main() {
 
   mkdirSync(OVERLAY_DIR, { recursive: true });
   for (const catalogueId of ids) {
-    if (catalogueId === 'IND-SOC-002') continue; // Residence has Odisha SAMPLE_LAB package
+    if (catalogueId === 'IND-SOC-002') continue; // Residence keeps separate PUBLISHED SAMPLE_LAB package
     writeFileSync(
       join(OVERLAY_DIR, `${catalogueId}.json`),
       `${JSON.stringify(

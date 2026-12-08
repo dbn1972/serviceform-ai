@@ -12,8 +12,8 @@ export function PilotStateOverlayDesk() {
   const [tenantId, setTenantId] = useState('0d15ba00-0001-4000-8000-0d15ba0000d1');
   const [catalogueId, setCatalogueId] = useState('IND-SOC-003');
   const [bindingId, setBindingId] = useState('');
-  const [pilotCode, setPilotCode] = useState(SAMPLE_LAB_PILOT_LGD_STATE_CODE);
-  const [states, setStates] = useState(SAMPLE_LAB_PILOT_LGD_STATE_CODE);
+  const [pilotCode, setPilotCode] = useState<string>(SAMPLE_LAB_PILOT_LGD_STATE_CODE);
+  const [states, setStates] = useState<string>(SAMPLE_LAB_PILOT_LGD_STATE_CODE);
   const [districts, setDistricts] = useState('LGD-D-0101\nLGD-D-0102');
   const [municipalities, setMunicipalities] = useState('LGD-U-010101\nLGD-U-010102');
   const [feePaise, setFeePaise] = useState('999');
