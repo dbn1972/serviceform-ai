@@ -192,7 +192,7 @@ describe('template catalogue (SAMPLE_LAB)', () => {
     expect(byId.get('IND-AGR-002')?.authoring_path).toBe(
       'templates/certificate-packs/ind-agr-002/',
     );
-    // Licence/Permit Studio→TSB pin-demo targets stay DRAFT and off citizen placement.
+    // Pin-demo citizen_offerable=false = no statute claim; SAMPLE_LAB DUMMY placement may still bind.
     expect(packManifest.pin_demo_catalogue_ids).toEqual([
       'IND-BTP-001',
       'IND-LAB-019',

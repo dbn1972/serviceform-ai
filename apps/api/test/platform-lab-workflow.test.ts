@@ -47,6 +47,29 @@ const PIN = {
   workflow_version_id: must(binding.pins['workflow_version_id']),
 };
 
+describe('SimulatedWorkflowPublication SAMPLE_LAB depth synthesis', () => {
+  it('reuses the shared case-sequencing graph for catalogue ids not listed in workflow.json', () => {
+    const publication = new SimulatedWorkflowPublication('LOCAL', fixture);
+    const listed = publication.workflowFor('IND-SOC-002');
+    const synthesized = publication.workflowFor('IND-SOC-014');
+    expect(listed.catalogue_id).toBe('IND-SOC-002');
+    expect(synthesized.catalogue_id).toBe('IND-SOC-014');
+    expect(synthesized.definition_key).toBe('sample-lab.ind-soc-014.case-sequencing');
+    expect(synthesized.approval_ref).toBe('sample-lab:simulated:ind-soc-014-case-sequencing-v2');
+    expect(synthesized.graph_hash).toBe(listed.graph_hash);
+    expect(synthesized.graph).toEqual(listed.graph);
+  });
+
+  it('bindings share one SAMPLE_LAB case-sequencing workflow pin for pack-depth startup', () => {
+    const bindingsDoc = JSON.parse(readFileSync(join(LAB, 'published-bindings.json'), 'utf8')) as {
+      bindings: { pins: { workflow_version_id: string } }[];
+    };
+    const ids = new Set(bindingsDoc.bindings.map((b) => b.pins.workflow_version_id));
+    expect(bindingsDoc.bindings.length).toBe(214);
+    expect(ids).toEqual(new Set(['0d15ba00-001d-4000-8000-0d15ba00001d']));
+  });
+});
+
 // Non-literal specifier: CMP-016 is loaded the same way the host loads it (runtime.ts).
 const CMP016_SRC = new URL(
   '../../../services/cmp-016-workflow-engine/src/index.ts',

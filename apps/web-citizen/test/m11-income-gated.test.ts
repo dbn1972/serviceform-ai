@@ -45,7 +45,7 @@ describe('M11 Income Certificate (IND-SOC-031) SAMPLE_LAB lab-offer', () => {
     expect(entry?.eligibility).toBe('Sample lab parameters');
   });
 
-  it('keeps Income DUMMY-labeled among expanded lab offers; non-offers stay gated', () => {
+  it('keeps Income DUMMY-labeled among full SAMPLE_LAB pack-depth lab offers', () => {
     const offered = catalogueEntries()
       .filter((e) => e.offered)
       .map((e) => e.catalogue_id)
@@ -54,7 +54,7 @@ describe('M11 Income Certificate (IND-SOC-031) SAMPLE_LAB lab-offer', () => {
     expect(offered).toContain('IND-SOC-031');
     expect(offered).toContain('IND-SOC-003');
     expect(offered).toContain('IND-BTP-001');
-    expect(offered).not.toContain('IND-SOC-014');
-    expect(offered).toHaveLength(13);
+    expect(offered).toContain('IND-SOC-014'); // DUMMY lab-offer only — not statutory PUBLISH
+    expect(offered).toHaveLength(214);
   });
 });

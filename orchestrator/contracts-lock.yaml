@@ -506,18 +506,19 @@ contracts:
 
   # SF-M10-B-1 Phase B journey freeze (authorized by Debabrata Nayak). APPEND-ONLY two NEW rows.
   # Existing 42 rows above are unchanged. ADR-0007 ACCEPTED 29 Nov 2026; PREPROD/PRODUCTION enum
-  # values still excluded until a CCR extends SF-CON-PORTAL-PLACEMENT (hashes unchanged here).
+  # PREPROD/PRODUCTION enum values still excluded until a separate CCR extends them.
+  # offerings.maxItems raised 200→500 under CCR-M10-005 (hash updated).
   - id: SF-CON-PORTAL-PLACEMENT
     version: 1
     status: FROZEN
     owner: contract_guardian
-    source: "Tenant Isolation v1.0 s6/s10; ADR-0007 D-1; Phase A L-1"
+    source: "Tenant Isolation v1.0 s6/s10; ADR-0007 D-1; Phase A L-1; CCR-M10-005"
     path: contracts/m10/schemas/portal-placement.schema.json
-    schema_hash: cc1e291238b4110d53c28428cc01c7e29f345a133c7a3cfb73d16fd43bb131e0
+    schema_hash: 0426497247e3d0fea7ef52bd3a0db2d79b39e85fe6bf835b9b74e39752602971
     producers: [HOST]
     consumers: [SF-M10-B-2, CMP-015, CMP-004]
     adr0006_could_change: false
-    change_request: null
+    change_request: CCR-M10-005
   - id: SF-CON-PORTAL-SESSION
     version: 1
     status: FROZEN
