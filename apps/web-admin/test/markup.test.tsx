@@ -49,6 +49,17 @@ describe('web-admin markup (UX4G)', () => {
     expect(html).toContain('Catalogue id (e.g. IND-CIV-001, IND-ULB-007)');
   });
 
+  it('bindings page includes pilot-state SAMPLE_LAB_DUMMY fee/eligibility/evidence/SLA desk', () => {
+    const html = renderToStaticMarkup(<BindingsPage />);
+    expect(html).toContain(
+      'Pilot state SAMPLE_LAB_DUMMY overlays (fee / eligibility / evidence / SLA)',
+    );
+    expect(html).toContain('Clone pilot to a new LGD state');
+    expect(html).toContain('Fee (paise, SAMPLE_LAB_DUMMY)');
+    expect(html).toContain('Evidence checklist JSON (SAMPLE_LAB_DUMMY)');
+    expect(html).toContain('Clone pilot overlay');
+  });
+
   it('bindings page exposes SAMPLE_LAB eng seal prove control (SF-60)', () => {
     const html = renderToStaticMarkup(<BindingsPage />);
     expect(html).toContain('Prove lab eng seal');

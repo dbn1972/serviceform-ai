@@ -29,6 +29,7 @@ export {
   SAMPLE_LAB_DUMMY_KIND,
   SAMPLE_LAB_DUMMY_POLICY_FACTS,
   SAMPLE_LAB_ENVIRONMENT,
+  SAMPLE_LAB_PILOT_LGD_STATE_CODE,
   assertSampleLabDummyAllowed,
   deepMerge,
   sampleLabDummyAllowed,
@@ -36,6 +37,8 @@ export {
   type PerIdOwnerConfigOverlay,
   type SampleLabDummyDefaults,
   type SampleLabJurisdictionOverlay,
+  type SampleLabPilotStateManifest,
+  type SampleLabPilotStateOverlay,
   type SampleLabTenantOverlay,
 } from './sample-lab-dummy';
 export {

@@ -11,15 +11,50 @@ import type { CertificateTemplate, PolicyFacts } from './types';
 export const SAMPLE_LAB_DUMMY_KIND = 'SAMPLE_LAB_DUMMY' as const;
 export const SAMPLE_LAB_ENVIRONMENT = 'SAMPLE_LAB' as const;
 
+/**
+ * Default SAMPLE_LAB pilot LGD state code (config constant — not a place name).
+ * Authoritative copy also lives in `templates/.../pilot-state/manifest.json`.
+ */
+export const SAMPLE_LAB_PILOT_LGD_STATE_CODE = 'LGD-S-01' as const;
+
 /** Catalogue-facing policy facts: SAMPLE_LAB sample parameters (configurable per tenant). */
 export const SAMPLE_LAB_DUMMY_POLICY_FACTS: PolicyFacts = {
+  // Fee/SLA keep citizen-scannable `SAMPLE_LAB sample · …` shape; pilot LGD is in source + overlays.
   fee: 'SAMPLE_LAB sample · ₹9.99 (configurable per tenant)',
   service_time: 'SAMPLE_LAB sample · 15 working days (configurable per tenant)',
-  eligibility: 'SAMPLE_LAB sample parameters (configurable) — eligibility',
-  evidence: 'SAMPLE_LAB sample parameters (configurable) — evidence',
+  eligibility: 'SAMPLE_LAB sample parameters (configurable) — eligibility; pilot LGD-S-01',
+  evidence: 'SAMPLE_LAB sample parameters (configurable) — evidence; pilot LGD-S-01',
   source:
-    'templates/certificate-packs/sample-lab-dummy/defaults.json (SAMPLE_LAB sample parameters; CMP-052 tenant-overridable)',
+    'templates/certificate-packs/sample-lab-dummy/pilot-state/LGD-S-01.json (SAMPLE_LAB_DUMMY; CMP-052 tenant-overridable; clone for new LGD states)',
 };
+
+export interface SampleLabPilotStateManifest {
+  policy_kind: typeof SAMPLE_LAB_DUMMY_KIND;
+  pilot_lgd_state_code: string;
+  overlay_ref: string;
+  not_for_production?: true;
+  not_statutory?: true;
+  certified?: false;
+  g6?: false;
+}
+
+/** Pilot-state overlay keyed by LGD state code (fee / eligibility / evidence / SLA + scope). */
+export interface SampleLabPilotStateOverlay {
+  policy_kind: typeof SAMPLE_LAB_DUMMY_KIND;
+  lgd_state_code: string;
+  honesty_stamp?: string;
+  jurisdiction: SampleLabJurisdictionOverlay & {
+    allowed_states: string[];
+    allowed_districts: string[];
+    allowed_municipalities: string[];
+  };
+  legal_basis?: Record<string, unknown>;
+  eligibility: Record<string, unknown>;
+  evidence: Record<string, unknown>;
+  fee: Record<string, unknown>;
+  service_time: Record<string, unknown>;
+  [key: string]: unknown;
+}
 
 export type SampleLabDummyDefaults = Record<string, unknown> & {
   policy_kind: typeof SAMPLE_LAB_DUMMY_KIND;

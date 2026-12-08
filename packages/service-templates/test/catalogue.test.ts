@@ -233,7 +233,13 @@ describe('template catalogue (SAMPLE_LAB)', () => {
     const licence = resolveSampleLabOwnerConfig('IND-AGR-010');
     expect(licence['catalogue_id']).toBe('IND-AGR-010');
     const jur = (licence['jurisdiction'] as { allowed_states: string[] }).allowed_states;
-    expect(jur).toHaveLength(10);
+    expect(jur).toEqual(['LGD-S-01']);
+    expect(licence['pilot_lgd_state_code']).toBe('LGD-S-01');
+    expect((licence['fee'] as { fee_schedule_ref: string }).fee_schedule_ref).toMatch(/LGD_S_01/);
+    expect(
+      (licence['evidence'] as { mandatory_documents: { document_code: string }[] })
+        .mandatory_documents.length,
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it('tenant jurisdiction scope constrains form enums for any offering; fail-closed outside lab', () => {
@@ -244,9 +250,10 @@ describe('template catalogue (SAMPLE_LAB)', () => {
       catalogueId: 'IND-CIV-001',
       environmentLabel: 'SAMPLE_LAB',
     });
-    expect(scope.allowed_states).toHaveLength(10);
-    expect(scope.allowed_districts).toHaveLength(10);
-    expect(scope.allowed_municipalities).toHaveLength(10);
+    // Default pilot LGD-S-01 scope (empty fallback still uses 10 SAMPLE_LAB LGD codes).
+    expect(scope.allowed_states).toEqual(['LGD-S-01']);
+    expect(scope.allowed_districts).toEqual(['LGD-D-0101', 'LGD-D-0102']);
+    expect(scope.allowed_municipalities).toEqual(['LGD-U-010101', 'LGD-U-010102']);
     expect(() =>
       resolveJurisdictionScope(
         {

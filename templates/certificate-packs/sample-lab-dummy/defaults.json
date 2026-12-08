@@ -1,5 +1,5 @@
 {
-  "_comment": "SAMPLE_LAB sample parameters (configurable). Starting lab defaults only — not locked statute, not for production, not CERTIFIED, G6=false. Tenants edit/override via CMP-052 / TenantServiceBinding overlays (see tenant-overlay.schema.json).",
+  "_comment": "SAMPLE_LAB sample parameters (configurable). Default pilot LGD state = LGD-S-01 (see pilot-state/). Starting lab defaults only — not locked statute, not for production, not CERTIFIED, G6=false. Tenants edit/override via CMP-052 / TenantServiceBinding overlays (see tenant-overlay.schema.json). Clone pilot-state for a new LGD state without backend code.",
   "policy_kind": "SAMPLE_LAB_DUMMY",
   "not_for_production": true,
   "not_statutory": true,
@@ -9,74 +9,50 @@
   "digilocker_mode": "SIMULATED",
   "replace_before_non_lab_use": true,
   "jurisdiction": {
-    "pilot_state_or_jurisdiction": "SAMPLE_LAB_PILOT_CELL",
-    "issuing_authority_designation": "SAMPLE_LAB_DUMMY_ISSUING_AUTHORITY",
-    "allowed_states": [
-      "LGD-S-01",
-      "LGD-S-02",
-      "LGD-S-03",
-      "LGD-S-04",
-      "LGD-S-05",
-      "LGD-S-06",
-      "LGD-S-07",
-      "LGD-S-08",
-      "LGD-S-09",
-      "LGD-S-10"
-    ],
-    "allowed_districts": [
-      "LGD-D-0101",
-      "LGD-D-0102",
-      "LGD-D-0201",
-      "LGD-D-0202",
-      "LGD-D-0301",
-      "LGD-D-0302",
-      "LGD-D-0401",
-      "LGD-D-0402",
-      "LGD-D-0501",
-      "LGD-D-0502"
-    ],
-    "allowed_municipalities": [
-      "LGD-U-010101",
-      "LGD-U-010102",
-      "LGD-U-020101",
-      "LGD-U-020102",
-      "LGD-U-030101",
-      "LGD-U-030102",
-      "LGD-U-040101",
-      "LGD-U-040102",
-      "LGD-U-050101",
-      "LGD-U-050102"
-    ]
+    "pilot_state_or_jurisdiction": "LGD-S-01",
+    "issuing_authority_designation": "SAMPLE_LAB_DUMMY_ISSUING_AUTHORITY_LGD_S_01",
+    "allowed_states": ["LGD-S-01"],
+    "allowed_districts": ["LGD-D-0101", "LGD-D-0102"],
+    "allowed_municipalities": ["LGD-U-010101", "LGD-U-010102"]
   },
   "legal_basis": {
-    "act_or_rules_citation": "SAMPLE_LAB sample parameters (configurable) — placeholder citation; edit per tenant; replace before non-lab use",
-    "policy_source_url": "https://example.invalid/sample-lab-dummy-not-a-portal"
+    "act_or_rules_citation": "SAMPLE_LAB_DUMMY pilot citation for LGD-S-01 — placeholder; edit per tenant; replace before non-lab use",
+    "policy_source_url": "https://example.invalid/sample-lab-dummy-pilot-lgd-s-01"
   },
   "eligibility": {
-    "summary": "SAMPLE_LAB sample parameters (configurable) — editable eligibility text for lab configuration",
-    "applicant_scope": "SAMPLE_LAB_DUMMY_APPLICANT_SCOPE",
-    "rule_pack_ref": "SAMPLE_LAB_DUMMY_RULES",
+    "summary": "SAMPLE_LAB_DUMMY pilot eligibility for LGD-S-01 — editable sample text for lab configuration (not statute)",
+    "applicant_scope": "SAMPLE_LAB_DUMMY_APPLICANT_SCOPE_LGD_S_01",
+    "rule_pack_ref": "SAMPLE_LAB_DUMMY_RULES_LGD_S_01",
     "category_lists": []
   },
   "evidence": {
     "mandatory_documents_min": 1,
     "mandatory_documents": [
       {
-        "document_code": "SAMPLE_LAB_DUMMY_EVIDENCE_ANY",
-        "label": "SAMPLE_LAB sample evidence (configurable placeholder)"
+        "document_code": "SAMPLE_LAB_DUMMY_EVIDENCE_ID_LGD_S_01",
+        "label": "SAMPLE_LAB_DUMMY pilot evidence — identity proof (LGD-S-01; configurable)"
+      },
+      {
+        "document_code": "SAMPLE_LAB_DUMMY_EVIDENCE_ADDRESS_LGD_S_01",
+        "label": "SAMPLE_LAB_DUMMY pilot evidence — address proof in allowed district (LGD-S-01; configurable)"
       }
     ],
-    "optional_documents": []
+    "optional_documents": [
+      {
+        "document_code": "SAMPLE_LAB_DUMMY_EVIDENCE_OPTIONAL_LGD_S_01",
+        "label": "SAMPLE_LAB_DUMMY optional supporting evidence (LGD-S-01)"
+      }
+    ]
   },
   "fee": {
     "currency": "INR",
     "amount_minor_units": 999,
-    "fee_schedule_ref": "SAMPLE_LAB_DUMMY_FEE_SCHEDULE"
+    "fee_schedule_ref": "SAMPLE_LAB_DUMMY_FEE_SCHEDULE_LGD_S_01"
   },
   "service_time": {
     "processing_days_working": 15,
     "clock_start_event": "APPLICATION_SUBMITTED",
-    "validity_period_days": "SAMPLE_LAB_DUMMY_UNSPECIFIED"
+    "validity_period_days": "SAMPLE_LAB_DUMMY_UNSPECIFIED_LGD_S_01"
   },
   "credential": {
     "credential_template_id": "SAMPLE_LAB_DUMMY_CREDENTIAL",

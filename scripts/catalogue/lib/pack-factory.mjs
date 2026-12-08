@@ -19,7 +19,7 @@ export const HANDCRAFTED_PATHS = {
   'IND-SOC-031': 'templates/income-certificate/',
 };
 
-export const KEEP_DIRS = new Set(['sample-lab-dummy']);
+export const KEEP_DIRS = new Set(['sample-lab-dummy']); // includes pilot-state/ under sample-lab-dummy
 
 export const TMPL_FILES = [
   'service.yaml.tmpl',
