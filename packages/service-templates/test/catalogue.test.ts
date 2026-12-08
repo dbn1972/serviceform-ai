@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -267,8 +267,10 @@ describe('template catalogue (SAMPLE_LAB)', () => {
       ),
     ).toThrow(/fail-closed/);
 
+    // Dedicated tenant UUID — do not overwrite SAMPLE_LAB fixture overlays under 0d15ba00-0001-…
+    const customTenant = '0d15ba00-00ff-4000-8000-0d15ba00c010';
     const custom = {
-      tenant_id: '0d15ba00-0001-4000-8000-0d15ba0000d1',
+      tenant_id: customTenant,
       catalogue_id: 'IND-AGR-010',
       environment_label: 'SAMPLE_LAB' as const,
       jurisdiction: {
@@ -295,6 +297,10 @@ describe('template catalogue (SAMPLE_LAB)', () => {
     expect(addr?.['state_code']?.enum).toEqual(['LGD-S-01', 'LGD-S-02']);
     expect(addr?.['district']?.enum).toEqual(['LGD-D-0101', 'LGD-D-0102']);
     expect(addr?.['municipality_code']?.enum).toEqual(['LGD-U-010101', 'LGD-U-010102']);
+    rmSync(join(ROOT, 'fixtures/lab/platform/tenant-overlays', customTenant), {
+      recursive: true,
+      force: true,
+    });
   });
 
   it('every version has a unique UUID, ascending semver and a matching content hash', () => {

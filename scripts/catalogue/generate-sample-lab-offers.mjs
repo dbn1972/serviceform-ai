@@ -9,6 +9,7 @@
  * Usage: node scripts/catalogue/generate-sample-lab-offers.mjs
  */
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -254,6 +255,16 @@ function main() {
         2,
       )}\n`,
     );
+  }
+
+  // JSON.stringify indent-2 differs from Prettier (short arrays collapse) — format before commit/CI.
+  const prettier = spawnSync(
+    'pnpm',
+    ['exec', 'prettier', '--write', OVERLAY_DIR, ISSUANCE, IDS_OUT, PLACEMENT, BINDINGS],
+    { cwd: ROOT, encoding: 'utf8', stdio: 'inherit' },
+  );
+  if (prettier.status !== 0) {
+    throw new Error('prettier --write failed after SAMPLE_LAB lab-offer generation');
   }
 
   console.log(
