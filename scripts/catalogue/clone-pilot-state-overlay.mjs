@@ -12,7 +12,7 @@
  *     --apply-tenant 0d15ba00-0001-4000-8000-0d15ba0000d1 \
  *     [--overwrite] [--fee-paise 1500] [--sla-days 10]
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -87,14 +87,18 @@ function main() {
     throw new Error('from/to must be LGD-like codes');
   }
   const sourcePath = join(PILOT_DIR, `${fromCode}.json`);
-  if (!existsSync(sourcePath)) throw new Error(`Source pilot missing: ${fromCode}`);
+  let source;
+  try {
+    source = JSON.parse(readFileSync(sourcePath, 'utf8'));
+  } catch (err) {
+    const code = err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+    if (code === 'ENOENT') throw new Error(`Source pilot missing: ${fromCode}`);
+    throw err;
+  }
   const targetPath = join(PILOT_DIR, `${toCode}.json`);
   const overwrite = flag('--overwrite');
-  if (existsSync(targetPath) && !overwrite && fromCode !== toCode) {
-    throw new Error(`Target ${toCode} exists (pass --overwrite)`);
-  }
-
-  const source = JSON.parse(readFileSync(sourcePath, 'utf8'));
+  // Avoid existsSync→writeFileSync TOCTOU (CodeQL js/file-system-race).
+  const writeFlag = overwrite || fromCode === toCode ? 'w' : 'wx';
   const districts = csv('--districts') ?? source.jurisdiction.allowed_districts;
   const municipalities = csv('--municipalities') ?? source.jurisdiction.allowed_municipalities;
   for (const code of [...districts, ...municipalities]) {
@@ -137,18 +141,28 @@ function main() {
     });
   }
 
-  writeFileSync(targetPath, `${JSON.stringify(cloned, null, 2)}\n`);
+  try {
+    writeFileSync(targetPath, `${JSON.stringify(cloned, null, 2)}\n`, { flag: writeFlag });
+  } catch (err) {
+    const code = err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+    if (code === 'EEXIST') throw new Error(`Target ${toCode} exists (pass --overwrite)`);
+    throw err;
+  }
 
   let tenant_overlays_written = 0;
   const applyTenant = arg('--apply-tenant');
   if (applyTenant) {
     const dir = join(TENANT_OVERLAY_ROOT, applyTenant);
     mkdirSync(dir, { recursive: true });
-    const ids = existsSync(dir)
-      ? readdirSync(dir)
-          .filter((n) => /^IND-[A-Z]{3}-[0-9]{3}\.json$/.test(n))
-          .map((n) => n.replace(/\.json$/, ''))
-      : [];
+    let ids = [];
+    try {
+      ids = readdirSync(dir)
+        .filter((n) => /^IND-[A-Z]{3}-[0-9]{3}\.json$/.test(n))
+        .map((n) => n.replace(/\.json$/, ''));
+    } catch (err) {
+      const code = err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+      if (code !== 'ENOENT') throw err;
+    }
     for (const catalogueId of ids) {
       if (catalogueId === 'IND-SOC-002') continue;
       const overlay = {

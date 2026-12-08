@@ -236,9 +236,9 @@ export function clonePilotStateOverlay(
     throw new Error(`Source pilot overlay not found for ${fromCode}`);
   }
   const targetPath = pilotOverlayPath(toCode);
-  if (existsSync(targetPath) && !input.overwrite && fromCode !== toCode) {
-    throw new Error(`Pilot overlay already exists for ${toCode} (pass overwrite=true to replace)`);
-  }
+  // Avoid existsSync→writeFileSync TOCTOU (CodeQL js/file-system-race): use exclusive create
+  // when overwrite is false; truncate-write when overwrite is true.
+  const writeFlag = input.overwrite || fromCode === toCode ? 'w' : 'wx';
 
   const districts =
     input.allowedDistricts && input.allowedDistricts.length > 0
@@ -288,7 +288,17 @@ export function clonePilotStateOverlay(
   };
 
   mkdirSync(PILOT_STATE_DIR, { recursive: true });
-  writeFileSync(targetPath, `${JSON.stringify(cloned, null, 2)}\n`);
+  try {
+    writeFileSync(targetPath, `${JSON.stringify(cloned, null, 2)}\n`, { flag: writeFlag });
+  } catch (err) {
+    const code = err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+    if (code === 'EEXIST') {
+      throw new Error(
+        `Pilot overlay already exists for ${toCode} (pass overwrite=true to replace)`,
+      );
+    }
+    throw err;
+  }
 
   let tenant_overlays_written = 0;
   if (input.applyTenantId) {
