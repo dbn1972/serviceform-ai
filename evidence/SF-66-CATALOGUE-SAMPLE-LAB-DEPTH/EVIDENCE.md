@@ -78,3 +78,14 @@ Host still places all 214 catalogue ids; Residence remains sole PUBLISHED catalo
 ## Recommended gate
 
 Design/Develop complete for SAMPLE_LAB pack-depth lab-offer expansion. **Not** VERIFIED/CERTIFIED. `CERTIFIED=false`. `G6=false`.
+
+## CI rematch — SF-CON-PORTAL-PLACEMENT capacity (CCR-M10-005)
+
+**Failure tip `da8b755d`:** `platform-lab.test.ts` (5) and web smoke timed out on `/health/ready` because
+`parsePlacement` rejected `fixtures/lab/platform/placement.citizen.json` (214 offerings) against
+`offerings.maxItems: 200` (`SF-M10-B: portal placement does not satisfy SF-CON-PORTAL-PLACEMENT`).
+
+**Fix:** CCR-M10-005 raises `maxItems` 200→500; updates FROZEN lock `schema_hash`. Placement unchanged
+at 214 (158 Certificate + Birth + 55 Licence/Permit). SAMPLE_LAB_DUMMY only; CERTIFIED=false; G6=false.
+
+**Local verify:** `vitest run apps/api/test/platform-lab.test.ts apps/api/test/contracts-m10.test.ts` → 25/25 pass; `contracts_lock_gate.py` PASS.
