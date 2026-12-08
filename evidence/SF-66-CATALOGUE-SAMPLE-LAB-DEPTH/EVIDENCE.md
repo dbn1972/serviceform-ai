@@ -89,3 +89,13 @@ Design/Develop complete for SAMPLE_LAB pack-depth lab-offer expansion. **Not** V
 at 214 (158 Certificate + Birth + 55 Licence/Permit). SAMPLE_LAB_DUMMY only; CERTIFIED=false; G6=false.
 
 **Local verify:** `vitest run apps/api/test/platform-lab.test.ts apps/api/test/contracts-m10.test.ts` → 25/25 pass; `contracts_lock_gate.py` PASS.
+
+## CI rematch — e2e catalogue expectations (tip `5fa25f3b`)
+
+**Failure:** web shells smoke — 3 e2e asserts still expected the pre-depth catalogue (13 offers / stubs not offered):
+
+1. `m11-second-service-reuse.spec.ts` — Income Apply link regex matched IND-SOC-031 + IND-SOC-032 (strict mode).
+2. `platform-journey.spec.ts` — `IND-SOC-014` expected 404; now SAMPLE_LAB_DUMMY lab-offered (200).
+3. `template-catalogue.spec.ts` — offered `toHaveCount(13)` received **214**.
+
+**Fix:** Update e2e for 214 placement-bound SAMPLE_LAB_DUMMY lab offers; unique Income apply aria-label; unbound registry id `IND-CIV-002` (+ `NOT-A-SERVICE`) remain 404. Residence sole PUBLISHED; DUMMY ≠ statute; CERTIFIED=false; G6=false.

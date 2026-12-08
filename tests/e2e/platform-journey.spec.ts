@@ -485,7 +485,7 @@ test.describe('metadata-driven apply on CMP-009 (CCR-M10-002)', () => {
     expect(((await list.json()) as { applications: unknown[] }).applications).toEqual([]);
   });
 
-  test('only offered services expose a form; catalogue stubs are not offered', async ({
+  test('only placement-bound services expose a form; unbound registry ids stay closed', async ({
     page,
     request,
   }) => {
@@ -509,8 +509,26 @@ test.describe('metadata-driven apply on CMP-009 (CCR-M10-002)', () => {
         version: '1.0.0',
       },
     });
-    // Still-unoffered stubs (not in SAMPLE_LAB lab-offer placement expansion).
-    for (const id of ['IND-SOC-014', 'IND-EDU-005', 'NOT-A-SERVICE']) {
+    // Certificate stub now in SAMPLE_LAB pack-depth placement (DUMMY lab-offer ≠ statute).
+    const caste = await page.request.get(`${CITIZEN}/api/portal/forms/IND-SOC-014`, {
+      headers: { cookie },
+    });
+    expect(caste.status()).toBe(200);
+    const casteBody = (await caste.json()) as {
+      certified: boolean;
+      g6_issued: boolean;
+      service: { policy: { fee: string } };
+    };
+    expect(casteBody).toMatchObject({
+      engine: 'CMP-009',
+      publication: 'SIMULATED',
+      g6_issued: false,
+      certified: false,
+      catalogue_id: 'IND-SOC-014',
+    });
+    expect(casteBody.service.policy.fee).toMatch(/SAMPLE_LAB/i);
+    // Registry ids without a SAMPLE_LAB pack/placement binding (and unknown ids) stay 404.
+    for (const id of ['IND-CIV-002', 'NOT-A-SERVICE']) {
       const stub = await page.request.get(`${CITIZEN}/api/portal/forms/${id}`, {
         headers: { cookie },
       });
@@ -518,7 +536,7 @@ test.describe('metadata-driven apply on CMP-009 (CCR-M10-002)', () => {
     }
     const apply = await page.request.post(`${CITIZEN}/api/portal/applications`, {
       headers: { cookie },
-      data: { catalogue_id: 'IND-SOC-014', data: syntheticData('SAMPLE Stub Citizen') },
+      data: { catalogue_id: 'IND-CIV-002', data: syntheticData('SAMPLE Stub Citizen') },
     });
     expect(apply.status()).toBe(404);
   });

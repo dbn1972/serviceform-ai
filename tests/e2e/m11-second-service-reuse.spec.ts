@@ -21,8 +21,9 @@ test.describe('M11 second-service reuse — Income SAMPLE_LAB lab-offer', () => 
     await page.getByLabel('Digit 1 of 6').fill((await code.textContent()) ?? '');
     await page.getByRole('button', { name: 'Verify and sign in' }).click();
     await expect(page).toHaveURL(`${CITIZEN}/services`);
+    // Unique aria-label — Family (IND-SOC-032) also matches a broad /Income Certificate/ regex.
     await expect(
-      page.getByRole('link', { name: /Apply now for Income Certificate/ }),
+      page.getByRole('link', { name: 'Apply now for Income Certificate (individual)' }),
     ).toBeVisible();
   });
 

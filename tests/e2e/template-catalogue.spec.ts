@@ -1,7 +1,7 @@
 /**
  * Certificate template catalogue (SAMPLE_LAB): Studio browse/select/version history/preview and
- * the citizen service catalogue. Residence is the published template; Certificate-type registry
- * stubs (plus Birth Registration) are browse-only and citizens cannot apply for them.
+ * the citizen service catalogue. Residence is the sole PUBLISHED golden; Certificate / Birth /
+ * Licence / Permit packs are SAMPLE_LAB_DUMMY lab-offers under placement (DUMMY ≠ statute).
  * Not CERTIFIED. G6 not issued.
  * REQ: M10 catalogue; DESIGN-SYSTEM.md rule 6 (axe, reflow); published versions immutable.
  */
@@ -122,29 +122,32 @@ test.describe('Studio template catalogue', () => {
 });
 
 test.describe('citizen service catalogue', () => {
-  test('offered services can be applied for; stubs are listed but not offered', async ({
+  test('full SAMPLE_LAB pack depth is offered; unbound registry ids stay closed', async ({
     page,
   }) => {
     await citizenSignIn(page, '/services');
     const online = page.getByRole('list', { name: 'Services you can apply for' });
-    await expect(online.getByRole('article')).toHaveCount(13);
+    // 214 = 158 Certificate + Birth + 55 Licence/Permit (SAMPLE_LAB_DUMMY; Residence sole PUBLISHED).
+    await expect(online.getByRole('article')).toHaveCount(214);
     await expect(
       online.getByRole('link', { name: 'Apply now for Residence Certificate' }),
     ).toBeVisible();
     await expect(
-      online.getByRole('link', { name: /Apply now for Income Certificate/ }),
+      online.getByRole('link', { name: 'Apply now for Income Certificate (individual)' }),
     ).toBeVisible();
     await expect(online.getByRole('link', { name: /Apply now for Trade Licence/ })).toBeVisible();
     await expect(
       online.getByRole('link', { name: /Apply now for Building Construction Permit/ }),
     ).toBeVisible();
-    const upcoming = page.getByRole('list', { name: 'Services not yet available' });
-    const upcomingCount = await upcoming.getByRole('article').count();
-    expect(upcomingCount).toBeGreaterThanOrEqual(145);
-    await expect(upcoming.getByRole('link', { name: /^Apply now/ })).toHaveCount(0);
+    // Template catalogue is the pack-depth set; every template is placement-bound in SAMPLE_LAB.
+    await expect(page.getByRole('list', { name: 'Services not yet available' })).toHaveCount(0);
+    await expect(page.getByText('No upcoming service matches your search')).toBeVisible();
     await page.getByLabel('Search services').fill('caste certificate - scheduled caste');
-    await expect(upcoming.getByRole('article')).toHaveCount(1);
-    await expect(upcoming.getByText('IND-SOC-014')).toBeVisible();
+    await expect(online.getByRole('article')).toHaveCount(1);
+    await expect(online.getByText('IND-SOC-014')).toBeVisible();
+    await expect(
+      online.getByRole('link', { name: /Apply now for Caste Certificate/i }),
+    ).toBeVisible();
     await page.getByLabel('Search services').fill('');
     await expectAccessible(page);
 
@@ -161,9 +164,12 @@ test.describe('citizen service catalogue', () => {
 
     const apply = await page.goto(`${CITIZEN}/services/IND-SOC-031/apply`);
     expect(apply?.status()).toBe(200);
+    const casteApply = await page.goto(`${CITIZEN}/services/IND-SOC-014/apply`);
+    expect(casteApply?.status()).toBe(200);
     const unknown = await page.goto(`${CITIZEN}/services/IND-NOPE-000`);
     expect(unknown?.status()).toBe(404);
-    const unoffered = await page.goto(`${CITIZEN}/services/IND-SOC-014/apply`);
-    expect(unoffered?.status()).toBe(404);
+    // National registry id without a SAMPLE_LAB pack / placement binding.
+    const unbound = await page.goto(`${CITIZEN}/services/IND-CIV-002/apply`);
+    expect(unbound?.status()).toBe(404);
   });
 });
