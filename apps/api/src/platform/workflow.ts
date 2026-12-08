@@ -277,8 +277,19 @@ export class SimulatedWorkflowPublication {
 
   workflowFor(catalogueId: string): LabWorkflowFixture['workflows'][number] {
     const wf = this.fixture.workflows.find((w) => w.catalogue_id === catalogueId);
-    if (!wf) throw new Error(`SF-M10: no SAMPLE_LAB workflow for ${catalogueId}`);
-    return wf;
+    if (wf) return wf;
+    // SAMPLE_LAB catalogue depth: synthesize from the shared case-sequencing graph for any
+    // placed DUMMY stub that reuses Residence sequencing (no per-id statute graph).
+    const template = this.fixture.workflows[0];
+    if (!template) throw new Error('SF-M10: SAMPLE_LAB workflow fixture has no template graph');
+    const slug = catalogueId.toLowerCase();
+    return {
+      catalogue_id: catalogueId,
+      definition_key: `sample-lab.${slug}.case-sequencing`,
+      approval_ref: `sample-lab:simulated:${slug}-case-sequencing-v2`,
+      graph_hash: template.graph_hash,
+      graph: template.graph,
+    };
   }
 
   authorizer(): { authorize: WorkflowAuthorizeFn } {

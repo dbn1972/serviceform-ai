@@ -47,6 +47,20 @@ const PIN = {
   workflow_version_id: must(binding.pins['workflow_version_id']),
 };
 
+describe('SimulatedWorkflowPublication SAMPLE_LAB depth synthesis', () => {
+  it('reuses the shared case-sequencing graph for catalogue ids not listed in workflow.json', () => {
+    const publication = new SimulatedWorkflowPublication('LOCAL', fixture);
+    const listed = publication.workflowFor('IND-SOC-002');
+    const synthesized = publication.workflowFor('IND-SOC-014');
+    expect(listed.catalogue_id).toBe('IND-SOC-002');
+    expect(synthesized.catalogue_id).toBe('IND-SOC-014');
+    expect(synthesized.definition_key).toBe('sample-lab.ind-soc-014.case-sequencing');
+    expect(synthesized.approval_ref).toBe('sample-lab:simulated:ind-soc-014-case-sequencing-v2');
+    expect(synthesized.graph_hash).toBe(listed.graph_hash);
+    expect(synthesized.graph).toEqual(listed.graph);
+  });
+});
+
 // Non-literal specifier: CMP-016 is loaded the same way the host loads it (runtime.ts).
 const CMP016_SRC = new URL(
   '../../../services/cmp-016-workflow-engine/src/index.ts',
