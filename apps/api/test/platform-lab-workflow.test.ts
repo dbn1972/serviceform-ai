@@ -59,6 +59,15 @@ describe('SimulatedWorkflowPublication SAMPLE_LAB depth synthesis', () => {
     expect(synthesized.graph_hash).toBe(listed.graph_hash);
     expect(synthesized.graph).toEqual(listed.graph);
   });
+
+  it('bindings share one SAMPLE_LAB case-sequencing workflow pin for pack-depth startup', () => {
+    const bindingsDoc = JSON.parse(readFileSync(join(LAB, 'published-bindings.json'), 'utf8')) as {
+      bindings: { pins: { workflow_version_id: string } }[];
+    };
+    const ids = new Set(bindingsDoc.bindings.map((b) => b.pins.workflow_version_id));
+    expect(bindingsDoc.bindings.length).toBe(214);
+    expect(ids).toEqual(new Set(['0d15ba00-001d-4000-8000-0d15ba00001d']));
+  });
 });
 
 // Non-literal specifier: CMP-016 is loaded the same way the host loads it (runtime.ts).

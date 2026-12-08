@@ -624,11 +624,15 @@ export function composeLabWorkflow(params: {
 }): LabWorkflow {
   const { cmp016, sdk, fixture, temporal } = params;
   const publication = new SimulatedWorkflowPublication(params.environment, fixture);
+  // SAMPLE_LAB pack depth may pin hundreds of catalogue ids to one shared sequencing graph.
+  const validatedGraphs = new Set<string>();
   for (const pin of params.pins) {
     const wf = publication.workflowFor(pin.catalogue_id);
+    if (validatedGraphs.has(wf.graph_hash)) continue;
     if (wf.graph_hash !== cmp016.graphHash(cmp016.parseGraph(wf.graph))) {
       throw new Error(`SF-M10: workflow graph_hash mismatch for ${pin.catalogue_id}`);
     }
+    validatedGraphs.add(wf.graph_hash);
   }
   const authz = opaWorkflowAuthorizer(params.pdp, fixture.workload);
   let service: WorkflowServiceLike | undefined;
@@ -694,7 +698,12 @@ export function composeLabWorkflow(params: {
       );
       client = connected;
       const adapter = new cmp016.TemporalSequencingAdapter(connected, temporal.taskQueue);
+      // Deduplicate: many SAMPLE_LAB DUMMY offers share one case-sequencing workflow pin.
+      const seeded = new Set<string>();
       for (const pin of params.pins) {
+        const key = `${pin.tenant_id}:${pin.workflow_version_id}`;
+        if (seeded.has(key)) continue;
+        seeded.add(key);
         await ensurePublishedWorkflow({
           cmp016,
           deps: { pool: params.pool, temporal: adapter },

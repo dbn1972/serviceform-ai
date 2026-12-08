@@ -43,6 +43,8 @@ const HANDCRAFTED_FORM_VERSION = {
 /** Shared SAMPLE_LAB pin refs (same as Residence TSB for policy artefacts). */
 const SHARED_PINS = {
   rule_version_id: '0d15ba00-0011-4000-8000-0d15ba000011',
+  // One shared case-sequencing workflow pin for all DUMMY offers (host seeds once).
+  workflow_version_id: '0d15ba00-001d-4000-8000-0d15ba00001d',
   evidence_policy_version_id: '0d15ba00-0013-4000-8000-0d15ba000013',
   sla_policy_version_id: '0d15ba00-0014-4000-8000-0d15ba000014',
   fee_policy_version_id: '0d15ba00-0015-4000-8000-0d15ba000015',
@@ -116,8 +118,6 @@ function main() {
       prior?.pins?.form_version_id ??
       HANDCRAFTED_FORM_VERSION[catalogueId] ??
       stubVersionId(catalogueId);
-    const workflow_version_id =
-      prior?.pins?.workflow_version_id ?? labUuid('workflow', catalogueId);
     // Preserve IND-EDU-004 fee>0 SIM pin when present.
     const fee_policy_version_id =
       prior?.pins?.fee_policy_version_id ?? SHARED_PINS.fee_policy_version_id;
@@ -132,7 +132,7 @@ function main() {
         tenant_service_binding_id,
         form_version_id,
         rule_version_id: SHARED_PINS.rule_version_id,
-        workflow_version_id,
+        workflow_version_id: SHARED_PINS.workflow_version_id,
         evidence_policy_version_id: SHARED_PINS.evidence_policy_version_id,
         sla_policy_version_id: SHARED_PINS.sla_policy_version_id,
         fee_policy_version_id,

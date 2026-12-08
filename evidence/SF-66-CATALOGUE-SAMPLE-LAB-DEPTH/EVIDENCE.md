@@ -58,6 +58,23 @@ pnpm exec vitest run \
 
 Result: **all passed** (685 + 22 = 707 tests across those files).
 
+## CI rematch (tip after 19685fb6)
+
+Failed checks on `19685fb6`:
+
+1. **format** — Prettier on `IND-AGR-010.json` overlay (expanded arrays) + regenerated id JSON.
+2. **web shells smoke** — `platform-lab.sh` timed out on `/health/ready` (~60s) because
+   `composeLabWorkflow.start()` published a distinct workflow version for each of 214 bindings
+   **before** `app.listen()`.
+
+Fix:
+
+- Shared `workflow_version_id` (`0d15ba00-001d-…001d`) across all SAMPLE_LAB pack-depth bindings.
+- Deduplicate workflow seed + graph-hash validation by workflow pin / graph_hash.
+- Prettier on overlays / generated id list.
+
+Host still places all 214 catalogue ids; Residence remains sole PUBLISHED catalogue version.
+
 ## Recommended gate
 
 Design/Develop complete for SAMPLE_LAB pack-depth lab-offer expansion. **Not** VERIFIED/CERTIFIED. `CERTIFIED=false`. `G6=false`.
