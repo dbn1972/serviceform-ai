@@ -136,7 +136,7 @@ export default async function TemplateDetailPage({ params, searchParams }: Props
           title="Clone wizard order"
           subtitle="forms → workflow → rules · shared case-sequencing · no auto-PUBLISH"
         >
-          <ol className="sf-diff-list">
+          <ol className="sf-clone-order-list" data-testid="clone-wizard-order">
             {clonePlan.steps.map((s) => (
               <li key={s.id}>
                 <TextLink href={s.href}>{s.title}</TextLink>
@@ -211,7 +211,7 @@ export default async function TemplateDetailPage({ params, searchParams }: Props
               diff.added.length + diff.removed.length + diff.changed.length === 0 ? (
                 <p className="ux4g-body-m-default">No field-level changes.</p>
               ) : (
-                <ul className="sf-diff-list">
+                <ul className="sf-diff-list" data-testid="version-diff-list">
                   {diff.added.map((f) => (
                     <li key={`a${f.pointer}`}>
                       <span className="ux4g-tag-tonal-success">Added</span>

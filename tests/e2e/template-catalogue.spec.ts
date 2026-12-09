@@ -100,7 +100,7 @@ test.describe('Studio template library', () => {
       'true',
     );
     await expect(page.getByRole('heading', { name: 'Changes from v1.0.0' })).toBeVisible();
-    await expect(page.locator('.sf-diff-list').first()).toHaveText(
+    await expect(page.getByTestId('version-diff-list')).toHaveText(
       /^Added\s*Father's \/ mother's \/ guardian's name\s*\/guardian_name/,
     );
 

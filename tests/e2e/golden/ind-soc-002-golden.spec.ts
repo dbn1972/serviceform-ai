@@ -164,9 +164,12 @@ test.describe('M10 Golden E2E — SAMPLE_LAB journey routes', () => {
     page,
   }) => {
     await page.goto(`${STUDIO}/services/new`);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Author service metadata/i);
-    await expect(page.getByText('IND-SOC-002 sample on tip')).toBeVisible();
-    await expect(page.getByText(/G6 not issued/i).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      /New service from template/i,
+    );
+    await expect(page.getByRole('link', { name: 'Browse template library' })).toBeVisible();
+    await expect(page.getByText(/No auto-PUBLISH/i).first()).toBeVisible();
+    await expect(page.getByText(/maker-checker TSB pin/i).first()).toBeVisible();
   });
 
   test('Citizen: residence certificate apply page loads after SAMPLE_LAB login', async ({

@@ -147,12 +147,17 @@ export function TemplateUseWizard({ plan }: { plan: TemplateLibraryClonePlan }) 
           </p>
         ) : null}
         <p className="ux4g-body-s-default">
-          Fee / SLA designers:{' '}
-          <Link href={plan.steps.find((s) => s.id === 'overlays')?.href ?? '/fees'}>
-            open overlays step
-          </Link>
-          . Admin Bindings desk also clones pilots.
+          Fee / SLA designers and Admin Bindings can also clone or edit SAMPLE_LAB_DUMMY pilot
+          overlays (codes only).
         </p>
+        <div className="sf-actions">
+          <Link
+            className="ux4g-btn-outline-neutral ux4g-btn-s"
+            href={plan.steps.find((s) => s.id === 'overlays')?.href ?? '/fees'}
+          >
+            Open overlays step
+          </Link>
+        </div>
       </Card>
 
       <Alert variant="info" title="Publish path">
