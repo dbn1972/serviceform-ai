@@ -136,7 +136,7 @@ export default async function TemplateDetailPage({ params, searchParams }: Props
           title="Clone wizard order"
           subtitle="forms → workflow → rules · shared case-sequencing · no auto-PUBLISH"
         >
-          <ol className="sf-clone-order-list" data-testid="clone-wizard-order">
+          <ol className="sf-designer-recent" data-testid="clone-wizard-order">
             {clonePlan.steps.map((s) => (
               <li key={s.id}>
                 <TextLink href={s.href}>{s.title}</TextLink>
