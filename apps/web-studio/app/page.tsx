@@ -20,20 +20,23 @@ export default function HomePage() {
       </section>
 
       <Card
-        title="Certificate template catalogue"
-        subtitle={`${listTemplates().length} versioned templates · docs/catalogue registry`}
+        title="Template library"
+        subtitle={`${listTemplates().length} packs · pull · extend · maker-checker publish`}
         footer={
           <div className="sf-actions">
             <Link className="ux4g-btn-primary ux4g-btn-m" href="/templates">
-              Browse templates
+              Browse template library
+            </Link>
+            <Link className="ux4g-btn-outline-primary ux4g-btn-m" href="/services/new">
+              New service from template
             </Link>
           </div>
         }
       >
         <p className="ux4g-body-m-default">
-          Residence Certificate is published to the SAMPLE_LAB citizen portal. Income (IND-SOC-031)
-          has a SAMPLE_LAB DUMMY config-reuse dry-run (DRAFT / lab-offer only); SF-33 still gates
-          statutory PUBLISH. Other stubs remain browse/preview until owner policy.
+          Library browse is not a citizen offer. Use template clones forms → workflow → rules from
+          the shared case-sequencing graph. SAMPLE_LAB_DUMMY never auto-PUBLISHes. Residence remains
+          the sole production-style PUBLISHED golden unless already otherwise.
         </p>
       </Card>
 

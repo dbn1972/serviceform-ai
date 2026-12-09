@@ -30,20 +30,20 @@ describe('web-studio markup (UX4G)', () => {
   it('uses button hierarchy on home instead of peer TextLink rows', () => {
     const html = renderToStaticMarkup(<HomePage />);
     expect(html).toContain('ux4g-btn-primary ux4g-btn-m');
-    expect(html).toContain('Browse templates');
+    expect(html).toContain('Browse template library');
     expect(html).toContain('Open forms designer');
     expect(html).not.toContain('CERTIFIED=false');
     expect(html).not.toContain('G6=false');
   });
 
-  it('offers a primary CTA path on new-service', () => {
+  it('offers a primary CTA path on new-service from the template library', () => {
     const html = renderToStaticMarkup(<NewServicePage />);
-    expect(html).toContain('Start from Residence template');
+    expect(html).toContain('Browse template library');
+    expect(html).toContain('Lab demo · Use Trade Licence');
     expect(html).toContain('ux4g-btn-primary ux4g-btn-m');
-    expect(html).toContain('Open Metadata designer');
     expect(html).toContain('Open Publication desk');
-    expect(html).toContain('IND-SOC-002 sample on tip');
-    expect(html).toContain('G6 not issued');
+    expect(html).toContain('No auto-PUBLISH');
+    expect(html).toContain('forms → workflow → rules');
   });
 
   it('publication desk copy stresses maker-checker separation (WS6)', async () => {

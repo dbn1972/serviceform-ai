@@ -79,6 +79,13 @@ export function ServiceCatalogue({ entries }: { entries: readonly CatalogueEntry
                     </div>
                   </div>
                   <p className="ux4g-body-s-default">{e.summary}</p>
+                  <div className="sf-tag-row">
+                    <span className="ux4g-tag-tonal-success">Offered here</span>
+                    <span className="ux4g-tag-tonal-neutral">{e.output_type}</span>
+                    {e.fee.includes('SAMPLE_LAB') || e.fee.includes('DUMMY') ? (
+                      <span className="ux4g-tag-outline-warning">Lab sample · not statute</span>
+                    ) : null}
+                  </div>
                   <dl className="sf-mini-stats">
                     <div>
                       <dt>Fee</dt>
@@ -151,6 +158,7 @@ export function ServiceCatalogue({ entries }: { entries: readonly CatalogueEntry
                   <p className="ux4g-body-s-default">{e.summary}</p>
                   <div className="sf-tag-row">
                     <span className="ux4g-tag-outline-warning">Not yet offered here</span>
+                    <span className="ux4g-tag-tonal-neutral">Template in national catalogue</span>
                     <span className="ux4g-tag-tonal-neutral">{e.output_type}</span>
                   </div>
                   <div className="sf-template-card-foot">

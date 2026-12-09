@@ -1,9 +1,9 @@
 /**
- * Certificate template catalogue (SAMPLE_LAB): Studio browse/select/version history/preview and
- * the citizen service catalogue. Residence is the sole PUBLISHED golden; Certificate / Birth /
- * Licence / Permit packs are SAMPLE_LAB_DUMMY lab-offers under placement (DUMMY ≠ statute).
- * Not CERTIFIED. G6 not issued.
- * REQ: M10 catalogue; DESIGN-SYSTEM.md rule 6 (axe, reflow); published versions immutable.
+ * Studio template library + citizen catalogue (SAMPLE_LAB): browse/select/Use template wizard,
+ * version history/preview, and citizen offered vs template labels. Residence is the sole
+ * PUBLISHED golden; Certificate / Birth / Licence / Permit packs are SAMPLE_LAB_DUMMY lab-offers
+ * under placement (DUMMY ≠ statute). Not CERTIFIED. G6 not issued.
+ * REQ: SF-123 template library; M10 catalogue; DESIGN-SYSTEM.md rule 6 (axe, reflow).
  */
 import AxeBuilder from '@axe-core/playwright';
 import { randomInt } from 'node:crypto';
@@ -42,25 +42,24 @@ async function citizenSignIn(page: Page, path: string): Promise<void> {
   await page.waitForLoadState('networkidle');
 }
 
-test.describe('Studio template catalogue', () => {
-  test('browse and filter versioned templates', async ({ page }) => {
+test.describe('Studio template library', () => {
+  test('browse and filter versioned templates with library vs offer labels', async ({ page }) => {
     await open(page, `${STUDIO}/templates`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Certificate template catalogue',
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Template library');
     const cards = page.getByRole('list', { name: 'Certificate templates' }).getByRole('article');
     const totalText = await page.locator('.sf-result-count').textContent();
     const totalMatch = totalText?.match(/^(\d+) of (\d+) templates$/);
     expect(totalMatch?.[1]).toBe(totalMatch?.[2]);
     const total = Number(totalMatch?.[1]);
-    expect(total).toBeGreaterThanOrEqual(158);
+    expect(total).toBe(214);
     await expect(cards).toHaveCount(total);
-    await page.getByLabel('Maturity').selectOption('SAMPLE_LAB_STUB');
+    await page.getByLabel('Library role').selectOption('TEMPLATE_LIBRARY');
     await expect(cards).toHaveCount(total - 1);
-    await page.getByLabel('Maturity').selectOption('ALL');
+    await page.getByLabel('Library role').selectOption('ALL');
     await page.getByLabel('Search templates').fill('ind-soc-031');
     await expect(cards).toHaveCount(1);
     await expect(cards.first()).toContainText('IND-SOC-031');
+    await expect(cards.first()).toContainText('Lab offer · SAMPLE_LAB_DUMMY');
     await page.getByLabel('Search templates').fill('');
     // Use id — getByLabel('Category') also matches cards named “… Category”.
     const category = page.locator('#template-category');
@@ -69,6 +68,22 @@ test.describe('Studio template catalogue', () => {
     const civilCount = await cards.count();
     expect(civilCount).toBeGreaterThanOrEqual(1);
     await category.selectOption('ALL');
+    await expectAccessible(page);
+  });
+
+  test('Use template wizard opens for a Licence pack in forms→workflow→rules order', async ({
+    page,
+  }) => {
+    await open(page, `${STUDIO}/templates`);
+    await page.getByLabel('Search templates').fill('ind-btp-001');
+    await page.getByRole('link', { name: 'Use template Trade Licence' }).click();
+    await expect(page).toHaveURL(/\/templates\/use\/ind-btp-001/);
+    await expect(page.getByTestId('template-use-wizard')).toBeVisible();
+    await expect(page.getByTestId('wizard-step-forms')).toBeVisible();
+    await expect(page.getByTestId('wizard-step-workflow')).toBeVisible();
+    await expect(page.getByTestId('wizard-step-rules')).toBeVisible();
+    await expect(page.getByText(/never auto-PUBLISH/i).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open Forms for Trade Licence' })).toBeVisible();
     await expectAccessible(page);
   });
 
@@ -108,8 +123,9 @@ test.describe('Studio template catalogue', () => {
   test('a stub shows SAMPLE_LAB sample parameter labels (configurable)', async ({ page }) => {
     await open(page, `${STUDIO}/templates/ind-soc-031.income-certificate`);
     await expect(
-      page.getByText(/SAMPLE_LAB stub — DRAFT \(lab-offer only when placement binds it\)/),
+      page.getByText(/Template library · DRAFT \(lab-offer only when placement binds it\)/),
     ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Use template Income Certificate' })).toBeVisible();
     await expect(page.getByText(/SAMPLE_LAB (DUMMY|sample)/).first()).toBeVisible();
     await expect(page.getByText('Policy input required')).toHaveCount(0);
     await expect(page.getByLabel('Annual income (₹)')).toHaveCount(0);
