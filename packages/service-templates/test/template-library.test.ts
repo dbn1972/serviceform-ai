@@ -61,7 +61,10 @@ describe('template library', () => {
     expect(summaries.every((s) => s.library_label.length > 0)).toBe(true);
     const income = summaries.find((s) => s.catalogue_id === 'IND-SOC-031');
     expect(income?.offer_role).toBe('LAB_OFFERED_DUMMY');
-    expect(templateLibraryHonesty(templateByCatalogueId('IND-SOC-031')!).auto_publish).toBe(false);
+    const incomeTemplate = templateByCatalogueId('IND-SOC-031');
+    expect(incomeTemplate).not.toBeNull();
+    if (!incomeTemplate) return;
+    expect(templateLibraryHonesty(incomeTemplate).auto_publish).toBe(false);
   });
 
   it('lab demo clones Trade Licence, customizes workflow, publishes only to SAMPLE_LAB', () => {
