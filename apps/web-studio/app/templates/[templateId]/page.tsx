@@ -1,10 +1,12 @@
 import { Alert, AppShell, Card, TextLink } from '@serviceform/ui-ux4g';
 import {
+  buildTemplateClonePlan,
   diffVersions,
   formFields,
   listTemplates,
   stepLabels,
   templateById,
+  templateLibraryHonesty,
   type TemplateVersion,
 } from '@serviceform/service-templates';
 import type { Metadata } from 'next';
@@ -12,7 +14,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { StudioNav } from '../../../components/StudioNav';
 import { TemplateFormPreview } from '../../../components/TemplateFormPreview';
-import { MATURITY_LABEL, shortHash, STATUS_TAG } from '../../../lib/templates';
+import { shortHash, STATUS_TAG } from '../../../lib/templates';
 
 type Props = {
   params: Promise<{ templateId: string }>;
@@ -63,6 +65,10 @@ export default async function TemplateDetailPage({ params, searchParams }: Props
   const diff = previous ? diffVersions(previous, selected) : null;
   const fields = formFields(selected.form.json_schema);
   const base = `/templates/${template.template_id}`;
+  const honesty = templateLibraryHonesty(template, { environmentLabel: 'SAMPLE_LAB' });
+  const clonePlan = buildTemplateClonePlan(template.template_id, {
+    environmentLabel: 'SAMPLE_LAB',
+  });
 
   return (
     <AppShell
@@ -75,7 +81,7 @@ export default async function TemplateDetailPage({ params, searchParams }: Props
         <nav aria-label="Breadcrumb">
           <ol className="sf-breadcrumb sf-breadcrumb-light">
             <li>
-              <Link href="/templates">Template catalogue</Link>
+              <Link href="/templates">Template library</Link>
             </li>
             <li>
               <span aria-current="page">{template.name}</span>
@@ -93,26 +99,53 @@ export default async function TemplateDetailPage({ params, searchParams }: Props
                 : 'ux4g-tag-outline-warning'
             }
           >
-            {MATURITY_LABEL[template.maturity]}
+            {honesty.library_label}
           </span>
+          <span className="ux4g-tag-outline-warning">{honesty.offer_label}</span>
           <span className="ux4g-tag-tonal-info">{template.category}</span>
+        </div>
+        <div className="sf-actions">
+          <Link
+            className="ux4g-btn-primary ux4g-btn-m"
+            href={`/templates/use/${template.template_id}`}
+            aria-label={`Use template ${template.name}`}
+          >
+            Use template
+          </Link>
         </div>
       </section>
 
       {template.maturity === 'SAMPLE_LAB_STUB' ? (
-        <Alert variant="warning" title="SAMPLE_LAB stub — DRAFT (lab-offer only when placement binds it)">
+        <Alert variant="warning" title="Template library · DRAFT (lab-offer only when placement binds it)">
           Form fields follow the registry core fields. Fee, service time, eligibility and evidence
           use SAMPLE_LAB sample parameters (configurable per tenant via CMP-052) — starting lab
-          values, not locked statute. Edit per tenant; replace before any non-lab use. Apply still
-          requires a PUBLISHED TSB placement. CERTIFIED=false · G6=false.
+          values, not locked statute. Use template clones forms → workflow → rules; publish only via
+          maker-checker TSB pin. SAMPLE_LAB_DUMMY never auto-PUBLISHes. CERTIFIED=false · G6=false.
         </Alert>
       ) : (
         <Alert variant="info" title="Published to the SAMPLE_LAB citizen portal">
           Version {versions.find((v) => v.status === 'PUBLISHED')?.version} is pinned by the lab
           tenant service binding. The citizen apply page renders it and CMP-009 validates every
-          submission against this exact content hash.
+          submission against this exact content hash. You can still Use template to extend a draft
+          clone.
         </Alert>
       )}
+
+      {clonePlan ? (
+        <Card
+          title="Clone wizard order"
+          subtitle="forms → workflow → rules · shared case-sequencing · no auto-PUBLISH"
+        >
+          <ol className="sf-designer-recent" data-testid="clone-wizard-order">
+            {clonePlan.steps.map((s) => (
+              <li key={s.id}>
+                <TextLink href={s.href}>{s.title}</TextLink>
+                <span className="ux4g-body-s-default">{s.description}</span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      ) : null}
 
       <Card title="Version history" subtitle="Published versions are immutable">
         <div className="sf-table-wrap">
@@ -178,7 +211,7 @@ export default async function TemplateDetailPage({ params, searchParams }: Props
               diff.added.length + diff.removed.length + diff.changed.length === 0 ? (
                 <p className="ux4g-body-m-default">No field-level changes.</p>
               ) : (
-                <ul className="sf-diff-list">
+                <ul className="sf-diff-list" data-testid="version-diff-list">
                   {diff.added.map((f) => (
                     <li key={`a${f.pointer}`}>
                       <span className="ux4g-tag-tonal-success">Added</span>

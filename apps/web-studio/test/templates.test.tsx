@@ -2,40 +2,56 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { TemplateCatalogue } from '../components/TemplateCatalogue';
 import { TemplateFormPreview } from '../components/TemplateFormPreview';
-import { shortHash, templateSummaries } from '../lib/templates';
-import { templateById } from '@serviceform/service-templates';
+import { TemplateUseWizard } from '../components/TemplateUseWizard';
+import { templateLibrarySummaries } from '../lib/template-library';
+import { shortHash } from '../lib/templates';
+import { buildTemplateClonePlan, templateById } from '@serviceform/service-templates';
 
-// REQ: Studio template catalogue (browse/select, versioned metadata, UX4G preview).
-describe('Studio template catalogue', () => {
-  it('summarises every template with its latest and published versions', () => {
-    const summaries = templateSummaries();
+// REQ: SF-123 Studio template library (browse, library vs offer, Use template wizard).
+describe('Studio template library', () => {
+  it('summarises every template with library and offer honesty labels', () => {
+    const summaries = templateLibrarySummaries();
     expect(summaries[0]?.catalogue_id).toBe('IND-SOC-002');
-    expect(summaries.map((s) => s.catalogue_id).slice(0, 4)).toEqual([
-      'IND-SOC-002',
-      'IND-SOC-031',
-      'IND-SOC-001',
-      'IND-CIV-001',
-    ]);
-    expect(summaries.length).toBeGreaterThanOrEqual(158);
-    const residence = summaries[0];
-    expect(residence).toMatchObject({
-      maturity: 'SAMPLE_LAB_PUBLISHED',
-      published: '1.0.0',
-      latest: { version: '1.1.0', status: 'DRAFT' },
-      versions: 2,
-      steps: 4,
+    expect(summaries.length).toBe(214);
+    expect(summaries[0]).toMatchObject({
+      library_role: 'GOLDEN_PUBLISHED',
+      offer_role: 'CITIZEN_OFFERED_PUBLISHED',
+      published_version: '1.0.0',
     });
-    expect(summaries.slice(1).every((s) => s.published === null)).toBe(true);
+    expect(summaries.slice(1).every((s) => s.library_role === 'TEMPLATE_LIBRARY')).toBe(true);
+    expect(summaries.filter((s) => s.offer_role === 'LAB_OFFERED_DUMMY').length).toBeGreaterThan(
+      200,
+    );
     expect(shortHash(`sha256:${'a'.repeat(64)}`)).toBe(`sha256:aaaaaaaa…aaaaaa`);
   });
 
-  it('renders cards with an open link per template and a live result count', () => {
-    const summaries = templateSummaries();
+  it('renders cards with Open template and Use template links', () => {
+    const summaries = templateLibrarySummaries();
     const html = renderToStaticMarkup(<TemplateCatalogue templates={summaries} />);
     expect(html.match(/<article class="sf-template-card"/g)).toHaveLength(summaries.length);
     expect(html).toContain('href="/templates/ind-soc-031.income-certificate"');
+    expect(html).toContain('href="/templates/use/ind-soc-031.income-certificate"');
+    expect(html).toContain('Use template');
+    expect(html).toContain('Template · library (DRAFT)');
+    expect(html).toContain('Lab offer · SAMPLE_LAB_DUMMY (not statute)');
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain(`${summaries.length} of ${summaries.length} templates`);
+  });
+
+  it('renders the Use template wizard in forms → workflow → rules order', () => {
+    const plan = buildTemplateClonePlan('ind-btp-001.trade-licence', {
+      environmentLabel: 'SAMPLE_LAB',
+    });
+    if (!plan) throw new Error('missing plan');
+    const html = renderToStaticMarkup(<TemplateUseWizard plan={plan} />);
+    expect(html).toContain('data-testid="template-use-wizard"');
+    expect(html).toContain('data-testid="wizard-step-forms"');
+    expect(html).toContain('data-testid="wizard-step-workflow"');
+    expect(html).toContain('data-testid="wizard-step-rules"');
+    expect(html).toContain('never auto-PUBLISH');
+    expect(html).toContain('Clone pilot overlay');
+    expect(html).toContain('/forms/designer?template=');
+    expect(html).toContain('template=case-sequencing');
   });
 
   it('previews a version through the UX4G renderer with its sample data', () => {

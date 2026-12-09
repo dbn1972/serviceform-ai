@@ -3,7 +3,7 @@ import {
   type PlatformApplication,
 } from '../../../../../lib/portal/applications';
 import { indicativeSummary } from '../../../../../lib/portal/indicative';
-import { offeredForm } from '../../../../../lib/portal/forms';
+import { offeredForm, serviceName } from '../../../../../lib/portal/forms';
 import { catalogueIdForCase } from '../../../../../lib/portal/catalogue-resolve';
 import { readIssuance, readRejection, readWorkingData } from '../../../../../lib/portal/cases';
 import { currentCitizen, isUuid, json, platform, relay } from '../../../../../lib/portal/platform';
@@ -31,14 +31,18 @@ export async function GET(request: Request, ctx: Ctx) {
   const catalogueId = catalogueIdForCase(app);
   const checks = offeredForm(catalogueId)?.template.indicative_checks ?? [];
   return json(200, {
-    application: toPortalApplication(
-      app,
-      data,
-      await readIssuance(citizen, app),
-      catalogueId,
-      await readRejection(citizen, app),
-      indicativeSummary(checks, data),
-    ),
+    application: {
+      ...toPortalApplication(
+        app,
+        data,
+        await readIssuance(citizen, app),
+        catalogueId,
+        await readRejection(citizen, app),
+        indicativeSummary(checks, data),
+      ),
+      /** Pack display name from catalogue metadata — never hard-coded Residence. */
+      service_name: serviceName(catalogueId),
+    },
     source: 'PLATFORM',
     g6_issued: false,
   });

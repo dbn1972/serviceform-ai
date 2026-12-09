@@ -1,8 +1,13 @@
 import { Alert, AppShell, Card } from '@serviceform/ui-ux4g';
+import {
+  TEMPLATE_LIBRARY_LAB_DEMO_CATALOGUE_ID,
+  templateByCatalogueId,
+} from '@serviceform/service-templates';
 import Link from 'next/link';
 import { StudioNav } from '../../../components/StudioNav';
 
 export default function NewServicePage() {
+  const demo = templateByCatalogueId(TEMPLATE_LIBRARY_LAB_DEMO_CATALOGUE_ID);
   return (
     <AppShell
       surface="service_studio"
@@ -11,60 +16,70 @@ export default function NewServicePage() {
       nav={<StudioNav />}
     >
       <section className="sf-page-hero">
-        <h1 className="ux4g-heading-2xl-strong">Author service metadata</h1>
+        <h1 className="ux4g-heading-2xl-strong">New service from template</h1>
         <p className="ux4g-body-m-default">
-          Configure IND-SOC-002 Residence Certificate from Studio metadata — not custom code.
+          Pull a pack from the template library, extend metadata in order (forms → workflow →
+          rules), then publish only via maker-checker TSB pin. No bespoke backend for a normal
+          service.
         </p>
         <div className="sf-tag-row">
           <span className="ux4g-tag-outline-warning">Sample lab</span>
+          <span className="ux4g-tag-outline-warning">No auto-PUBLISH</span>
         </div>
       </section>
 
-      <Alert variant="info" title="IND-SOC-002 sample on tip">
-        Residence Certificate template is authored as Studio metadata (public e-District sample). No
-        bespoke backend. DigiLocker remains SAMPLE_LAB / SIMULATED. G6 not issued.
+      <Alert variant="info" title="Library vs citizen offer">
+        Browsing a template does not offer it to citizens. SAMPLE_LAB_DUMMY packs stay labeled and
+        never auto-PUBLISH. Residence remains the sole production-style PUBLISHED golden unless
+        already otherwise.
       </Alert>
 
       <Card
-        title="Step 1 — Choose a starting template"
-        subtitle="templates/residence-certificate/"
+        title="Step 1 — Choose a template"
+        subtitle="214 Certificate / Birth / Licence / Permit packs"
         footer={
           <div className="sf-actions">
-            <Link
-              className="ux4g-btn-primary ux4g-btn-m"
-              href="/templates/ind-soc-002.residence-certificate"
-            >
-              Start from Residence template
+            <Link className="ux4g-btn-primary ux4g-btn-m" href="/templates">
+              Browse template library
             </Link>
-            <Link className="ux4g-btn-outline-primary ux4g-btn-m" href="/templates">
-              Browse catalogue
-            </Link>
+            {demo ? (
+              <Link
+                className="ux4g-btn-outline-primary ux4g-btn-m"
+                href={`/templates/use/${demo.template_id}`}
+              >
+                Lab demo · Use {demo.name}
+              </Link>
+            ) : null}
           </div>
         }
       >
         <p className="ux4g-body-m-default">
-          Open the versioned Residence Certificate template, then continue into the designers for
-          forms, workflow, rules and related packs.
+          Prefer a Licence or non-Residence certificate for new lab demos. The Use template wizard
+          starts from the shared case-sequencing workflow and SAMPLE_LAB_DUMMY policy overlays
+          (LGD-S-01 pilot pattern).
         </p>
       </Card>
 
       <Card
-        title="Step 2 — Author metadata kinds"
-        subtitle="Generic document kinds · UX4G controls"
+        title="Step 2 — Extend in order"
+        subtitle="Forms → workflow → rules · then fee / SLA / evidence overlays"
         footer={
           <div className="sf-actions">
-            <Link className="ux4g-btn-outline-primary ux4g-btn-m" href="/metadata">
-              Open Metadata designer
+            <Link className="ux4g-btn-outline-primary ux4g-btn-m" href="/forms">
+              Forms designer
             </Link>
-            <Link className="ux4g-btn-outline-neutral ux4g-btn-m" href="/forms">
-              Forms designer hub
+            <Link className="ux4g-btn-outline-primary ux4g-btn-m" href="/workflows">
+              Workflow designer
+            </Link>
+            <Link className="ux4g-btn-outline-neutral ux4g-btn-m" href="/rules">
+              Rules designer
             </Link>
           </div>
         }
       >
         <p className="ux4g-body-m-default">
-          Use the Metadata designer for generic document kinds. Forms and other hubs keep blank,
-          draft and template starting points.
+          Customize desks, SLA and fee via overlays — no hard-coded jurisdiction names in domain
+          logic. DigiLocker remains SIMULATED.
         </p>
       </Card>
 
@@ -81,6 +96,7 @@ export default function NewServicePage() {
       >
         <p className="ux4g-body-m-default">
           Submit a publication request. A different officer approves; the maker cannot self-approve.
+          Citizen offer appears only after the approved TSB pin.
         </p>
       </Card>
     </AppShell>

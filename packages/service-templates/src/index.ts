@@ -2,6 +2,11 @@ import { GENERATED_CERTIFICATE_STUBS } from './catalogue/generated-stubs';
 import { GENERATED_LICENCE_PERMIT_STUBS } from './catalogue/generated-licence-permit-stubs';
 import { RESIDENCE_CERTIFICATE } from './catalogue/residence';
 import { BIRTH_CERTIFICATE, DOMICILE_CERTIFICATE, INCOME_CERTIFICATE } from './catalogue/stubs';
+import {
+  TEMPLATE_LIBRARY_LAB_DEMO_CATALOGUE_ID,
+  buildTemplateClonePlanFromTemplate,
+  buildTemplateLibraryLabDemoFromTemplate,
+} from './template-library';
 import type { CertificateTemplate, FormSchemaNode, TemplateVersion, UiLayout } from './types';
 
 export type * from './types';
@@ -66,6 +71,25 @@ export {
   type JurisdictionScopeIssue,
 } from './jurisdiction-scope';
 export { labelForCode } from './code-labels';
+export {
+  TEMPLATE_LIBRARY_CLONE_ORDER,
+  TEMPLATE_LIBRARY_LAB_DEMO_CATALOGUE_ID,
+  TEMPLATE_LIBRARY_WORKFLOW_TEMPLATE_ID,
+  buildTemplateClonePlanFromTemplate,
+  buildTemplateLibraryLabDemoFromTemplate,
+  summariseForTemplateLibrary,
+  templateLibraryHonesty,
+  templateLibraryRole,
+  templateOfferRole,
+  type TemplateLibraryClonePlan,
+  type TemplateLibraryCloneStep,
+  type TemplateLibraryCloneStepId,
+  type TemplateLibraryHonesty,
+  type TemplateLibraryLabDemo,
+  type TemplateLibraryRole,
+  type TemplateLibrarySummary,
+  type TemplateOfferRole,
+} from './template-library';
 /** Node-only file-backed resolve — import from `@serviceform/service-templates/sample-lab-dummy-resolve`. */
 const TEMPLATES: readonly CertificateTemplate[] = [
   RESIDENCE_CERTIFICATE,
@@ -86,6 +110,31 @@ export function templateByCatalogueId(catalogueId: string): CertificateTemplate 
 
 export function templateById(templateId: string): CertificateTemplate | null {
   return TEMPLATES.find((t) => t.template_id === templateId) ?? null;
+}
+
+/**
+ * Studio "Use template" clone plan (forms → workflow → rules → overlays → publish).
+ * Never sets auto_publish. Returns null when the id is unknown.
+ */
+export function buildTemplateClonePlan(
+  templateIdOrCatalogueId: string,
+  opts: { environmentLabel?: string | null; placementBound?: boolean } = {},
+) {
+  const template =
+    templateById(templateIdOrCatalogueId) ?? templateByCatalogueId(templateIdOrCatalogueId);
+  if (!template) return null;
+  return buildTemplateClonePlanFromTemplate(template, opts);
+}
+
+/** Lab demo: IND-BTP-001 Trade Licence pull → customize workflow → SAMPLE_LAB maker-checker only. */
+export function buildTemplateLibraryLabDemo() {
+  const template = templateByCatalogueId(TEMPLATE_LIBRARY_LAB_DEMO_CATALOGUE_ID);
+  if (!template) {
+    throw new Error(
+      `Lab demo pack ${TEMPLATE_LIBRARY_LAB_DEMO_CATALOGUE_ID} missing from catalogue`,
+    );
+  }
+  return buildTemplateLibraryLabDemoFromTemplate(template);
 }
 
 /** Latest PUBLISHED version; versions are listed oldest first. */
