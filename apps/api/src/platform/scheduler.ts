@@ -462,6 +462,8 @@ export function registerLabSchedulerRoutes(
     seeder: LabAppointmentSeeder;
     service: AppointmentSchedulerService;
     resolveContext: ContextResolver;
+    /** Optional CMP-015 — ownership check for citizen application-linked mine lists. */
+    cases?: CaseServiceLike | null;
   },
 ): void {
   app.get('/v1/lab/appointments/catalogue', async (request, reply) => {
@@ -516,16 +518,29 @@ export function registerLabSchedulerRoutes(
       typeof q.participant_ref === 'string' && q.participant_ref.length > 0
         ? q.participant_ref
         : '';
-    // Citizens may only list their own bookings — never honour a spoofed participant_ref.
+    // Citizens: own citizen ref, or application-linked ref only when CMP-015 says they own the case.
+    // Spoofed citizen/application refs stay fail-closed (403).
     if (ctx.actor.type === 'CITIZEN') {
       const own = `participant:citizen:${ctx.actor.id}`;
-      if (participantRef && participantRef !== own) {
-        return reply.code(403).header('cache-control', 'no-store').send({
-          error_code: 'SF-AUTH-002',
-          message: 'Citizens may only list their own appointments',
-        });
+      if (!participantRef || participantRef === own) {
+        participantRef = own;
+      } else {
+        const applicationId = parseApplicationParticipantRef(participantRef);
+        if (!applicationId || !opts.cases) {
+          return reply.code(403).header('cache-control', 'no-store').send({
+            error_code: 'SF-AUTH-002',
+            message: 'Citizens may only list their own appointments',
+          });
+        }
+        const owned = await opts.cases.getApplication(ctx, applicationId);
+        if (owned.status !== 200) {
+          return reply.code(403).header('cache-control', 'no-store').send({
+            error_code: 'SF-AUTH-002',
+            message: 'You can only list appointments linked to your own application',
+          });
+        }
+        // Keep participantRef as participant:application:{uuid} for wait-correlation listings.
       }
-      participantRef = own;
     }
     if (!participantRef) {
       return reply
