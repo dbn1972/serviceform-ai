@@ -64,8 +64,7 @@ describe('SAMPLE_LAB grievance catalogue / routing', () => {
   });
 
   it('routing pins are CMP-027 UUID-shaped (FILE rejects non-UUID jurisdiction_id)', () => {
-    const UUID_RE =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     expect(catalogue.routing.organisation_id).toMatch(UUID_RE);
     expect(catalogue.routing.jurisdiction_id).toMatch(UUID_RE);
   });
