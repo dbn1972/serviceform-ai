@@ -25,6 +25,18 @@ export const LAB_OFFICER = {
   role: 'SAMPLE_LAB_CASE_OFFICER',
 };
 
+/** Undo `shellQuote` from platform-lab-bootstrap (A19e) when reading the env as text. */
+export function unquoteShellValue(value: string): string {
+  const v = value.trim();
+  if (v.length >= 2 && v.startsWith("'") && v.endsWith("'")) {
+    return v.slice(1, -1).replace(/'\\''/g, "'");
+  }
+  if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
+    return v.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+  }
+  return v;
+}
+
 /** Reads the gitignored lab env (pepper, runtime DB URLs). Values are never logged. */
 export function labEnv(): Record<string, string> {
   const file = join(ROOT, '.platform-lab/env');
@@ -33,7 +45,10 @@ export function labEnv(): Record<string, string> {
     readFileSync(file, 'utf8')
       .split('\n')
       .filter((l) => l.includes('='))
-      .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
+      .map((l) => {
+        const i = l.indexOf('=');
+        return [l.slice(0, i), unquoteShellValue(l.slice(i + 1))];
+      }),
   );
 }
 

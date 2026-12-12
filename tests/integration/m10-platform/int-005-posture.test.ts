@@ -37,12 +37,26 @@ const PINNED_WORKFLOW_VERSION = '0d15ba00-001d-4000-8000-0d15ba00001d';
 const CONSUMER = 'cmp-016.case-transitions';
 const COMMANDS = ['MARK_READY_TO_SUBMIT', 'SUBMIT', 'MARK_RECEIVED'] as const;
 
+function unquoteShellValue(value: string): string {
+  const v = value.trim();
+  if (v.length >= 2 && v.startsWith("'") && v.endsWith("'")) {
+    return v.slice(1, -1).replace(/'\\''/g, "'");
+  }
+  if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
+    return v.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+  }
+  return v;
+}
+
 function labEnv(): Record<string, string> {
   return Object.fromEntries(
     readFileSync(LAB_ENV_FILE(), 'utf8')
       .split('\n')
       .filter((l) => l.includes('='))
-      .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
+      .map((l) => {
+        const i = l.indexOf('=');
+        return [l.slice(0, i), unquoteShellValue(l.slice(i + 1))];
+      }),
   );
 }
 
