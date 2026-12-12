@@ -59,7 +59,9 @@ export const SAMPLE_LAB_GRIEVANCE_ESCALATION = [
 /** Lab org/jurisdiction pins for assignment metadata (opaque UUIDs; not place names). */
 export const SAMPLE_LAB_GRIEVANCE_ROUTING = {
   organisation_id: '0d15ba00-0a01-4000-8000-0d15ba000a01',
-  jurisdiction_id: '0d15ba00-0j01-4000-8000-0d15ba000j01',
+  // Must be a real UUID (CMP-027 isUuid). Prior `…0j01…000j01` failed FILE validation.
+  // Do not reuse officer_id `…0f01…` from officers.json.
+  jurisdiction_id: '0d15ba00-0c01-4000-8000-0d15ba000c01',
   office_id: null as string | null,
   max_escalation_level: 3,
   citizen_may_request_escalation: true,

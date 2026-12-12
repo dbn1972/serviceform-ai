@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -8,6 +8,11 @@ import {
 } from '@serviceform/cmp-057-assisted-service';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type pg from 'pg';
+
+/** CMP-057 idempotency_record CHECK requires `sha256:` + 64 hex. */
+function sha256Fingerprint(material: string): string {
+  return `sha256:${createHash('sha256').update(material).digest('hex')}`;
+}
 
 /**
  * SAMPLE_LAB CMP-057 host adapter (assisted / CSC apply shell).
@@ -410,14 +415,17 @@ export function registerLabAssistedRoutes(
 
     const expectedVersion =
       typeof view['session_version'] === 'number' ? view['session_version'] : 0;
+    const submitEndpoint = 'POST /v1/assisted/sessions/:session_id/submit';
     const submit = await opts.service.submit(
       ctx,
       sessionId,
       { expected_version: expectedVersion, application_id: applicationId },
       {
         key: `lab-assisted-submit-${sessionId.slice(0, 8)}-${randomUUID().slice(0, 8)}`,
-        fingerprint: `submit:${sessionId}:${applicationId}`,
-        endpoint: 'POST /v1/assisted/sessions/:session_id/submit',
+        fingerprint: sha256Fingerprint(
+          `${submitEndpoint}\n${sessionId}\n${applicationId}\n${expectedVersion}`,
+        ),
+        endpoint: submitEndpoint,
       },
     );
     if (submit.status !== 200) {
