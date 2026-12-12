@@ -11,6 +11,7 @@ import {
 } from '../lib/portal/desk';
 import { DecisionActions } from './review/DecisionActions';
 import { EvidenceViewer, type EvidenceListItem } from './review/EvidenceViewer';
+import { OverrideConfirm } from './review/OverrideConfirm';
 import { RaiseDeficiencyForm } from './review/RaiseDeficiencyForm';
 import { RejectConfirm } from './review/RejectConfirm';
 import { RuleOutcomeCard } from './review/RuleOutcomeCard';
@@ -28,6 +29,7 @@ import {
   transitionSummary,
   type CaseTransitionView,
 } from '../lib/portal/audit-view';
+import { isFourEyesOverrideRequired } from '../lib/portal/four-eyes-view';
 import {
   buildRaisePayload,
   decideBlockedByOpenDeficiency,
@@ -140,6 +142,10 @@ export function ApplicationReview({ id }: { id: string }) {
   const [rejecting, setRejecting] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [rejectConfirmed, setRejectConfirmed] = useState(false);
+  /** C1: same-person decision under OVERRIDE mode — catalogue override_reason_code. */
+  const [overriding, setOverriding] = useState(false);
+  const [overrideReason, setOverrideReason] = useState('');
+  const [overrideAction, setOverrideAction] = useState<'APPROVE' | 'REJECT' | null>(null);
   const [sessionRoles, setSessionRoles] = useState<string[]>([]);
   const [evidence, setEvidence] = useState<EvidenceListItem[]>([]);
   const [evidenceLoaded, setEvidenceLoaded] = useState(false);
@@ -252,9 +258,16 @@ export function ApplicationReview({ id }: { id: string }) {
     );
   }
 
-  async function act(action: 'APPROVE' | 'REJECT' | 'ISSUE' | 'FORWARD') {
+  async function act(
+    action: 'APPROVE' | 'REJECT' | 'ISSUE' | 'FORWARD',
+    opts: { overrideReasonCode?: string } = {},
+  ) {
     if (action === 'REJECT' && (!rejectReason || !rejectConfirmed)) {
       setError('Choose a rejection reason and confirm before rejecting');
+      return;
+    }
+    if ((action === 'APPROVE' || action === 'REJECT') && overriding && !opts.overrideReasonCode) {
+      setError('Choose a four-eyes override reason before continuing');
       return;
     }
     setError('');
@@ -268,15 +281,25 @@ export function ApplicationReview({ id }: { id: string }) {
           action,
           ...(task?.task_id ? { task_id: task.task_id } : {}),
           ...(action === 'REJECT' ? { reason_code: rejectReason, confirmed: rejectConfirmed } : {}),
+          ...(opts.overrideReasonCode ? { override_reason_code: opts.overrideReasonCode } : {}),
         }),
       });
       const body = (await res.json()) as {
         error_code?: string;
         message?: string;
+        details?: { code?: string; pointer?: string }[];
         application?: App;
         task?: Task | null;
       };
       if (!res.ok) {
+        if ((action === 'APPROVE' || action === 'REJECT') && isFourEyesOverrideRequired(body)) {
+          setOverrideAction(action);
+          setOverriding(true);
+          setError(
+            'Four-eyes override required: choose a published override reason (same officer forwarded scrutiny).',
+          );
+          return;
+        }
         setError(body.message ?? body.error_code ?? 'The decision could not be recorded');
         return;
       }
@@ -290,12 +313,23 @@ export function ApplicationReview({ id }: { id: string }) {
       if (action === 'REJECT') {
         setRejecting(false);
         setRejectConfirmed(false);
-        setInfo('Rejected. Your decision and reason are recorded on the case as a human decision.');
+        setOverriding(false);
+        setOverrideReason('');
+        setOverrideAction(null);
+        setInfo(
+          opts.overrideReasonCode
+            ? `Rejected with four-eyes override (${opts.overrideReasonCode}). Decision audited as OVERRIDE.`
+            : 'Rejected. Your decision and reason are recorded on the case as a human decision.',
+        );
         await load();
         return;
       }
-      const decision =
-        action === 'APPROVE'
+      setOverriding(false);
+      setOverrideReason('');
+      setOverrideAction(null);
+      const decision = opts.overrideReasonCode
+        ? `Approved with four-eyes override (${opts.overrideReasonCode}). Decision audited as OVERRIDE. `
+        : action === 'APPROVE'
           ? 'Approved. Your decision is recorded on the case as a human decision. '
           : '';
       setInfo(
@@ -409,6 +443,7 @@ export function ApplicationReview({ id }: { id: string }) {
     !openNotice &&
     !raising &&
     !rejecting &&
+    !overriding &&
     roleAllowsRaise &&
     Boolean(catalogue);
   // C2: approving actions only when DECISION_PENDING (or FORWARD from scrutiny desk).
@@ -416,6 +451,7 @@ export function ApplicationReview({ id }: { id: string }) {
     !decideBlock.blocked &&
     !raising &&
     !rejecting &&
+    !overriding &&
     (actions.includes('FORWARD') ||
       (app.platform_state === 'DECISION_PENDING' &&
         (actions.includes('APPROVE') || actions.includes('REJECT'))));
@@ -606,6 +642,22 @@ export function ApplicationReview({ id }: { id: string }) {
             setRejecting(false);
             setRejectConfirmed(false);
             setRejectReason('');
+          }}
+        />
+      ) : null}
+
+      {overriding && overrideAction ? (
+        <OverrideConfirm
+          reasonCode={overrideReason}
+          busy={busy}
+          decisionLabel={overrideAction === 'REJECT' ? 'Reject' : 'Approve'}
+          onReasonChange={setOverrideReason}
+          onSubmit={() => void act(overrideAction, { overrideReasonCode: overrideReason })}
+          onCancel={() => {
+            setOverriding(false);
+            setOverrideReason('');
+            setOverrideAction(null);
+            setError('');
           }}
         />
       ) : null}

@@ -9,7 +9,8 @@ import {
   type IssuanceProjection,
   type PlatformApplication,
 } from '../../../../../lib/portal/cases';
-import { claimTask, listAvailableTasks } from '../../../../../lib/portal/tasks';
+import { claimTask, listAvailableTasks, unclaimTask } from '../../../../../lib/portal/tasks';
+import { isPublishedOverrideReason } from '../../../../../lib/portal/four-eyes-view';
 import { validateRejectRequest } from '../../../../../lib/portal/reject-view';
 import {
   currentOfficer,
@@ -37,7 +38,15 @@ async function openTaskForApplication(
 ) {
   const listed = await listAvailableTasks(officer);
   if (!listed.ok) return null;
-  return listed.tasks.find((t) => t.application_id === applicationId) ?? null;
+  const matches = listed.tasks.filter((t) => t.application_id === applicationId);
+  if (matches.length === 0) return null;
+  // Prefer the approving-desk task when both desks could still list a row for the same case.
+  return (
+    matches.find((t) => t.assignment.role_code === 'SAMPLE_LAB_APPROVING_AUTHORITY') ??
+    matches.find((t) => t.assignment.role_code === 'SAMPLE_LAB_CASE_OFFICER') ??
+    matches[0] ??
+    null
+  );
 }
 
 export async function GET(request: Request, ctx: Ctx) {
@@ -82,6 +91,8 @@ export async function POST(request: Request, ctx: Ctx) {
     task_id?: unknown;
     reason_code?: unknown;
     confirmed?: unknown;
+    /** C1 logged override when same officer also performed ENTER_DECISION_PENDING. */
+    override_reason_code?: unknown;
   } | null;
   const action = body?.action;
   if (action !== 'APPROVE' && action !== 'REJECT' && action !== 'ISSUE' && action !== 'FORWARD') {
@@ -99,11 +110,25 @@ export async function POST(request: Request, ctx: Ctx) {
     if (!reject.ok) return json(400, { error_code: 'SF-SYS-003', message: reject.message });
     rejectReasonCode = reject.reason_code;
   }
+  let overrideReasonCode: string | undefined;
+  if (body?.override_reason_code !== undefined && body.override_reason_code !== null) {
+    if (!isPublishedOverrideReason(body.override_reason_code)) {
+      return json(400, {
+        error_code: 'SF-SYS-003',
+        message: 'override_reason_code must be a published SAMPLE_LAB catalogue code',
+      });
+    }
+    overrideReasonCode = body.override_reason_code;
+  }
   const { res, app } = await load(officer.token, id);
   if (res.status !== 200 || !app) return relay(res);
 
-  if (typeof body?.task_id === 'string' && isUuid(body.task_id) && action !== 'ISSUE') {
-    const claimed = await claimTask(officer, body.task_id);
+  const taskIdToClaim =
+    typeof body?.task_id === 'string' && isUuid(body.task_id) && action !== 'ISSUE'
+      ? body.task_id
+      : null;
+  if (taskIdToClaim) {
+    const claimed = await claimTask(officer, taskIdToClaim);
     if (!claimed.ok && claimed.res.status !== 409) return relay(claimed.res);
   }
 
@@ -113,8 +138,14 @@ export async function POST(request: Request, ctx: Ctx) {
       return json(409, { error_code: 'SF-APP-001', message: 'This case has no recorded approval' });
     }
   } else {
-    const outcome = await decide(officer, app, action, rejectReasonCode);
-    if (!outcome.ok) return relay(outcome.res);
+    const outcome = await decide(officer, app, action, rejectReasonCode, overrideReasonCode);
+    if (!outcome.ok) {
+      // C1: four-eyes (and other) refusals must not leave the desk task CLAIMED/invisible.
+      if (taskIdToClaim) {
+        await unclaimTask(officer, taskIdToClaim);
+      }
+      return relay(outcome.res);
+    }
     decided = outcome.app;
   }
   let issuance: IssuanceProjection | null = null;
