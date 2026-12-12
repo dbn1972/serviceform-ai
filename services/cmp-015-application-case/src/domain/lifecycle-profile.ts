@@ -102,8 +102,9 @@ export function matricesEqual(
 ): boolean {
   if (left.length !== right.length) return false;
   for (let i = 0; i < left.length; i += 1) {
-    const a = left[i]!;
-    const b = right[i]!;
+    const a = left[i];
+    const b = right[i];
+    if (a === undefined || b === undefined) return false;
     if (
       a.key !== b.key ||
       a.from !== b.from ||
