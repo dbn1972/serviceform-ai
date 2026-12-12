@@ -41,3 +41,16 @@ export async function claimTask(
   const task = res.body as unknown as WorkbenchTask;
   return res.status === 200 && task?.task_id ? { ok: true, task } : { ok: false, res };
 }
+
+/** Return a CLAIMED task to OPEN so a failed decision (e.g. C1 four-eyes) does not hide desk actions. */
+export async function unclaimTask(
+  officer: Officer,
+  taskId: string,
+): Promise<{ ok: true } | { ok: false; res: PlatformResponse }> {
+  const res = await platform('POST', `/v1/tasks/${taskId}/unclaim`, {
+    token: officer.token,
+    idempotent: true,
+    body: {},
+  });
+  return res.status === 200 ? { ok: true } : { ok: false, res };
+}

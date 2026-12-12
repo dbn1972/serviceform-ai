@@ -150,7 +150,24 @@ export function relay(res: PlatformResponse): Response {
   const code = typeof res.body['error_code'] === 'string' ? res.body['error_code'] : 'SF-SYS-001';
   const message = typeof res.body['message'] === 'string' ? res.body['message'] : 'Request denied';
   const status = res.status >= 400 && res.status < 600 ? res.status : 502;
-  return json(status, { error_code: code, message });
+  // Forward catalogue detail codes/pointers only (C1 FOUR_EYES_* etc.). Never echo row content.
+  const rawDetails = res.body['details'];
+  const details = Array.isArray(rawDetails)
+    ? rawDetails
+        .filter((d): d is Record<string, unknown> => !!d && typeof d === 'object')
+        .map((d) => {
+          const out: Record<string, string> = {};
+          if (typeof d['code'] === 'string') out.code = d['code'];
+          if (typeof d['pointer'] === 'string') out.pointer = d['pointer'];
+          return out;
+        })
+        .filter((d) => Object.keys(d).length > 0)
+    : undefined;
+  return json(status, {
+    error_code: code,
+    message,
+    ...(details && details.length > 0 ? { details } : {}),
+  });
 }
 
 const FORBIDDEN_TENANT_HEADERS = new Set(['x-roles', 'x-org-id', 'x-actor-type', 'x-assurance']);

@@ -131,6 +131,13 @@ const out = {
   ...(process.env.SF_TRUSTED_PROXY_HOPS
     ? { SF_TRUSTED_PROXY_HOPS: process.env.SF_TRUSTED_PROXY_HOPS }
     : {}),
+  // C1: optional four-eyes mode (ENFORCE|OVERRIDE|ALLOW). Absent → SAMPLE_LAB defaults to ALLOW overlay.
+  ...(process.env.SF_CMP015_FOUR_EYES_MODE
+    ? { SF_CMP015_FOUR_EYES_MODE: process.env.SF_CMP015_FOUR_EYES_MODE }
+    : {}),
+  ...(process.env.SF_SAMPLE_LAB_FOUR_EYES_OVERLAY
+    ? { SF_SAMPLE_LAB_FOUR_EYES_OVERLAY: process.env.SF_SAMPLE_LAB_FOUR_EYES_OVERLAY }
+    : {}),
   // A stable pepper keeps the same synthetic mobile mapped to the same citizen across restarts.
   SF_CMP004_PEPPER: prior.SF_CMP004_PEPPER ?? randomBytes(32).toString('hex'),
 };
