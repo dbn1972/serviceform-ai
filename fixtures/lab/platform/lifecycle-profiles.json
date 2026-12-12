@@ -55,11 +55,7 @@
         "note": "Renewal opens a new application linked to the prior case/credential. No silent repoint."
       },
       "expiry": {
-        "credential_status_hooks": [
-          "ACTIVE",
-          "RENEWAL_DUE",
-          "EXPIRED"
-        ],
+        "credential_status_hooks": ["ACTIVE", "RENEWAL_DUE", "EXPIRED"],
         "renewal_notice_window": null,
         "grace_period": null,
         "validity_period": null,

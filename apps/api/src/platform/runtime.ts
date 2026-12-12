@@ -191,10 +191,7 @@ import {
   loadLicencePermitPinDemos,
   registerLabLicencePermitPinDemoRoutes,
 } from './licence-permit-pin-demos.js';
-import {
-  loadLifecycleProfiles,
-  registerLabLifecycleProfileRoutes,
-} from './lifecycle-profiles.js';
+import { loadLifecycleProfiles, registerLabLifecycleProfileRoutes } from './lifecycle-profiles.js';
 import {
   loadInteropHygieneCatalogue,
   registerLabInteropHygieneRoutes,
