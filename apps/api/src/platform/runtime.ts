@@ -1852,6 +1852,7 @@ export async function buildPlatformLab(
               seeder: schedulerMount.seeder,
               service: schedulerMount.service,
               resolveContext,
+              cases,
             });
           },
         }

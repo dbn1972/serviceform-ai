@@ -80,7 +80,7 @@ export const SAMPLE_LAB_SLOT_TEMPLATES: readonly SampleLabSlotTemplate[] = [
   {
     appointment_type_ref: 'meta:appointment-type:site-visit',
     slot_ref: 'slot:sample-lab:site-visit:morning-1',
-    capacity: 1,
+    capacity: 5,
     opens_offset_hours: 24,
     duration_hours: 2,
     label: 'Site visit · morning',
@@ -88,10 +88,26 @@ export const SAMPLE_LAB_SLOT_TEMPLATES: readonly SampleLabSlotTemplate[] = [
   {
     appointment_type_ref: 'meta:appointment-type:site-visit',
     slot_ref: 'slot:sample-lab:site-visit:afternoon-1',
-    capacity: 1,
+    capacity: 5,
     opens_offset_hours: 30,
     duration_hours: 2,
     label: 'Site visit · afternoon',
+  },
+  {
+    appointment_type_ref: 'meta:appointment-type:site-visit',
+    slot_ref: 'slot:sample-lab:site-visit:morning-2',
+    capacity: 5,
+    opens_offset_hours: 36,
+    duration_hours: 2,
+    label: 'Site visit · late morning',
+  },
+  {
+    appointment_type_ref: 'meta:appointment-type:site-visit',
+    slot_ref: 'slot:sample-lab:site-visit:afternoon-2',
+    capacity: 5,
+    opens_offset_hours: 42,
+    duration_hours: 2,
+    label: 'Site visit · late afternoon',
   },
   {
     appointment_type_ref: 'meta:appointment-type:factory-inspection',

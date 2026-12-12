@@ -30,7 +30,7 @@ describe('SAMPLE_LAB appointment catalogue', () => {
     const site = appointmentTypeByRef('meta:appointment-type:site-visit');
     expect(site?.related_inspection_pin).toBe('TRADE_LICENCE_SITE_VISIT');
     expect(site?.catalogue_id).toBe('IND-BTP-001');
-    expect(slotTemplateByRef('slot:sample-lab:site-visit:morning-1')?.capacity).toBe(1);
+    expect(slotTemplateByRef('slot:sample-lab:site-visit:morning-1')?.capacity).toBe(5);
   });
 
   it('labels lifecycle statuses for desk UI', () => {

@@ -246,6 +246,23 @@ export function SchedulingDesk() {
               <> · inspection pin {selected.related_inspection_pin}</>
             ) : null}
           </p>
+          {selected.participant_ref ? (
+            <p className="ux4g-body-m-default" data-testid="scheduling-participant-ref">
+              Participant <code>{selected.participant_ref}</code>
+              {/^participant:application:([0-9a-f-]{36})$/i.test(selected.participant_ref) ? (
+                <>
+                  {' '}
+                  ·{' '}
+                  <Link
+                    href={`/applications/${selected.participant_ref.slice('participant:application:'.length)}`}
+                    className="ux4g-text-link-m"
+                  >
+                    Open linked case
+                  </Link>
+                </>
+              ) : null}
+            </p>
+          ) : null}
 
           {selected.can_reschedule ? (
             <div className="sf-form-stack">

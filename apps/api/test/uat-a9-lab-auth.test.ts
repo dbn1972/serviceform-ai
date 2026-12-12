@@ -90,5 +90,39 @@ describe('A9 lab routes require a session', () => {
     expect(spoof.json()).toMatchObject({ error_code: 'SF-AUTH-002' });
     expect(listByParticipantRef).not.toHaveBeenCalled();
     await citizenApp.close();
+
+    const aid = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    const getApplication = vi.fn(async () => ({
+      status: 200,
+      body: { application: { application_id: aid } },
+    }));
+    const ownedApp = Fastify({ logger: false });
+    registerLabSchedulerRoutes(ownedApp, {
+      catalogue: {
+        appointment_types: [],
+        slot_templates: [],
+        wait_bindings: [],
+        workload: { actor_id: 'x', roles: [] },
+      } as never,
+      seeder: { ensureCatalogueSeeded: async () => ({ seeded: true }) } as never,
+      service: { listByParticipantRef } as never,
+      resolveContext: async () =>
+        ({
+          actor: { id: 'c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1', type: 'CITIZEN' },
+          tenant_id: '0d15ba00-0001-4000-8000-0d15ba0000d1',
+        }) as never,
+      cases: { getApplication, listTransitions: vi.fn(), executeCommand: vi.fn() },
+    });
+    const linked = await ownedApp.inject({
+      method: 'GET',
+      url: `/v1/lab/appointments/mine?participant_ref=participant:application:${aid}`,
+    });
+    expect(linked.statusCode).toBe(200);
+    expect(getApplication).toHaveBeenCalledOnce();
+    expect(listByParticipantRef).toHaveBeenCalledWith(
+      expect.anything(),
+      `participant:application:${aid}`,
+    );
+    await ownedApp.close();
   });
 });
