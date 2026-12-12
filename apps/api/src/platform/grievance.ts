@@ -35,7 +35,7 @@ export interface LabGrievanceCatalogue {
 
 const DEFAULT_ROUTING = {
   organisation_id: '0d15ba00-0a01-4000-8000-0d15ba000a01',
-  jurisdiction_id: '0d15ba00-0j01-4000-8000-0d15ba000j01',
+  jurisdiction_id: '0d15ba00-0c01-4000-8000-0d15ba000c01',
   office_id: null as string | null,
   max_escalation_level: 3,
   citizen_may_request_escalation: true,

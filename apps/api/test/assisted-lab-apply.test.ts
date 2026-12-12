@@ -1,9 +1,15 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 /**
  * Pure guards mirroring lab apply route Constitution #36 checks.
  * Full Fastify mount is exercised in platform lab when DATABASE_URL_CMP057 is set.
  */
+
+/** Mirrors apps/api/src/platform/assisted.ts sha256Fingerprint (CMP-057 CHECK). */
+function sha256Fingerprint(material: string): string {
+  return `sha256:${createHash('sha256').update(material).digest('hex')}`;
+}
 
 function mayAssistedApply(input: {
   lifecycle_status: string;
@@ -55,5 +61,11 @@ describe('lab assisted apply gate', () => {
         operator_id: CITIZEN,
       }),
     ).toMatchObject({ ok: false, code: 'APPLIED_BY_EQUALS_APPLIED_FOR' });
+  });
+
+  it('lab submit fingerprint matches CMP-057 sha256:hex CHECK (not raw submit:… strings)', () => {
+    const fp = sha256Fingerprint('POST /v1/assisted/sessions/:session_id/submit\nsession\napp\n1');
+    expect(fp).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(fp.startsWith('submit:')).toBe(false);
   });
 });
