@@ -45,6 +45,7 @@ if (lab.registerM08) await lab.registerM08(app);
 if (lab.registerPayment) await lab.registerPayment(app);
 await lab.registerTsbSeal(app);
 await lab.registerLicencePermitPinDemos(app);
+await lab.registerLifecycleProfiles(app);
 await lab.registerInteropHygiene(app);
 await lab.registerTenantUsers(app);
 await lab.start();

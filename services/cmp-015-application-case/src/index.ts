@@ -58,6 +58,21 @@ export { guardOutboundPort, inDomainTransaction, runInDomainTransaction } from '
 export * from './domain/model.js';
 export { planTransition, stateMachineRecord, parseExpectedState } from './domain/state-machine.js';
 export {
+  CERTIFICATE_LIFECYCLE_PROFILE_ID,
+  CERTIFICATE_LIFECYCLE_PROFILE_VERSION,
+  CERTIFICATE_LIFECYCLE_PROFILE_V1,
+  assertCertificateProfileEquivalentToCompiledMachine,
+  defaultLifecycleProfile,
+  matricesEqual,
+  transitionMatrix,
+} from './domain/lifecycle-profile.js';
+export type {
+  CaseLifecycleProfile,
+  LifecycleProfileId,
+  LifecycleTransition,
+  TransitionMatrixRow,
+} from './domain/lifecycle-profile.js';
+export {
   parsePinGraph,
   pinGraphHash,
   versionPinningRecord,

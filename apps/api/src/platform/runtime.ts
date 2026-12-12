@@ -191,6 +191,7 @@ import {
   loadLicencePermitPinDemos,
   registerLabLicencePermitPinDemoRoutes,
 } from './licence-permit-pin-demos.js';
+import { loadLifecycleProfiles, registerLabLifecycleProfileRoutes } from './lifecycle-profiles.js';
 import {
   loadInteropHygieneCatalogue,
   registerLabInteropHygieneRoutes,
@@ -342,6 +343,8 @@ export interface PlatformLab {
   registerTsbSeal(app: FastifyInstance): Promise<void>;
   /** Licence/Permit Studio→TSB pin demos (DRAFT/DUMMY; not citizen-offerable). */
   registerLicencePermitPinDemos(app: FastifyInstance): Promise<void>;
+  /** C7 / ADR-0009: SAMPLE_LAB versioned lifecycle profiles (licence renew = new linked case). */
+  registerLifecycleProfiles(app: FastifyInstance): Promise<void>;
   /** SAMPLE_LAB BPMN / .sfpackage / migration interop hygiene lab routes (no Camunda runtime). */
   registerInteropHygiene(app: FastifyInstance): Promise<void>;
   /** SF-71: SAMPLE_LAB tenant workforce user admin (Keycloak Admin REST or SIMULATED). */
@@ -1511,6 +1514,9 @@ export async function buildPlatformLab(
   // Licence/Permit Studio→TSB pin demos (DRAFT/DUMMY; not on citizen placement).
   const licencePermitPinDemos = loadLicencePermitPinDemos(dir);
 
+  // C7 / ADR-0009: SAMPLE_LAB lifecycle profiles (licence@1.0.0 renew = new linked case).
+  const lifecycleProfiles = loadLifecycleProfiles(dir);
+
   // SAMPLE_LAB BPMN / .sfpackage / migration interop hygiene (always available; no Camunda).
   const interopHygieneCatalogue: LabInteropHygieneCatalogue = loadInteropHygieneCatalogue(dir);
 
@@ -1904,6 +1910,12 @@ export async function buildPlatformLab(
       registerLabLicencePermitPinDemoRoutes(app, {
         environment,
         catalogue: licencePermitPinDemos,
+      });
+    },
+    registerLifecycleProfiles: async (app: FastifyInstance) => {
+      registerLabLifecycleProfileRoutes(app, {
+        environment,
+        catalogue: lifecycleProfiles,
       });
     },
     registerInteropHygiene: async (app: FastifyInstance) => {

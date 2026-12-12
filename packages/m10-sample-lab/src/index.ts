@@ -178,6 +178,29 @@ export type {
 export { SAMPLE_LAB_DUPLICATE_POLICY } from './duplicate-policy-catalogue';
 export type { DuplicateAction, SampleLabDuplicatePolicy } from './duplicate-policy-catalogue';
 export {
+  CERTIFICATE_PROFILE_REF,
+  LICENCE_PROFILE_REF,
+  SAMPLE_LAB_CERTIFICATE_LIFECYCLE_PROFILE,
+  SAMPLE_LAB_LICENCE_LIFECYCLE_PROFILE,
+  SAMPLE_LAB_LIFECYCLE_CATALOGUE,
+  assertRenewalIsNewLinkedCase,
+  licenceExpiryConfigured,
+  lifecycleBindingForCatalogue,
+  lifecycleProfileForCatalogue,
+} from './lifecycle-profiles';
+export type {
+  CredentialLifecycleHookStatus,
+  LicenceExpiryHooks,
+  LicenceRenewalPolicy,
+  LifecycleProfileRef,
+  RenewalMode,
+  SampleLabCertificateLifecycleProfile,
+  SampleLabLifecycleBinding,
+  SampleLabLifecycleCatalogue,
+  SampleLabLifecycleProfile,
+  SampleLabLicenceLifecycleProfile,
+} from './lifecycle-profiles';
+export {
   SAMPLE_LAB_INTEROP_DEFAULTS,
   SAMPLE_LAB_INTEROP_HYGIENE_CATALOGUE,
   SAMPLE_LAB_BPMN_SUPPORTED_XML,
