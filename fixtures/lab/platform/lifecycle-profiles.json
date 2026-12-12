@@ -1,0 +1,101 @@
+{
+  "source": "SAMPLE_LAB",
+  "environment_label": "SAMPLE_LAB",
+  "statute": false,
+  "policy_kind": "SAMPLE_LAB_DUMMY",
+  "certified": false,
+  "g6": false,
+  "self_certified": false,
+  "digilocker_mode": "SIMULATED",
+  "owner_decision_ref": "docs/decisions/C7-case-lifecycle-profiles.md",
+  "adr_ref": "docs/adr/ADR-0009-licence-lifecycle-profile-first.md",
+  "ccr_ref": "docs/change-requests/CCR-C7-001-lifecycle-profile-carriage.md",
+  "profiles": {
+    "certificate": {
+      "profile_id": "certificate",
+      "version": "1.0.0",
+      "document_key": "certificate@1.0.0",
+      "environment_label": "SAMPLE_LAB",
+      "statute": false,
+      "policy_kind": "SAMPLE_LAB_DUMMY",
+      "certified": false,
+      "g6": false,
+      "self_certified": false,
+      "digilocker_mode": "SIMULATED",
+      "case_machine_ref": "certificate@1.0.0",
+      "carriage": "WORKFLOW_METADATA",
+      "owner_decision_ref": "docs/decisions/C7-case-lifecycle-profiles.md",
+      "adr_ref": "docs/adr/ADR-0009-licence-lifecycle-profile-first.md",
+      "renewal": null,
+      "expiry": null
+    },
+    "licence": {
+      "profile_id": "licence",
+      "version": "1.0.0",
+      "document_key": "licence@1.0.0",
+      "environment_label": "SAMPLE_LAB",
+      "statute": false,
+      "policy_kind": "SAMPLE_LAB_DUMMY",
+      "certified": false,
+      "g6": false,
+      "self_certified": false,
+      "digilocker_mode": "SIMULATED",
+      "case_machine_ref": "certificate@1.0.0",
+      "carriage": "WORKFLOW_METADATA",
+      "owner_decision_ref": "docs/decisions/C7-case-lifecycle-profiles.md",
+      "adr_ref": "docs/adr/ADR-0009-licence-lifecycle-profile-first.md",
+      "renewal": {
+        "mode": "NEW_LINKED_CASE",
+        "link_kind": "RENEWAL_OF",
+        "mute_original_case": false,
+        "require_prior_credential_ref": true,
+        "require_prior_application_id": true,
+        "silent_repoint_forbidden": true,
+        "policy_kind": "SAMPLE_LAB_DUMMY",
+        "note": "Renewal opens a new application linked to the prior case/credential. No silent repoint."
+      },
+      "expiry": {
+        "credential_status_hooks": [
+          "ACTIVE",
+          "RENEWAL_DUE",
+          "EXPIRED"
+        ],
+        "renewal_notice_window": null,
+        "grace_period": null,
+        "validity_period": null,
+        "enforcement": "NONE",
+        "policy_kind": "SAMPLE_LAB_DUMMY",
+        "note": "SAMPLE_LAB_DUMMY — owner supplies validity / notice / grace before enforcement. Not CMP-015 states."
+      }
+    }
+  },
+  "bindings": [
+    {
+      "catalogue_id": "IND-SOC-002",
+      "name": "Residence Certificate",
+      "output_type": "Certificate",
+      "lifecycle_profile_ref": "certificate@1.0.0",
+      "policy_kind": "SAMPLE_LAB_DUMMY",
+      "citizen_offerable": false,
+      "note": "Golden certificate stays on certificate@1.0.0."
+    },
+    {
+      "catalogue_id": "IND-BTP-001",
+      "name": "Trade Licence",
+      "output_type": "Licence",
+      "lifecycle_profile_ref": "licence@1.0.0",
+      "policy_kind": "SAMPLE_LAB_DUMMY",
+      "citizen_offerable": false,
+      "note": "First licence renew/expiry profile binding (SAMPLE_LAB_DUMMY)."
+    },
+    {
+      "catalogue_id": "IND-LAB-019",
+      "name": "Factory Registration / Licence",
+      "output_type": "Licence",
+      "lifecycle_profile_ref": "licence@1.0.0",
+      "policy_kind": "SAMPLE_LAB_DUMMY",
+      "citizen_offerable": false,
+      "note": "Second licence demo on licence@1.0.0; no invented statute."
+    }
+  ]
+}
